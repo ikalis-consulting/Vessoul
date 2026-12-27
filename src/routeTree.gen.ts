@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LegacyRouteImport } from './routes/$legacy'
+import { Route as DecisionRoomRouteImport } from './routes/decision-room'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as RankRouteImport } from './routes/rank'
+import { Route as ResultsRouteImport } from './routes/results'
+import { Route as ApiArtiRouteImport } from './routes/api/arti'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegacyRoute = LegacyRouteImport.update({
+  id: '/$legacy',
+  path: '/$legacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecisionRoomRoute = DecisionRoomRouteImport.update({
+  id: '/decision-room',
+  path: '/decision-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankRoute = RankRouteImport.update({
+  id: '/rank',
+  path: '/rank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiArtiRoute = ApiArtiRouteImport.update({
+  id: '/api/arti',
+  path: '/api/arti',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$legacy': typeof LegacyRoute
+  '/decision-room': typeof DecisionRoomRoute
+  '/map': typeof MapRoute
+  '/rank': typeof RankRoute
+  '/results': typeof ResultsRoute
+  '/api/arti': typeof ApiArtiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$legacy': typeof LegacyRoute
+  '/decision-room': typeof DecisionRoomRoute
+  '/map': typeof MapRoute
+  '/rank': typeof RankRoute
+  '/results': typeof ResultsRoute
+  '/api/arti': typeof ApiArtiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$legacy': typeof LegacyRoute
+  '/decision-room': typeof DecisionRoomRoute
+  '/map': typeof MapRoute
+  '/rank': typeof RankRoute
+  '/results': typeof ResultsRoute
+  '/api/arti': typeof ApiArtiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/$legacy'
+    | '/decision-room'
+    | '/map'
+    | '/rank'
+    | '/results'
+    | '/api/arti'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/$legacy'
+    | '/decision-room'
+    | '/map'
+    | '/rank'
+    | '/results'
+    | '/api/arti'
+  id:
+    | '__root__'
+    | '/'
+    | '/$legacy'
+    | '/decision-room'
+    | '/map'
+    | '/rank'
+    | '/results'
+    | '/api/arti'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LegacyRoute: typeof LegacyRoute
+  DecisionRoomRoute: typeof DecisionRoomRoute
+  MapRoute: typeof MapRoute
+  RankRoute: typeof RankRoute
+  ResultsRoute: typeof ResultsRoute
+  ApiArtiRoute: typeof ApiArtiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$legacy': {
+      id: '/$legacy'
+      path: '/$legacy'
+      fullPath: '/$legacy'
+      preLoaderRoute: typeof LegacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decision-room': {
+      id: '/decision-room'
+      path: '/decision-room'
+      fullPath: '/decision-room'
+      preLoaderRoute: typeof DecisionRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rank': {
+      id: '/rank'
+      path: '/rank'
+      fullPath: '/rank'
+      preLoaderRoute: typeof RankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/arti': {
+      id: '/api/arti'
+      path: '/api/arti'
+      fullPath: '/api/arti'
+      preLoaderRoute: typeof ApiArtiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LegacyRoute: LegacyRoute,
+  DecisionRoomRoute: DecisionRoomRoute,
+  MapRoute: MapRoute,
+  RankRoute: RankRoute,
+  ResultsRoute: ResultsRoute,
+  ApiArtiRoute: ApiArtiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Atlas architecture
+- Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
+- Store participant content in Lovable Cloud shared collections; never persist it in browser storage.
+- Keep Arti calls server-side through the AI Gateway, preserving Claude as the source provider.

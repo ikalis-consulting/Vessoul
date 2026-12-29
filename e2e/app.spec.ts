@@ -88,3 +88,111 @@ test("a visitor finishes the 3-minute challenge with only the keyboard", async (
   await expect(page.locator(".rounds")).toContainText("Round 2, just opened");
   await expectAccessible(page);
 });
+
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test.describe(`garage page, ${size.width}px, ${colorScheme}`, () => {
+      test.use({ viewport: size, colorScheme });
+      test("three people answer on one device, and the result stays hidden until then", async ({
+        page,
+      }) => {
+        const errors: string[] = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        const tap = (name: string) => page.getByRole("button", { name, exact: true }).click();
+        const shot = (name: string) =>
+          process.env["SHOTS"]
+            ? page.screenshot({
+                path: `${process.env["SHOTS"]}/${size.width}-${colorScheme}-${name}.png`,
+                fullPage: true,
+              })
+            : undefined;
+
+        await page.goto("/garage");
+        const brand = page.getByRole("link", { name: "VESSOUL Community Atlas" });
+        expect(await brand.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+        for (const [i, answer] of ["No", "Yes", "Yes, with a concern"].entries()) {
+          await page.getByRole("radio", { name: /24\/7, any space/ }).check();
+          await expect(page.locator(".gp-hit")).toContainText("$30 more a month");
+          if (!i) await expectAccessible(page);
+          if (!i) await shot("1-question");
+          await tap("Rank the 3 plans");
+          // The same order for everyone, using only the arrows.
+          for (const [to, id] of ["proposed", "steps"].entries())
+            while ((await page.locator(".gp-rank li").nth(to).locator(`#up-${id}`).count()) === 0)
+              await page.locator(`#up-${id}`).click();
+          if (!i) await expectAccessible(page);
+          if (!i) await shot("2-rank");
+          await tap("This is my order");
+          await page.getByRole("radio", { name: answer, exact: true }).check();
+          if (answer !== "Yes") await page.locator("#why").fill("<b>Too much</b> for me");
+          if (!i) await expectAccessible(page);
+          if (!i) await shot("3-live");
+          await tap("Next");
+          await tap("Skip this one");
+          await tap("Skip this one");
+          await page.locator("#hi").fill(i ? "120" : "65");
+          await page.getByRole("radio", { name: "I could go higher" }).check();
+          if (!i) await expectAccessible(page);
+          if (!i) await shot("4-limits");
+          await tap("Add my answers");
+          await expect(page.getByRole("button", { name: "Show the group’s answers" })).toHaveCount(
+            i < 2 ? 0 : 1,
+          );
+          if (!i) await expectAccessible(page);
+          if (i < 2) await tap("Next person");
+        }
+        await tap("Show the group’s answers");
+        await expect(page.locator(".gp-lead h2")).toHaveText("One person can’t live with this yet");
+        await expect(page.locator(".gp-lead blockquote").first()).toHaveText(
+          "“<b>Too much</b> for me”",
+        );
+        await expect(page.locator(".gp-found")).toHaveText("At $95, 2 of 3 could live with it");
+        await page.getByRole("checkbox").check();
+        await expect(page.locator(".gp-found")).toHaveText("At $95, 3 of 3 could live with it");
+        await expectAccessible(page);
+        await shot("5-group");
+
+        await tap("Make the page for the council");
+        await expect(page.locator(".gp-sheet")).toContainText("1 of 3 said no");
+        await expectAccessible(page);
+        await shot("6-page");
+        await tap("Back to the group");
+
+        // A new plan starts a new round. No old answer counts in it (DR-04).
+        await page.locator("#newname").fill("Renters keep $65");
+        await page.locator("#newdoes").fill("Helps renters. The city saves less.");
+        await tap("Start round 2");
+        await tap("Rank the 4 plans");
+        await expect(page.locator(".gp-rank li")).toHaveCount(4);
+        expect(
+          await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
+        ).not.toContain("Too much");
+        expect(errors).toEqual([]);
+      });
+    });
+
+test("a plan can be dragged by its number", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1200 });
+  await page.goto("/garage");
+  await page.getByRole("button", { name: "Rank the 3 plans" }).click();
+  const names = () => page.locator(".gp-rank h2").allTextContents();
+  const [a, b, c] = await names();
+  const from = (await page.locator(".gp-grip").first().boundingBox())!;
+  const last = (await page.locator(".gp-rank li").last().boundingBox())!;
+  await page.mouse.move(from.x + 10, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 10, last.y + last.height, { steps: 8 });
+  await page.mouse.up();
+  expect(await names()).toEqual([b, c, a]);
+});
+
+test("the map links to the garage page, which stays out of search engines", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/map");
+  await page.getByRole("link", { name: "Biddeford’s garage prices" }).click();
+  await expect(page).toHaveURL(/\/garage$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/garage");
+});

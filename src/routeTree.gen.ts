@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LegacyRouteImport } from './routes/$legacy'
 import { Route as DecisionRoomRouteImport } from './routes/decision-room'
 import { Route as ExampleRouteImport } from './routes/example'
+import { Route as GarageRouteImport } from './routes/garage'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as RankRouteImport } from './routes/rank'
@@ -40,6 +41,11 @@ const DecisionRoomRoute = DecisionRoomRouteImport.update({
 const ExampleRoute = ExampleRouteImport.update({
   id: '/example',
   path: '/example',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GarageRoute = GarageRouteImport.update({
+  id: '/garage',
+  path: '/garage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/$legacy': typeof LegacyRoute
   '/decision-room': typeof DecisionRoomRoute
   '/example': typeof ExampleRoute
+  '/garage': typeof GarageRoute
   '/join': typeof JoinRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/$legacy': typeof LegacyRoute
   '/decision-room': typeof DecisionRoomRoute
   '/example': typeof ExampleRoute
+  '/garage': typeof GarageRoute
   '/join': typeof JoinRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/$legacy': typeof LegacyRoute
   '/decision-room': typeof DecisionRoomRoute
   '/example': typeof ExampleRoute
+  '/garage': typeof GarageRoute
   '/join': typeof JoinRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/$legacy'
     | '/decision-room'
     | '/example'
+    | '/garage'
     | '/join'
     | '/map'
     | '/rank'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/$legacy'
     | '/decision-room'
     | '/example'
+    | '/garage'
     | '/join'
     | '/map'
     | '/rank'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/$legacy'
     | '/decision-room'
     | '/example'
+    | '/garage'
     | '/join'
     | '/map'
     | '/rank'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   LegacyRoute: typeof LegacyRoute
   DecisionRoomRoute: typeof DecisionRoomRoute
   ExampleRoute: typeof ExampleRoute
+  GarageRoute: typeof GarageRoute
   JoinRoute: typeof JoinRoute
   MapRoute: typeof MapRoute
   RankRoute: typeof RankRoute
@@ -214,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: '/example'
       fullPath: '/example'
       preLoaderRoute: typeof ExampleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garage': {
+      id: '/garage'
+      path: '/garage'
+      fullPath: '/garage'
+      preLoaderRoute: typeof GarageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -280,6 +300,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegacyRoute: LegacyRoute,
   DecisionRoomRoute: DecisionRoomRoute,
   ExampleRoute: ExampleRoute,
+  GarageRoute: GarageRoute,
   JoinRoute: JoinRoute,
   MapRoute: MapRoute,
   RankRoute: RankRoute,

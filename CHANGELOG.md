@@ -2,15 +2,6 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
 
-## 2026-12-29: Cyberpunk theme
-
-### Changed
-
-- The whole site uses the "Cyberpunk" theme from [21st.dev](https://21st.dev/community/themes): new colors, the Outfit font, corners and card shadow, in light and dark. Nothing moved, and no words or rules of a decision changed.
-- Book covers, map colors and pins are drawn in the theme's colors.
-- Four of the theme's text colors were adjusted so everyone can read them (`A11Y-01`).
-- `DES-01` and `DES-02` describe the new look.
-
 ## 2026-12-29: invite-only groups
 
 ### Changed
@@ -20,6 +11,15 @@ Notable changes to the app, the documentation and the rules. For every change, s
 - On an open question, people see other people's answers only in the rounds they finished ranking.
 - Adding an option needs someone taking part and an open question. The server now holds the six-option limit too.
 - Only an organizer of a ranking board changes its question and options. Until a board has one, its options stay as they are.
+
+## 2026-12-29: Cyberpunk theme
+
+### Changed
+
+- The whole site uses the "Cyberpunk" theme from [21st.dev](https://21st.dev/community/themes): new colors, the Outfit font, corners and card shadow, in light and dark. Nothing moved, and no words or rules of a decision changed.
+- Book covers, map colors and pins are drawn in the theme's colors.
+- Four of the theme's text colors were adjusted so everyone can read them (`A11Y-01`).
+- `DES-01` and `DES-02` describe the new look.
 
 ## 2026-12-29: audit, fixes and tests
 

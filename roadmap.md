@@ -40,7 +40,7 @@
 - [x] Without joining: look around, "Join to save" where saving isn't possible.
 - [x] Earlier rounds stay shown when a new round starts.
 - [x] Names in a shown group reach only people taking part in it (Arti's group reading included).
-- [ ] Organizers for built-in questions and ranking boards (waiting on the owner's answer; people who write their own question organize it).
+- [x] Organizers: whoever starts a group organizes it (owner's answer, 29 Dec).
 - [ ] A participant changes a ranking by removing it on Results and ranking again; no in-place edit in the Decision room.
 
 # DESIGN.md (owner's version alpha)
@@ -61,3 +61,9 @@
 - [ ] Guide (six pages, demos, links in header, footer, home and Results): waiting on ikalis-guide.zip, which did not arrive; only guide.index.tsx and guide.$page.tsx did, and they need src/guide/.
 - [ ] "Documentation" item in the menu below Bookshelf: waiting on which document it opens.
 - [ ] 3D book carousel with reading mode: waiting on the carousel component (not attached) and on carousel versus all six books in view.
+
+## Requests of 29 Dec, 16:24
+- [x] SEO review run: one failing check (no sitemap); waiting on the owner's yes to add it.
+- [x] Joining: the first signed-in person to save in an empty group with no organizer becomes its organizer (database rule applied). Groups that already hold entries still have none.
+- [x] Database: measured; no database credits recorded in 14 days, 12 MB, all queries under 1 ms on average. Nothing changed.
+- [ ] Guide: "Documentation" menu item opens the Guide (answered); still needs the src/guide folder.

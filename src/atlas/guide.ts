@@ -13,7 +13,8 @@ export class ArtiError extends Error{constructor(public code:string){super(code)
 export const artiQuota:{left:number|null;limit:number|null}={left:null,limit:null};
 const leftLine=()=>artiQuota.left===null?'':`${artiQuota.left} of ${artiQuota.limit} questions left today.`;
 const paint=()=>{if(typeof document!=='undefined')document.querySelectorAll('[data-artileft]').forEach(e=>{e.textContent=leftLine()})};
-export const artiNote=()=>`<p class="soft artinote">${ARTI_TEXT.near} <span data-artileft>${leftLine()}</span></p>`;
+/** The note beside the question box. People who have not signed in or joined are told how to, since only they cannot ask. */
+export const artiNote=(canAsk=true)=>canAsk?`<p class="soft artinote">${ARTI_TEXT.near} <span data-artileft>${leftLine()}</span></p>`:`<p class="soft artinote">${ARTI_TEXT.signin}</p>`;
 export const ARTI_MAX=ARTI_LIMITS.questionChars;
 // A count read before a question was answered must not replace the newer count that came with the answer.
 let answered=0;
@@ -25,6 +26,7 @@ export async function artiStatus(){
 export function artiMessage(error:unknown):string{
  const code=error instanceof ArtiError?error.code:'';
  return code==='personal'?ARTI_TEXT.personal:code==='busy'?ARTI_TEXT.busy:code==='member'?ARTI_TEXT.member
+  :code==='signin'?ARTI_TEXT.signin
   :code==='restart'?'This conversation can’t be continued. Start over to keep going.'
   :code==='long'?`Keep your question under ${ARTI_MAX} characters.`
   :code==='human'?'We couldn’t confirm you’re not a bot. Please try again.'

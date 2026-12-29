@@ -27,7 +27,7 @@
 - [x] Server: visitors get totals only; no account ids sent to anyone; no group order until shown (Results, Arti insight included).
 - [x] Server: organizer actions (close, show or hide result, mark test, copy responses, link old entry).
 - [x] Page follows the new rules without a design change; tests for each rule; checked in the running app.
-- [ ] Name the first organizer of each group (waiting on the owner's answer). Until then nobody can show a result.
+- [ ] Name the organizer of each built-in decision and ranking board (waiting on the owner's sign-in email). Nobody becomes organizer automatically any more, so until then nobody can show those results or create invite links.
 
 # Join without an email
 - [x] Database changes applied in this draft (they reach the app when the draft is accepted).
@@ -105,5 +105,10 @@
 - [x] ARTI_AI and ANTHROPIC_API_KEY accepted by Claude; real answers checked signed in (Results, Decision room, 390 and 1440) and as a guest on the server.
 - [x] Answers finish inside the 300-token limit (low-effort thinking, shorter word budget, visible note if cut).
 - [x] "Arti is thinking…" then "Still working. Your question is safe." in both boxes; Send unavailable meanwhile; screen-reader status.
-- [ ] Bot check for guests in a real browser: the Turnstile widget rejects this address (error 110200). Waiting on the owner to add the site's addresses to the widget in Cloudflare.
+- [x] Bot check for guests: no longer needed, guests cannot ask Arti (security fix).
 - [ ] Invited participant asking Arti in the browser: not checked.
+
+# Security fixes, Dec 29
+- [x] Arti answers only signed-in or invited people; visitors are told how to sign in.
+- [x] Ranking or answering first no longer makes anyone an organizer.
+- [x] Linking an old entry gives the same answer whether or not the email has an account.

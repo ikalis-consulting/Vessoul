@@ -3,8 +3,8 @@ import { z } from 'zod';
 import Anthropic from '@anthropic-ai/sdk';
 import { artiProtocol, artiAskProtocol } from '@/atlas/arti-protocol';
 import { artiPlace, artiFacts, hiddenReply } from '@/atlas/arti-facts';
-import { ARTI_LIMITS } from '@/atlas/arti-limits';
-import { buildView, type RawAtlas, type GroupRow } from '@/atlas/view';
+import { ARTI_LIMITS, ARTI_TEXT } from '@/atlas/arti-limits';
+import { buildView } from '@/atlas/view';
 import { checkedSeal, sealReply, SEAL_MARK } from '@/lib/arti-seal.server';
 
 type Turn={role:'user'|'assistant';content:string};
@@ -23,12 +23,13 @@ const body=z.object({mode:z.enum(['guide','ask']).default('guide'),at:artiPlace,
 export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},server:{handlers:{
  // How many questions the asker has left today. Also starts a guest's anonymous session.
  GET:async({request})=>{
-  const {whoAsks,questionsLeft,siteKey}=await import('@/lib/arti-access.server');
-  try{const a=await whoAsks(request),q=await questionsLeft(a);return reply(200,{...q,guest:a.kind==='guest',siteKey:a.kind==='guest'?siteKey():null},a.cookies)}
+  const {whoAsks,questionsLeft}=await import('@/lib/arti-access.server');
+  // Guests cannot ask, so nothing is counted or stored for them.
+  try{const a=await whoAsks(request);if(a.kind==='guest')return reply(200,{guest:true});return reply(200,{...await questionsLeft(a),guest:false})}
   catch{return reply(503,{error:OFF})}
  },
  POST:async({request})=>{
-  const {whoAsks,questionsLeft,reserve,giveBack,isHuman,siteKey}=await import('@/lib/arti-access.server');
+  const {whoAsks,questionsLeft,reserve,giveBack}=await import('@/lib/arti-access.server');
   const parsed=body.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return reply(400,{error:'Invalid question',code:'invalid'});
   const {mode,at}=parsed.data,turns=parsed.data.messages.map(({role,content})=>({role,content}));
@@ -37,8 +38,9 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const secret=process.env['ARTI_SEAL_KEY']??'',apiKey=process.env['ARTI_AI']??'';
   if(!secret||!apiKey){console.error('Arti key missing');return reply(503,{error:OFF})}
   let a;try{a=await whoAsks(request)}catch{console.error('Arti asker unknown');return reply(503,{error:OFF})}
+  // Arti is paid for by the owner, so only a signed-in account or a participant who joined by invite link may ask. Nothing is sent to Claude for anyone else.
+  if(a.kind==='guest')return reply(401,{error:ARTI_TEXT.signin,code:'signin'});
   const cookies=a.cookies;
-  if(!await isHuman(request,a,parsed.data.human))return reply(403,{error:'Please confirm you are not a bot.',code:'human',siteKey:siteKey()},cookies);
   // The page may only write the asker's turns. Every earlier Arti turn must carry the seal this server gave it, so nobody can put words in Arti's mouth.
   const before=await checkedSeal(secret,a.sealId,mode,parsed.data.messages);
   if(before===null)return reply(409,{error:'This conversation could not be checked. Start over to keep going.',code:'restart'},cookies);
@@ -48,19 +50,8 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const asked=turns[turns.length-1]?.content??'';
   try{
    const {readAtlas}=await import('@/lib/atlas.server');
-   let view;
-   if(a.kind==='guest'){
-    // Guests never load the private tables. This server-only read strips names, comments and hidden orders inside the database.
-    // If the routine has not yet been approved/applied, refuse: do not fall back to loading private data.
-    const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
-    const {data,error}=await supabaseAdmin.rpc('arti_guest_atlas');
-    if(error||!data)throw new Error('Guest facts unavailable');
-    const out=data as unknown as RawAtlas & {groups:GroupRow[]};
-    view=buildView(out,out.groups,null,new Set());
-   }else{
-    const {raw,groups,organizerOf}=await readAtlas(a.viewer);
-    view=buildView(raw,groups,a.viewer,organizerOf,a.joined);
-   }
+   const {raw,groups,organizerOf}=await readAtlas(a.viewer);
+   const view=buildView(raw,groups,a.viewer,organizerOf,a.joined);
    const hidden=hiddenReply(view,at,asked);
    if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});

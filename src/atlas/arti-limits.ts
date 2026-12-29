@@ -30,4 +30,5 @@ export const ARTI_TEXT = {
   busy: 'Arti is busy today. Please try again tomorrow, or sign in.',
   member: 'You’ve used today’s questions. They start again at midnight Eastern time.',
   hidden: "The organizer hasn't shown that result yet.",
+  signin: 'Sign in at the top of the page, or open your invite link, to ask Arti.',
 } as const;

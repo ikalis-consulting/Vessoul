@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import type { RawAtlas, RawRow, GroupRow } from '@/atlas/view';
+import type { Category } from '@/atlas/records';
 import { currentParticipant } from './atlas-join.server';
 
 export const ATLAS_TABLES = { responses: 'atlas_responses', options: 'atlas_options', questions: 'atlas_questions', lists: 'atlas_lists', ranks: 'atlas_ranks' } as const;
@@ -59,6 +60,27 @@ export async function groupState(groupId: string | null): Promise<{ closed: bool
   ]);
   if (state.error || rounds.error) throw new Error('Could not check the group.');
   return { closed: !!state.data?.closed_at, shown: rounds.data.map((r) => r.round) };
+}
+
+/** Whether this person may save again now. Throws when the counter cannot be read, so nothing is saved without a limit. */
+export async function maySave(who: Viewer): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.rpc('atlas_rate_ok', { p_key: `save:${who.id}`, p_window: '1 minute', p_max: who.kind === 'participant' ? 40 : 120 });
+  if (error || typeof data !== 'boolean') { console.error('Save counter unavailable', error?.code); throw new Error('Saving is not available right now. Nothing was changed. Try again in a minute.'); }
+  return data;
+}
+
+/** Rankings by other people that use the words in this option, question or board. Test entries count too: the words were still ranked. */
+export async function rankedByOthers(collection: Category, id: string, saver: string): Promise<unknown[]> {
+  const others = `owner_id.is.null,owner_id.neq.${saver}`;
+  // One match is enough for an option or a question. A board needs every ranking, because each may use different options.
+  if (collection === 'options' || collection === 'questions') {
+    const uses = collection === 'options' ? { order: [id] } : { q: `u-${id}` };
+    const { data, error } = await supabaseAdmin.from('atlas_responses').select('data').contains('data', uses).or(others).limit(1);
+    if (error) throw new Error('Could not check who has ranked this.');
+    return data.map((r) => r.data);
+  }
+  if (collection === 'lists') return (await pages<{ data: unknown }>((a, b) => supabaseAdmin.from('atlas_ranks').select('data').contains('data', { list: id }).or(others).order('id').range(a, b))).map((r) => r.data);
+  return [];
 }
 
 /** Tells open atlases to reload. The signal carries no entry content. */

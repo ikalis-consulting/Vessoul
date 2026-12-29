@@ -50,6 +50,20 @@ export async function giveBack(a: Asker): Promise<void> {
   if (error) console.error('Arti refund failed', error.code);
 }
 
+/** Find common ground and Create a Morph share one allowance: each person's own, and one for the whole site. */
+const insightKeys = (account: string) => [`i:${account}`, 'insight:all'];
+/** Takes one request from today's allowance. Throws when the counter cannot be read, so the caller refuses. */
+export async function reserveInsight(account: string, day = artiDay()): Promise<'ok' | 'personal' | 'busy'> {
+  const { data, error } = await supabaseAdmin.rpc('arti_reserve', { p_day: day, p_keys: insightKeys(account), p_max: [ARTI_LIMITS.insightPerPerson, ARTI_LIMITS.insightTotal] });
+  if (error || typeof data !== 'number') throw new CounterError('reserve');
+  return data === 0 ? 'ok' : data === 1 ? 'personal' : 'busy';
+}
+/** Gives the request back when Arti sent nothing at all. */
+export async function giveBackInsight(account: string, day = artiDay()): Promise<void> {
+  const { error } = await supabaseAdmin.rpc('arti_refund', { p_day: day, p_keys: insightKeys(account) });
+  if (error) console.error('Arti refund failed', error.code);
+}
+
 /** Bot protection (Cloudflare Turnstile), for guests only. Off until both keys are saved. */
 export const siteKey = (): string | null => (process.env['TURNSTILE_SECRET_KEY'] && process.env['TURNSTILE_SITE_KEY']) || null;
 const humanMark = (secret: string, session: string) => visitorHash(secret, `human:${session}:${artiDay()}`);

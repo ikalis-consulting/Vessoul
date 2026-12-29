@@ -3,7 +3,7 @@ import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { recordSchemas, validatedRecord } from '@/atlas/records';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { saveRefusal, entryGroup, alreadyRanked } from '@/atlas/ownership';
+import { saveRefusal, wordsLocked, entryGroup, alreadyRanked } from '@/atlas/ownership';
 import { TOKEN, newToken, hashToken } from '@/atlas/tokens';
 import { buildView, MIN_RESULT } from '@/atlas/view';
 import type { Json } from '@/integrations/supabase/types';
@@ -35,13 +35,12 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { ATLAS_TABLES, groupState, signalChange, refusal, whoIs } = await import('./atlas.server');
+    const { ATLAS_TABLES, groupState, signalChange, refusal, whoIs, maySave, rankedByOthers } = await import('./atlas.server');
     const who = await whoIs(getRequest());
     if (!who) throw new Error('Join or sign in to add or change entries.');
     const joined = who.kind === 'participant';
     // A speed bump, not real protection: it slows one person or script flooding the atlas with entries.
-    const { data: underLimit } = await supabaseAdmin.rpc('atlas_rate_ok', { p_key: `save:${who.id}`, p_window: '1 minute', p_max: joined ? 40 : 120 });
-    if (underLimit === false) throw new Error('You are saving very quickly. Wait a minute and try again.');
+    if (!(await maySave(who))) throw new Error('You are saving very quickly. Wait a minute and try again.');
     const table = ATLAS_TABLES[data.collection];
     const { data: existing, error: readError } = await supabaseAdmin.from(table).select('owner_id,data').eq('id', data.id).maybeSingle();
     if (readError) throw new Error('Could not check who made this entry.');
@@ -60,6 +59,9 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
     }
     const why = saveRefusal(data.collection, true, existing ? { owner: existing.owner_id === who.id ? 'me' : existing.owner_id ? 'other' : 'none', data: existing.data } : null, value, { ...state, ...limits });
     if (why) throw new Error(why);
+    // Once someone else has ranked these words, an answer to them must keep meaning what it meant.
+    const reworded = wordsLocked(data.collection, data.id, existing?.data ?? null, value, await rankedByOthers(data.collection, data.id, who.id));
+    if (reworded) throw new Error(reworded);
     const { error } = await supabaseAdmin.rpc('save_contributor_atlas', { p_collection: data.collection, p_id: data.id, p_user: who.id, p_data: value as Json });
     if (error) throw refusal(error, 'Could not save to the shared atlas.');
     await signalChange(ATLAS_CHANNEL);

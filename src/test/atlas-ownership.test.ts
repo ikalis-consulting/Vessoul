@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {saveRefusal,entryGroup,entryRound,alreadyRanked} from '@/atlas/ownership';
+import {saveRefusal,entryGroup,entryRound,alreadyRanked,wordsLocked} from '@/atlas/ownership';
 import {buildView} from '@/atlas/view';
 const rank={list:'PA',who:'Alice',n:{a:1,b:2,c:3}};
 const mine={owner:'me' as const,data:rank},theirs={owner:'other' as const,data:rank},old={owner:'none' as const,data:rank};
@@ -135,4 +135,21 @@ describe('joining without an email',()=>{
   expect(organizer.offers).toEqual([]);expect(organizer.responses.find(r=>r.id==='r3')).toMatchObject({mine:false,locked:true});
  });
 });
-
+describe('the words of something people have ranked',()=>{
+ const option={q:'pa-2',l:'Free parking',from:['a'],d:'After 6 pm.',at:1},by=[{q:'pa-2',order:['x1','a','b']}];
+ it('cannot be changed, removed or put back differently once someone else has ranked them',()=>{
+  no(wordsLocked('options','x1',option,{...option,l:'Paid parking'},by));no(wordsLocked('options','x1',option,{...option,d:'After 9 pm.'},by));
+  no(wordsLocked('options','x1',option,{...option,q:'pa-3'},by));no(wordsLocked('options','x1',option,null,by));no(wordsLocked('options','x1',null,option,by));
+ });
+ it('can be changed until then, and saved again unchanged at any time',()=>{ok(wordsLocked('options','x1',option,{...option,l:'Paid parking'},[]));ok(wordsLocked('options','x1',option,{...option,l:'Paid parking'},[{q:'pa-2',order:['a','b','c']}]));ok(wordsLocked('options','x1',option,{...option,at:2},by))});
+ it('covers a question someone wrote and its three options',()=>{
+  const question={q:'Where?',o:['A','B','C'],f:''},ranked=[{q:'u-k1',order:['a','b','c']}];
+  no(wordsLocked('questions','k1',question,{...question,o:['A','B','D']},ranked));no(wordsLocked('questions','k1',question,{...question,q:'When?'},ranked));ok(wordsLocked('questions','k2',question,{...question,q:'When?'},ranked));
+ });
+ it('covers an option added to a ranking board, but not which options the board shows',()=>{
+  const board={q:'Which first?',opts:['c1','o1'],own:{o1:'Fix the pier'}},ranked=[{list:'ME',n:{c1:1,o1:2}}];
+  no(wordsLocked('lists','ME',board,{...board,own:{o1:'Sell the pier'}},ranked));no(wordsLocked('lists','ME',board,null,ranked));
+  ok(wordsLocked('lists','ME',board,{...board,opts:['c1'],own:{...board.own,o2:'New'}},ranked));ok(wordsLocked('lists','ME',board,{...board,own:{o1:'Sell the pier'}},[{list:'PA',n:{o1:1}}]));
+ });
+ it('leaves rankings and answers to their own rules',()=>ok(wordsLocked('responses','r1',{a:1},{a:2},by)));
+});

@@ -61,6 +61,8 @@ Ranking measures what people prefer. The second question measures what they acce
 | Run it with a real group | [Pilot guide](docs/PILOT.md) |
 | Change the code | [Architecture](docs/ARCHITECTURE.md), then [Contributing](CONTRIBUTING.md) |
 | See what's missing or undecided | [Conformance](docs/CONFORMANCE.md) |
+| Know what works and what's broken | [Feature status](docs/FEATURE_STATUS.md), [Known issues](docs/KNOWN_ISSUES.md) |
+| See ideas and experiments | [Research](docs/RESEARCH.md) |
 | Match the look | [Design rules](DESIGN.md) |
 | Report a security problem | [Security](SECURITY.md) |
 
@@ -84,7 +86,8 @@ Other pages open too, but they show "Saved answers could not be loaded". That's 
 
 ```sh
 bun run test                  # unit tests
-bunx tsc --noEmit             # types
+bun run test:e2e              # browser tests, see TESTING.md
+bun run typecheck             # types
 node scripts/check-docs.mjs   # links, rule numbers and worked examples in these docs
 ```
 

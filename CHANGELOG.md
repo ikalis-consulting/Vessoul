@@ -1,6 +1,29 @@
 # Changelog
 
-Changes to the documentation and the rules. For code changes, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
+Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
+
+## 2026-12-29: audit, fixes and tests
+
+### Fixed
+
+- The Rank page works out results from everyone, not only the first ten people.
+- A ranking made before an option was removed no longer says "Done", and counts again once the person re-ranks.
+- "Try again" never replaces a newer answer, and sends every change that failed.
+- Signing out clears the last person's picks, name and Arti chat from the page.
+- Option cards keep their order for each person after a reload (`DR-10`).
+- Results says when saved answers couldn't be loaded, and is kept out of search engines (`PAGE-01`).
+- The bars in the fictional example are visible again.
+
+### Changed
+
+- **The 3-minute challenge is now a challenge.** The visitor ranks before seeing anyone else, compares with the group, then answers the Live-With question. Nothing is saved.
+- The home page's opening words arrive with the first HTML, before any script runs.
+- County data loads only when needed. The atlas script is 41% smaller on the home page.
+
+### Added
+
+- Engine tests, browser tests and a workflow that runs them on every pull request. See [Testing](TESTING.md).
+- [Project context](docs/PROJECT_CONTEXT.md), [Feature status](docs/FEATURE_STATUS.md), [Known issues](docs/KNOWN_ISSUES.md), [Decision log](docs/DECISION_LOG.md), [Research](docs/RESEARCH.md), [Prompt library](docs/PROMPT_LIBRARY.md) and `CLAUDE.md`.
 
 ## 2026-12-29: documentation set
 

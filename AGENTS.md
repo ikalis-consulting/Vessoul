@@ -35,6 +35,11 @@ use the editor.
 - Follow the working rules in CONTRIBUTING.md. For a change to data, permissions, ranking or AI, show a short plan and wait for approval.
 
 ## Atlas architecture
+- Rank page results come from `everyone(b)`, never from `cols(b)`, which is only the columns the grid draws. A ranking whose option set differs from the board's is not finished; the server uses the same test.
+- Failed saves wait in `S.retry`, one per entry. `handOver` clears everything personal from the page when someone signs out.
+- `src/atlas/option-order.ts` keeps one random number per browser tab for card order. No participant content goes in browser storage.
+- `src/atlas/first-view.js` holds the home page's opening words, used by both the server and the engine. County data loads only when needed, through `loadPlaces`.
+- Tests: see TESTING.md. Reproduce a page bug in `src/test/atlas-engine.test.ts` before fixing it.
 - Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.
 - Arti's answers (/api/arti) call Anthropic directly on the server with the owner's ARTI_AI key, because the owner asked for that secret by name; common ground and Morphs (/api/arti-insight) still go through the AI Gateway with Claude.

@@ -16,8 +16,8 @@ const kinds=['responses','options','questions','lists','ranks'] as const;
 const refusalFor=(collection:string,id:string,value:unknown)=>{
  const key=category(collection),row=stored[key]?.[id]??null;
  const g=groups[entryGroup(key,value??row?.data)??'']??EMPTY;
- // Someone who joined by invite link saves only in their own group, one ranking each.
- const limits=me?.kind==='participant'?{joined:me.group,already:alreadyRanked(key,id,value,Object.entries(stored[key]??{}).filter(([,r])=>r.mine).map(([rid,r])=>({id:rid,data:r.data})))}:{};
+ // Everyone gets one ranking each; someone who joined by invite link also saves only in their own group.
+ const limits={already:alreadyRanked(key,id,value,Object.entries(stored[key]??{}).filter(([,r])=>r.mine).map(([rid,r])=>({id:rid,data:r.data}))),...(me?.kind==='participant'?{joined:me.group}:{})};
  return saveRefusal(key,signedIn&&ready,row?{owner:row.mine?'me':row.locked?'none':'other',data:row.data}:null,value,{closed:g.closed,shown:g.shown,...limits});
 };
 const then=async(work:Promise<unknown>)=>{await work;reload()};

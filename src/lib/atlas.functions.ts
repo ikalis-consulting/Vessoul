@@ -49,11 +49,14 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
     let value = data.value;
     if (joined && value && (data.collection === 'ranks' || data.collection === 'responses')) value = validatedRecord(data.collection, { ...value, who: who.name });
     const state = await groupState(entryGroup(data.collection, value ?? existing?.data));
-    let limits = {};
-    if (joined) {
-      const { data: own, error: ownError } = data.collection === 'ranks' || data.collection === 'responses' ? await supabaseAdmin.from(ATLAS_TABLES[data.collection]).select('id,data').eq('owner_id', who.id).limit(500) : { data: [], error: null };
+    // One ranking each, whoever is saving: an account that picks a new entry id each time must not count twice in a group result.
+    let limits: { joined?: string; already?: boolean } = joined ? { joined: who.group } : {};
+    if (value && (data.collection === 'ranks' || data.collection === 'responses')) {
+      const field = data.collection === 'ranks' ? 'data->>list' : 'data->>q';
+      const inGroup = (value as Record<string, unknown>)[data.collection === 'ranks' ? 'list' : 'q'];
+      const { data: own, error: ownError } = typeof inGroup === 'string' ? await supabaseAdmin.from(ATLAS_TABLES[data.collection]).select('id,data').eq('owner_id', who.id).eq(field, inGroup).order('id').limit(1000) : { data: [], error: null };
       if (ownError) throw new Error('Could not check your earlier entries.');
-      limits = { joined: who.group, already: alreadyRanked(data.collection, data.id, value, own) };
+      limits = { ...limits, already: alreadyRanked(data.collection, data.id, value, own) };
     }
     const why = saveRefusal(data.collection, true, existing ? { owner: existing.owner_id === who.id ? 'me' : existing.owner_id ? 'other' : 'none', data: existing.data } : null, value, { ...state, ...limits });
     if (why) throw new Error(why);

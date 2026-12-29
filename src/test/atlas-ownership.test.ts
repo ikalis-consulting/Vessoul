@@ -92,6 +92,13 @@ describe('joining without an email',()=>{
   no(saveRefusal('ranks',true,{owner:'me',data:null},rank,{...open,joined:'rank:PA',already:true}));
   ok(saveRefusal('ranks',true,mine,null,{...open,joined:'rank:PA',already:true}));
  });
+ it('gives a signed-in account one ranking too: a second under a new id is refused, their own can still be changed or removed',()=>{
+  no(saveRefusal('ranks',true,null,rank,{...open,already:true}));
+  no(saveRefusal('responses',true,null,{q:'pa-2',set:'a|b|c',order:['a','b','c']},{...open,already:true}));
+  ok(saveRefusal('ranks',true,mine,{...rank,why:'changed'},{...open,already:false}));
+  ok(saveRefusal('ranks',true,mine,null,{...open,already:true}));
+  ok(saveRefusal('lists',true,null,{opts:['a','b','c']},{...open,already:true}));
+ });
  it('still never lets a participant change someone else’s entry or Live-With answer',()=>{
   no(saveRefusal('ranks',true,theirs,{...rank,live:{v:'yes'}},{...shown,joined:'rank:PA'}));
  });

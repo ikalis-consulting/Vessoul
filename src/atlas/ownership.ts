@@ -27,9 +27,9 @@ export function entryRound(collection:Category,data:unknown):string|null {
  return null;
 }
 export type Owner='me'|'other'|'none';
-/** `joined`: set when the saver joined by invite link, naming their group. `already`: they have a ranking there. */
+/** `joined`: set when the saver joined by invite link, naming their group. `already`: the saver, account or participant, has a ranking there. */
 export type GroupState={closed:boolean;shown:readonly string[];joined?:string;already?:boolean};
-/** Whether a person who joined by invite already has a ranking where this new one would go. */
+/** Whether the saver already has a ranking where this new one would go. One person, one ranking, however they came in. */
 export function alreadyRanked(collection:Category,id:string,next:unknown,own:readonly {id:string;data:unknown}[]):boolean {
  if(collection!=='ranks'&&collection!=='responses')return false;
  const g=entryGroup(collection,next),round=entryRound(collection,next);
@@ -44,8 +44,9 @@ export function saveRefusal(collection:Category,signedIn:boolean,existing:{owner
  // Someone who joined by invite link speaks for themselves, in their own group only.
  if(state.joined!==undefined){
   if((collection!=='ranks'&&collection!=='responses')||entryGroup(collection,next??existing?.data)!==state.joined)return 'You joined one group by invite link, so you can save only there.';
-  if(next!==null&&state.already)return 'You have already ranked here. Remove your ranking first to rank again.';
  }
+ // One ranking each, for accounts and invite-link participants alike, so nobody counts more than once in a group result.
+ if(next!==null&&state.already&&(collection==='ranks'||collection==='responses'))return 'You have already ranked here. Remove your ranking first to rank again.';
  if(collection!=='ranks'&&collection!=='responses')return null;
  if(existing&&existing.data!==null&&next!==null&&entryGroup(collection,existing.data)!==entryGroup(collection,next))return 'An entry cannot be moved to another group.';
  if(state.closed)return 'This question is closed. Nothing can be added or changed.';

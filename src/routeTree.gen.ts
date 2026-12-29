@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LegacyRouteImport } from './routes/$legacy'
 import { Route as DecisionRoomRouteImport } from './routes/decision-room'
+import { Route as ExampleRouteImport } from './routes/example'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as RankRouteImport } from './routes/rank'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as ApiArtiRouteImport } from './routes/api/arti'
+import { Route as ApiArtiInsightRouteImport } from './routes/api/arti-insight'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +32,11 @@ const LegacyRoute = LegacyRouteImport.update({
 const DecisionRoomRoute = DecisionRoomRouteImport.update({
   id: '/decision-room',
   path: '/decision-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExampleRoute = ExampleRouteImport.update({
+  id: '/example',
+  path: '/example',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapRoute = MapRouteImport.update({
@@ -52,34 +59,45 @@ const ApiArtiRoute = ApiArtiRouteImport.update({
   path: '/api/arti',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiArtiInsightRoute = ApiArtiInsightRouteImport.update({
+  id: '/api/arti-insight',
+  path: '/api/arti-insight',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$legacy': typeof LegacyRoute
   '/decision-room': typeof DecisionRoomRoute
+  '/example': typeof ExampleRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
   '/api/arti': typeof ApiArtiRoute
+  '/api/arti-insight': typeof ApiArtiInsightRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$legacy': typeof LegacyRoute
   '/decision-room': typeof DecisionRoomRoute
+  '/example': typeof ExampleRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
   '/api/arti': typeof ApiArtiRoute
+  '/api/arti-insight': typeof ApiArtiInsightRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$legacy': typeof LegacyRoute
   '/decision-room': typeof DecisionRoomRoute
+  '/example': typeof ExampleRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
   '/api/arti': typeof ApiArtiRoute
+  '/api/arti-insight': typeof ApiArtiInsightRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,38 +105,46 @@ export interface FileRouteTypes {
     | '/'
     | '/$legacy'
     | '/decision-room'
+    | '/example'
     | '/map'
     | '/rank'
     | '/results'
     | '/api/arti'
+    | '/api/arti-insight'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$legacy'
     | '/decision-room'
+    | '/example'
     | '/map'
     | '/rank'
     | '/results'
     | '/api/arti'
+    | '/api/arti-insight'
   id:
     | '__root__'
     | '/'
     | '/$legacy'
     | '/decision-room'
+    | '/example'
     | '/map'
     | '/rank'
     | '/results'
     | '/api/arti'
+    | '/api/arti-insight'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LegacyRoute: typeof LegacyRoute
   DecisionRoomRoute: typeof DecisionRoomRoute
+  ExampleRoute: typeof ExampleRoute
   MapRoute: typeof MapRoute
   RankRoute: typeof RankRoute
   ResultsRoute: typeof ResultsRoute
   ApiArtiRoute: typeof ApiArtiRoute
+  ApiArtiInsightRoute: typeof ApiArtiInsightRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/decision-room'
       fullPath: '/decision-room'
       preLoaderRoute: typeof DecisionRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/example': {
+      id: '/example'
+      path: '/example'
+      fullPath: '/example'
+      preLoaderRoute: typeof ExampleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/map': {
@@ -172,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiArtiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/arti-insight': {
+      id: '/api/arti-insight'
+      path: '/api/arti-insight'
+      fullPath: '/api/arti-insight'
+      preLoaderRoute: typeof ApiArtiInsightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -179,10 +219,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LegacyRoute: LegacyRoute,
   DecisionRoomRoute: DecisionRoomRoute,
+  ExampleRoute: ExampleRoute,
   MapRoute: MapRoute,
   RankRoute: RankRoute,
   ResultsRoute: ResultsRoute,
   ApiArtiRoute: ApiArtiRoute,
+  ApiArtiInsightRoute: ApiArtiInsightRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

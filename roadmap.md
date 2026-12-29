@@ -12,3 +12,12 @@
 - [x] Show ownership-aware controls across atlas screens.
 - [x] Test ownership, legacy locks, sign-out and shared facilitation.
 - [x] Profile decision: no extra profile (confirmed).
+
+# Arti: Collective Intelligence Assistant (first increment)
+- [x] DESIGN.md written from the current atlas tokens.
+- [x] Ask Arti panel on every page with contextual actions.
+- [x] Find common ground (said vs Arti's reading, confirm control).
+- [x] Create a Morph: three drafts, edit, save as rankable option, fresh round.
+- [x] Fictional parking demonstration, no sign-in, never stored.
+- [x] Fixes: example label; ranking vs live-with shown separately, unanswered counted.
+- [x] Tests and checks in the running app (phone/tablet/desktop, keyboard, light/dark).

@@ -52,8 +52,8 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const asked=turns[turns.length-1]?.content??'';
   try{
    const {readAtlas}=await import('@/lib/atlas.server');
-   const guest=a.kind==='guest',{raw,groups,organizerOf}=await readAtlas(guest?null:a.viewer);
-   const view=guest?buildView({...raw,responses:raw.responses.map(bare),ranks:raw.ranks.map(bare)},groups,null,new Set()):buildView(raw,groups,a.viewer,organizerOf,a.joined);
+   const {raw,groups,organizerOf}=await readAtlas(a.kind==='guest'?null:a.viewer);
+   const view=a.kind==='guest'?buildView({...raw,responses:raw.responses.map(bare),ranks:raw.ranks.map(bare)},groups,null,new Set()):buildView(raw,groups,a.viewer,organizerOf,a.joined);
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});
    const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens,system:`${mode==='ask'?artiAskProtocol:artiProtocol}\nAnswers are cut off at about 200 words, so keep every answer, tables included, shorter than that.`,messages:withDetails(artiFacts(view,at),turns)});
    const encoder=new TextEncoder(),who=a;

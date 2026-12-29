@@ -18,7 +18,6 @@ An experimental laboratory for collective intelligence, participatory decision-m
 </div>
 
 
-
 [![VESSOUL Community Atlas — Interactive community decision-making experience](docs/images/home.jpg)](https://ikalis.site)
 
 > **A vote tells you who won. What would it take to understand everyone else?**
@@ -33,7 +32,6 @@ At its center is a deceptively simple question.
 
 > [!NOTE]
 > Community Atlas is an independent experimental interpretation of the broader VESSOUL initiative. Its effectiveness remains unvalidated in real-world decision-making. Demonstration scenarios are illustrative and carry no official endorsement.
-
 
 
 ## Explore
@@ -53,7 +51,6 @@ At its center is a deceptively simple question.
 | [Technical Documentation](#11--technical-documentation) | Explore the codebase |
 | [Getting Started](#12--getting-started) | Run the project locally |
 | [Governance](#13--governance) | Understand ownership and contribution |
-
 
 
 ## 01 / The Premise
@@ -87,7 +84,6 @@ A fourth question connects them.
 Groups may discover more broadly acceptable solutions when participants can independently express preferences, identify unresolved needs, and revise proposals before committing to an outcome.
 
 This hypothesis guides the project's ongoing experiments.
-
 
 
 ## 02 / The Experience
@@ -208,7 +204,6 @@ Whether this improves acceptance remains an open experimental question.
 > The fourth option illustrates a proposed refinement process. Its acceptance has not been measured.
 
 
-
 ## 04 / The Mechanism
 
 ### A decision is a sequence of discoveries
@@ -283,7 +278,6 @@ Five participants, three proposals, two rounds, and one revised solution.
 Whether the revised proposal increases explicit acceptance without introducing new unresolved objections.
 
 
-
 ### Experiment 002 — The Empty Chair
 
 **What happens to collective intelligence when someone disappears?**
@@ -309,7 +303,6 @@ When the participant returns, compare their actual contribution with the provisi
 > A proxy contribution must remain distinguishable from a participant's actual response. It cannot establish explicit acceptance on their behalf.
 
 
-
 ### Experiment 003 — The Unsettled Middle
 
 **Where does the group need to learn more?**
@@ -326,7 +319,6 @@ Participants explain what information, experience, or circumstance influenced th
 - Opportunities for further inquiry
 
 A middle-ranked proposal may reflect widespread moderate support or sharply divided opinions. The experiment examines which explanation applies.
-
 
 
 ### Experiment 004 — One Town, Five Lives
@@ -353,7 +345,6 @@ Participants rank options before and after encountering the stories.
 - Empathy and understanding
 
 
-
 ### Experiment 005 — The Invisible Majority
 
 **What if almost everyone can accept a proposal that almost nobody ranks first?**
@@ -366,7 +357,6 @@ Compare first-choice support with explicit acceptance across multiple proposals.
 - Preference intensity
 - Broadly acceptable alternatives
 - Differences between popularity and acceptability
-
 
 
 ### Experiment 006 — Tomorrow's Decision
@@ -383,7 +373,6 @@ No additional persuasive information is introduced during the initial comparison
 - Reflection
 - Decision fatigue
 - Effects of delayed participation
-
 
 
 ### Experiment 007 — The Future Resident
@@ -408,7 +397,6 @@ Participants reconsider the proposal across three time horizons.
 The fictional perspective serves as a reflection exercise and carries no independent voting authority.
 
 
-
 ### Experiment 008 — The Collaboration Test
 
 **Should two people work together simply because they share an interest?**
@@ -425,7 +413,6 @@ Explore a potential intersection between VESSOUL and Sparki.
 **Research proposition**
 
 A structured ranking exercise before collaboration may reveal incompatible expectations, hidden constraints, and opportunities for stronger project alignment.
-
 
 
 ## 06 / The Living Atlas
@@ -494,7 +481,6 @@ research:
 - Alternative proposals
 
 Future geographic datasets should identify their source, publication date, geographic coverage, and limitations.
-
 
 
 ## 07 / The Research Program
@@ -741,7 +727,6 @@ Participant populations should remain consistent across comparisons. Changes in 
 > Small exploratory experiments can identify promising directions. They cannot independently establish general effectiveness, market demand, or statistical validity.
 
 
-
 ## 10 / Development Status
 
 ### Existing prototype
@@ -872,7 +857,6 @@ Before submitting changes, review the following resources.
 </details>
 
 
-
 ## 13 / Governance
 
 ### Project responsibilities
@@ -919,7 +903,6 @@ A software license has yet to be established.
 The repository is available for public inspection and GitHub-based forking. Additional permission to reproduce, redistribute, or reuse the source code elsewhere has not been granted.
 
 
-
 <div align="center">
 
 ## What if the most valuable part of a decision is the disagreement it reveals?
@@ -931,7 +914,6 @@ The repository is available for public inspection and GitHub-based forking. Addi
 Collective Intelligence · Behavioral Research · Participatory Design
 
 [Explore](https://ikalis.site) · [Experiment](https://ikalis.site/example) · [Research](docs/RESEARCH.md) · [VESSOUL](https://vessoul.ai)
-
 
 
 Community Atlas by **IKALIS**

@@ -115,21 +115,25 @@ export const linkOldEntry = createServerFn({ method: 'POST' })
   .inputValidator((input) => z.object({ collection: entryKind, id: entryId, email: z.string().trim().email().max(200) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { ATLAS_TABLES, signalChange, refusal } = await import('./atlas.server');
+    const { ATLAS_TABLES, signalChange } = await import('./atlas.server');
     // Check the caller organizes this entry's group before looking anyone up, so the lookup cannot be used to test emails.
-    const { data: entry, error: readError } = await supabaseAdmin.from(ATLAS_TABLES[data.collection]).select('data').eq('id', data.id).maybeSingle();
+    const { data: entry, error: readError } = await supabaseAdmin.from(ATLAS_TABLES[data.collection]).select('data,owner_id').eq('id', data.id).maybeSingle();
     if (readError) throw new Error('Could not read that entry.');
     const group = entryGroup(data.collection, entry?.data);
     const { data: allowed, error: roleError } = group ? await supabaseAdmin.rpc('atlas_is_organizer', { p_group: group, p_user: context.userId }) : { data: false, error: null };
     if (roleError) throw new Error('Could not check the organizer role.');
     if (!allowed) throw new Error('Only an organizer of this group can do this.');
+    // Refusals that do not depend on the address come before the lookup.
+    if (entry?.owner_id) throw new Error('This entry already belongs to an account.');
     const { data: owner, error: lookupError } = await supabaseAdmin.rpc('atlas_user_by_email', { p_email: data.email });
     if (lookupError) throw new Error('Could not look up that account.');
-    if (!owner) throw new Error('No account with a confirmed email uses that address yet. Ask the person to sign in once, then try again.');
-    // The person named must confirm the entry is theirs before it becomes theirs; an organizer cannot name themselves.
+    // The answer is the same whether or not an account uses that address, so an organizer cannot use this to learn who has an account.
+    // An organizer naming their own address learns nothing new, so that refusal stays.
     if (owner === context.userId) throw new Error('An organizer cannot link an entry to their own account.');
+    if (!owner) return { ok: true };
+    // The person named must confirm the entry is theirs before it becomes theirs.
     const { error } = await supabaseAdmin.rpc('atlas_link_entry', { p_collection: data.collection, p_id: data.id, p_actor: context.userId, p_owner: owner });
-    if (error) throw refusal(error, 'Could not link that entry.');
+    if (error) { console.error('Entry link failed', error.code); return { ok: true }; }
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
   });

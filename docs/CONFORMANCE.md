@@ -2,7 +2,7 @@
 
 How the code compares with the [product rules](RULES.md), and what's still undecided.
 
-**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Nothing was fixed as part of this check.
+**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Rows for `DR-10`, `ARTI-03`, `CON-04` and `PAGE-01` were updated the same day, after small fixes.
 
 **On this page:** [Summary](#summary) · [Where the code differs](#where-the-code-differs) · [Every required rule](#every-required-rule) · [Questions to settle](#questions-to-settle)
 
@@ -21,7 +21,7 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 14 | 9 | 4 | 1 | 6 |
+| 34 | 15 | 9 | 3 | 1 | 6 |
 
 The strongest part is protecting answers: who can change one, and when a result can be seen. The weakest is what happens after a "No".
 
@@ -32,14 +32,12 @@ These are the ones to look at first.
 | Rule | The rule says | The code does |
 |---|---|---|
 | `DR-06` | Show conditions without names | The "Open conditions" list has no names. The list right below it, and the Results page, show each name beside that person's answer and condition. Only people taking part see this. No warning appears for small groups. |
-| `DR-10` | A random order that stays the same for each person | The Decision room shuffles again when the page reloads. The Rank page shows everyone the same order. |
+| `DR-10` | A random order that stays the same for each person | The Decision room keeps each browser's order after a reload. Two people who share a browser get the same order, and the Rank page shows everyone the same one. |
 | `DR-04` | An answer belongs to an exact version | The Decision room ties an answer to the full order. The Rank page ties it only to the first choice, so an answer stands when the places below change. |
 | `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
 | `ROLE-01` | Guests can ask Arti | Guests are asked to sign in. This was a deliberate security fix. See [question 1](#questions-to-settle). |
 | `ROLE-03` | Participants can propose a plan | People who joined by link can't add options. Signed-in people can. |
-| `CON-04` | No made-up people beside a real, open decision | "See an example result first" shows five made-up people on the real question. It also shows a result before the person ranks, which could sway them. |
 | `CON-02` | A "last checked" date on every public fact | Facts have source links. One date in the footer covers all of them. |
-| `PAGE-01` | Keep `/results` out of search engines | `/results` has no `noindex`, and the sitemap lists it. |
 
 Details that could help someone misuse the site aren't written here. They go to the owner directly.
 
@@ -59,7 +57,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | `DR-07` | 🟡 Partly | Counts people who ranked but haven't answered. Can't show people who were invited and never came, because no invite list is kept. | [`accept.ts`](../src/atlas/accept.ts) |
 | `DR-08` | ✅ Met | The three answers look the same. A reason is optional. There are no streaks or countdowns. | [`engine.js`](../src/atlas/engine.js) |
 | `DR-09` | ✅ Met | One function, used by the page and the server. Tested. | [`ranking.js`](../src/atlas/ranking.js) |
-| `DR-10` | ❌ Differs | The order isn't kept after a reload, and isn't random on the Rank page. | [`engine.js`](../src/atlas/engine.js) |
+| `DR-10` | 🟡 Partly | The Decision room's order is random and stays the same in one browser. Tested. The Rank page isn't random. | [`steady.ts`](../src/atlas/steady.ts) |
 
 </details>
 
@@ -83,7 +81,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 |---|---|---|---|
 | `ARTI-01` | ❔ Not checked | It's in Arti's instructions. Real answers weren't tested here. | [`arti-protocol.ts`](../src/atlas/arti-protocol.ts) |
 | `ARTI-02` | 🟡 Partly | The server builds the facts for questions. For common ground and Morphs, the page still supplies the question and option wording. | [`arti-insight.server.ts`](../src/lib/arti-insight.server.ts) |
-| `ARTI-03` | 🟡 Partly | Drafts can be edited and are never saved automatically. The label says "Drafted by Arti", not "Draft by Arti". | [`assist.js`](../src/atlas/assist.js) |
+| `ARTI-03` | ✅ Met | Drafts are labeled "Draft by Arti", can be edited, and are never saved automatically. | [`assist.js`](../src/atlas/assist.js) |
 | `ARTI-04` | ✅ Met | Hidden results aren't in the facts, and direct questions about them get the fixed sentence. Tested. | [`arti-facts.ts`](../src/atlas/arti-facts.ts) |
 | `ARTI-05` | ✅ Met | What people wrote is sent as marked content, apart from the instructions. Invented Arti replies are refused. The seal is tested, but trick questions weren't tried. | [`arti-seal.server.ts`](../src/lib/arti-seal.server.ts) |
 | `ARTI-06` | ❔ Not checked | Replies are labeled "Arti · AI". Tone needs real answers to judge. | [`engine.js`](../src/atlas/engine.js) |

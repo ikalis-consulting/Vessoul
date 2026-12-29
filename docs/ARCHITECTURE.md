@@ -43,9 +43,12 @@ Three ideas shape the code:
 | [`src/atlas/view.ts`](../src/atlas/view.ts) | What each reader is sent |
 | [`src/atlas/records.ts`](../src/atlas/records.ts) | The shape and size of saved entries |
 | [`src/atlas/engine.js`](../src/atlas/engine.js) | Draws every page |
-| [`src/atlas/assist.js`](../src/atlas/assist.js) | The Arti panel, common ground, Morphs and the example |
+| [`src/atlas/assist.js`](../src/atlas/assist.js) | The Arti panel, common ground and Morphs |
 | [`src/atlas/catalog.js`](../src/atlas/catalog.js) | Built-in books, questions, options and sources |
-| [`src/atlas/demo-data.ts`](../src/atlas/demo-data.ts) | The fictional example, kept apart from real data |
+| [`src/atlas/demo.js`](../src/atlas/demo.js) | Draws the playable example at `/example` |
+| [`src/atlas/demo-play.ts`](../src/atlas/demo-play.ts) | Works out the example's results with the real ranking and counting functions |
+| [`src/atlas/demo-data.ts`](../src/atlas/demo-data.ts) | The example's made-up people and plans, kept apart from real data |
+| [`src/atlas/steady.ts`](../src/atlas/steady.ts) | The random card order that stays the same for one person |
 | [`src/atlas/arti-facts.ts`](../src/atlas/arti-facts.ts) | The facts Arti is given |
 | [`src/atlas/arti-protocol.ts`](../src/atlas/arti-protocol.ts) | Arti's instructions |
 | [`src/lib/atlas.functions.ts`](../src/lib/atlas.functions.ts) | Server functions the page can call |

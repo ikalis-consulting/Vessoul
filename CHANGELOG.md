@@ -1,6 +1,20 @@
 # Changelog
 
-Changes to the documentation and the rules. For code changes, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
+The main changes to the app, the documentation and the rules. For every code change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
+
+## 2026-12-29: a playable example
+
+### Added
+
+- **Take the empty chair.** The [example](https://ikalis.site/example) used to be a slideshow. Now you rank the plans yourself, break a real tie, say whether you can live with the result, and choose a change to the plan. Every number comes from the app's own ranking and counting functions.
+- **Automatic app checks.** Each pull request runs the unit tests, the type check and a full build.
+
+### Changed
+
+- Cards in the Decision room keep their random order when you reload (`DR-10`).
+- Real questions no longer show made-up people. The button opens the example instead (`CON-04`).
+- `/results` is kept out of search engines and the sitemap (`PAGE-01`).
+- Arti's drafts are labeled "Draft by Arti" (`ARTI-03`).
 
 ## 2026-12-29: documentation set
 

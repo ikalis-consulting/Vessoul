@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      atlas_group_organizers: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          group_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          group_id: string
+          user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          group_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      atlas_groups: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          id: string
+          shown_at: string | null
+          shown_by: string | null
+          shown_round: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          id: string
+          shown_at?: string | null
+          shown_by?: string | null
+          shown_round?: string | null
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          id?: string
+          shown_at?: string | null
+          shown_by?: string | null
+          shown_round?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       atlas_lists: {
         Row: {
           data: Json | null
@@ -75,17 +128,26 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          is_test: boolean
+          linked_at: string | null
+          linked_by: string | null
           owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          is_test?: boolean
+          linked_at?: string | null
+          linked_by?: string | null
           owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          is_test?: boolean
+          linked_at?: string | null
+          linked_by?: string | null
           owner_id?: string | null
         }
         Relationships: []
@@ -94,17 +156,26 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          is_test: boolean
+          linked_at: string | null
+          linked_by: string | null
           owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          is_test?: boolean
+          linked_at?: string | null
+          linked_by?: string | null
           owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          is_test?: boolean
+          linked_at?: string | null
+          linked_by?: string | null
           owner_id?: string | null
         }
         Relationships: []
@@ -114,6 +185,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      atlas_close_group: {
+        Args: { p_actor: string; p_closed: boolean; p_group: string }
+        Returns: undefined
+      }
+      atlas_entry_group: {
+        Args: { p_collection: string; p_data: Json }
+        Returns: string
+      }
+      atlas_entry_round: {
+        Args: { p_collection: string; p_data: Json }
+        Returns: string
+      }
+      atlas_is_organizer: {
+        Args: { p_group: string; p_user: string }
+        Returns: boolean
+      }
+      atlas_link_entry: {
+        Args: {
+          p_actor: string
+          p_collection: string
+          p_id: string
+          p_owner: string
+        }
+        Returns: undefined
+      }
+      atlas_mark_test: {
+        Args: {
+          p_actor: string
+          p_collection: string
+          p_id: string
+          p_test: boolean
+        }
+        Returns: undefined
+      }
+      atlas_show_result: {
+        Args: { p_actor: string; p_group: string; p_round: string }
+        Returns: undefined
+      }
+      atlas_user_by_email: { Args: { p_email: string }; Returns: string }
       save_contributor_atlas: {
         Args: {
           p_collection: string

@@ -34,6 +34,7 @@ use the editor.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.
 - Keep Arti calls server-side through the AI Gateway, preserving Claude as the source provider.
 - Atlas reads and writes go through loadAtlas and saveAtlasRecord (src/lib/atlas.functions.ts); visitors have no direct access to the atlas tables, and live updates use a content-free "changed" broadcast sent after each save, so the board stays shared without exposing the tables.
+- What each reader is sent is decided on the server by buildView (src/atlas/view.ts), never by the page: account ids are replaced by "mine" and "locked" flags, so new atlas data must pass through it. The saving rules live in saveRefusal (src/atlas/ownership.ts), shared by page and server, and are repeated in the database function save_contributor_atlas; change all three together.
 - Arti's group analysis (src/lib/arti-insight.server.ts) reads participant answers from the database on the server and sends them by role only; the page supplies only the decision and option text, so page-supplied text can never stand in for what people said.
 - New atlas interface code lives beside the engine (src/atlas/assist.js) and receives the engine's helpers through createAssist, so the imported engine stays small to patch.
 - DESIGN.md at the project root is the token and component reference; new styles use its CSS variables only.

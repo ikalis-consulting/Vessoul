@@ -69,7 +69,11 @@ export async function buildInsight(req: InsightRequest): Promise<InsightResult> 
   const ids = req.options.map((o) => o.id);
   if ([...ids].sort().join('|') !== req.set) throw new InsightError('The options changed. Reload the page and try again.', 400);
   // The answers come from the shared atlas itself, never from what the page sends.
-  const { data, error } = await supabaseAdmin.from('atlas_responses').select('data').eq('data->>q', req.question.id).eq('data->>set', req.set).order('id').limit(200);
+  // Arti works from the group order, so it waits until the group has chosen to show that result.
+  const { data: group, error: groupError } = await supabaseAdmin.from('atlas_groups').select('shown_round').eq('id', `room:${req.question.id}`).maybeSingle();
+  if (groupError) { console.error('Arti insight load failed', groupError.code); throw new InsightError('Could not read the group’s answers.', 500); }
+  if (group?.shown_round !== req.set) throw new InsightError('This needs the group result to be showing first.', 400);
+  const { data, error } = await supabaseAdmin.from('atlas_responses').select('data').eq('data->>q', req.question.id).eq('data->>set', req.set).eq('is_test', false).order('id').limit(200);
   if (error) { console.error('Arti insight load failed', error.code); throw new InsightError('Could not read the group’s answers.', 500); }
   const rows = data.flatMap((r) => { const p = recordSchemas.responses.safeParse(r.data); return p.success && ids.every((i) => p.data.order.includes(i)) ? [p.data] : []; });
   if (rows.length < 2) throw new InsightError('This needs at least two rankings in this round.', 400);

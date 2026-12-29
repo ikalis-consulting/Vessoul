@@ -1,0 +1,52 @@
+// Decides what each reader is sent. Runs on the server; kept free of server imports so it can be tested.
+// Visitors get totals only. The group order leaves the server only for a round the group has chosen to show.
+import { recordSchemas } from './records';
+import { groupOrder } from './ranking.js';
+import { entryGroup, entryRound } from './ownership';
+export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean};
+export type RawAtlas={responses:RawRow[];ranks:RawRow[];options:RawRow[];questions:RawRow[];lists:RawRow[]};
+export type GroupRow={id:string;closed_at:string|null;shown_round:string|null};
+export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean};
+export type LiveCounts={total:number;yes:number;but:number;no:number;unanswered:number};
+export type RoundSummary={count:number;order?:{id:string;place:number;avg:number}[];live?:LiveCounts};
+export type GroupView={closed:boolean;shown:string|null;organizer:boolean;rounds:Record<string,RoundSummary>};
+export type AtlasView={signedIn:boolean;responses:Sent[];ranks:Sent[];options:Sent[];questions:Sent[];lists:Sent[];groups:Record<string,GroupView>};
+type Ranked={order:string[];live:{v:'yes'|'but'|'no';for?:string|undefined}|null|undefined};
+
+function ranked(collection:'responses'|'ranks',data:unknown,round:string):Ranked|null {
+ const ids=round.split('|');
+ if(collection==='responses'){const p=recordSchemas.responses.safeParse(data);return p.success&&p.data.order.length===ids.length&&ids.every(i=>p.data.order.includes(i))?{order:p.data.order,live:p.data.live}:null}
+ const p=recordSchemas.ranks.safeParse(data);if(!p.success||ids.length<3)return null;
+ const n=p.data.n,places=ids.map(i=>n[i]??0).sort((a,b)=>a-b);
+ return places.every((v,i)=>v===i+1)?{order:[...ids].sort((a,b)=>(n[a]??0)-(n[b]??0)),live:p.data.live}:null;
+}
+function summary(collection:'responses'|'ranks',rows:Ranked[],round:string,shown:boolean):RoundSummary {
+ if(!shown||!rows.length)return {count:rows.length};
+ const G=groupOrder(rows,round.split('|'));
+ // A Decision room answer is for the whole order; a ranking board answer is for the first choice.
+ const key=collection==='responses'?G.map(g=>g.id).join('>'):G.filter(g=>g.place===1).map(g=>g.id).join('+');
+ const live={total:rows.length,yes:0,but:0,no:0,unanswered:0};
+ for(const r of rows){if(r.live&&r.live.for===key)live[r.live.v]++;else live.unanswered++}
+ return {count:rows.length,order:G.map(g=>({id:g.id,place:g.place,avg:g.avg})),live};
+}
+export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,organizerOf:ReadonlySet<string>):AtlasView {
+ const state=new Map(groups.map(g=>[g.id,g]));
+ const send=(r:RawRow):Sent=>({id:r.id,data:r.data,mine:!!viewer&&r.owner_id===viewer,locked:!r.owner_id,test:!!r.is_test});
+ const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{}};
+ for(const c of ['options','questions','lists'] as const)out[c]=raw[c].filter(r=>r.data!==null).map(send);
+ const group=(id:string):GroupView=>out.groups[id]??={closed:!!state.get(id)?.closed_at,shown:state.get(id)?.shown_round??null,organizer:!!viewer&&organizerOf.has(id),rounds:{}};
+ for(const g of groups)group(g.id);
+ for(const id of organizerOf)if(viewer)group(id);
+ const counted:Record<string,{collection:'responses'|'ranks';rows:Ranked[]}>={};
+ for(const c of ['responses','ranks'] as const)for(const r of raw[c]){
+  if(r.data===null)continue;
+  const gid=entryGroup(c,r.data),round=entryRound(c,r.data);if(!gid||round===null)continue;
+  const g=group(gid),shown=g.shown===round,mine=!!viewer&&r.owner_id===viewer;
+  // Organizers see every entry in their group; a signed-in person sees their own, and other people's once the result shows.
+  if(g.organizer||mine||(!!viewer&&shown&&!r.is_test))out[c].push(send(r));
+  if(r.is_test)continue;
+  const row=ranked(c,r.data,round);if(row)(counted[`${gid}\n${round}`]??={collection:c,rows:[]}).rows.push(row);
+ }
+ for(const [key,{collection,rows}] of Object.entries(counted)){const [gid='',round='']=key.split('\n');const g=group(gid);g.rounds[round]=summary(collection,rows,round,g.shown===round)}
+ return out;
+}

@@ -22,9 +22,19 @@
 - [x] Fixes: example label; ranking vs live-with shown separately, unanswered counted.
 - [x] Tests and checks in the running app (phone/tablet/desktop, keyboard, light/dark).
 
-# Atlas access rules (waiting on the owner's approval of the database changes)
-- [ ] Apply the database changes in .lovable/reviews/atlas-access-database-changes.md once approved.
-- [ ] Name the first organizer of each group (waiting on the owner's answer).
-- [ ] Server: visitors get totals only; no account ids sent to anyone; no group order until shown (Results, Arti insight included).
-- [ ] Server: organizer actions (close, show result, mark test, copy responses, link old entry).
-- [ ] Page: follow the new rules without changing the design; update ownership tests.
+# Atlas access rules
+- [x] Database changes applied as approved (groups, per-group organizers, test mark, link record, saving rules).
+- [x] Server: visitors get totals only; no account ids sent to anyone; no group order until shown (Results, Arti insight included).
+- [x] Server: organizer actions (close, show or hide result, mark test, copy responses, link old entry).
+- [x] Page follows the new rules without a design change; tests for each rule; checked in the running app.
+- [ ] Name the first organizer of each group (waiting on the owner's answer). Until then nobody can show a result.
+- [ ] Earlier rounds lose their shown result when a new round starts (fixed by the next database change, waiting on approval).
+
+# Join without an email (waiting on approval of .lovable/reviews/atlas-join-database-changes.md and the speed-limit answer)
+- [ ] Organizer creates an invite link for a group (organizers still sign in).
+- [ ] Opening it: type a name or initials, optional role, start ranking.
+- [ ] Private return link: long, random, only a hash stored, replaceable.
+- [ ] One sentence before saving: who can see the name and answers.
+- [ ] Limit how quickly one visitor can create entries.
+- [ ] "Delete my answers" with a confirmation step.
+- [ ] Without joining: look around, "Join to save" where saving isn't possible.

@@ -14,6 +14,5 @@ export function canSaveEntry(collection:Category,userId:string|null,existing:{ow
  if(!existing.owner_id)return false;
  if(existing.owner_id===userId)return true;
  if(next===null)return false;
- if(collection==='lists')return true;
  return (collection==='responses'||collection==='ranks')&&canonical(withoutLive(next))===canonical(withoutLive(existing.data));
 }

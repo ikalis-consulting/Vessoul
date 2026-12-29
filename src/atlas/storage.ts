@@ -10,7 +10,7 @@ export const atlasStorage:AtlasStorage={
  canEdit(collection,id,facilitate=false){
   if(!userId||!ready)return false;
   const row=stored[collection]?.[id];if(!row)return true;
-  return !!row.owner_id&&(row.owner_id===userId||collection==='lists'||(facilitate&&(collection==='responses'||collection==='ranks')));
+  return !!row.owner_id&&(row.owner_id===userId||(facilitate&&(collection==='responses'||collection==='ranks')));
  },
  // Same rule the server enforces, so the screen refuses a change before it is sent.
  canSave(collection,id,value){return ready&&canSaveEntry(category(collection),userId,stored[collection]?.[id]??null,value)},

@@ -29,6 +29,13 @@
       "when": 1798543014948,
       "tag": "0003_atlas_contributor_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798551396114,
+      "tag": "0004_atlas_board_settings_owner_only",
+      "breakpoints": true
     }
   ]
 }

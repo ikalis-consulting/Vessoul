@@ -201,6 +201,7 @@ export type Database = {
           is_test: boolean
           linked_at: string | null
           linked_by: string | null
+          offered_to: string | null
           owner_id: string | null
         }
         ComputedFields: never
@@ -210,6 +211,7 @@ export type Database = {
           is_test?: boolean
           linked_at?: string | null
           linked_by?: string | null
+          offered_to?: string | null
           owner_id?: string | null
         }
         Update: {
@@ -218,6 +220,7 @@ export type Database = {
           is_test?: boolean
           linked_at?: string | null
           linked_by?: string | null
+          offered_to?: string | null
           owner_id?: string | null
         }
         Relationships: []
@@ -248,6 +251,7 @@ export type Database = {
           is_test: boolean
           linked_at: string | null
           linked_by: string | null
+          offered_to: string | null
           owner_id: string | null
         }
         ComputedFields: never
@@ -257,6 +261,7 @@ export type Database = {
           is_test?: boolean
           linked_at?: string | null
           linked_by?: string | null
+          offered_to?: string | null
           owner_id?: string | null
         }
         Update: {
@@ -265,6 +270,7 @@ export type Database = {
           is_test?: boolean
           linked_at?: string | null
           linked_by?: string | null
+          offered_to?: string | null
           owner_id?: string | null
         }
         Relationships: []
@@ -296,6 +302,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      atlas_answer_offer: {
+        Args: {
+          p_accept: boolean
+          p_collection: string
+          p_id: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       atlas_close_group: {
         Args: { p_actor: string; p_closed: boolean; p_group: string }
         Returns: undefined

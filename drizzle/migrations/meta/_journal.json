@@ -57,6 +57,13 @@
       "when": 1798560662611,
       "tag": "0007_atlas_one_ranking_per_participant",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798561320458,
+      "tag": "0008_atlas_link_needs_confirmation",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,9 @@ export interface AtlasStorage {
   closeGroup(group: string, closed: boolean): Promise<void>;
   markTest(category: string, id: string, test: boolean): Promise<void>;
   linkEntry(category: string, id: string, email: string): Promise<void>;
+  /** Old entries an organizer says this person made, waiting for their answer. */
+  offers(): { collection: string; id: string; who: string }[];
+  answerOffer(category: string, id: string, accept: boolean): Promise<void>;
   subscribe(onData: (data: Record<string, Record<string, unknown>>) => void, onError: () => void): () => void;
 }
 export function mountAtlas(storage: AtlasStorage, guide: (conversation: { mode?: 'guide' | 'ask'; context: string; messages: { role: 'user' | 'assistant'; content: string }[] }, options: { onText: (chunk: {text: string}) => void }) => Promise<{text: string}>, navigatePage: (path: string, hash: string) => void, insight: (request: unknown) => Promise<unknown>): () => void;

@@ -116,5 +116,16 @@ describe('joining without an email',()=>{
   const two=[{id:'room:pa-2',closed_at:null,shown:['a|b|c','a|b|c|d']}],g=buildView(raw,two,null,new Set()).groups['room:pa-2'];
   expect(g?.rounds['a|b|c']?.order?.length).toBe(3);
  });
+ it('an old entry offered by an organizer is shown only to the account it was offered to, by name only, and stays unowned until they confirm',()=>{
+  const old={q:'pa-2',set:'a|b|c',order:['b','a','c'],who:'Old',role:'Renter',why:'Old says why'};
+  const offered={options:[],questions:[],lists:[],ranks:[],responses:[{id:'r3',owner_id:null,offered_to:'dana',data:old,is_test:false}]};
+  const hidden=[{id:'room:pa-2',closed_at:null,shown:[]}],text=(v:unknown)=>JSON.stringify(v);
+  const dana=buildView(offered,hidden,'dana',new Set());
+  expect(dana.offers).toEqual([{collection:'responses',id:'r3',who:'Old'}]);
+  expect(dana.responses).toEqual([]);expect(text(dana)).not.toContain('says why');
+  for(const viewer of [null,'alice','bob'])expect(buildView(offered,hidden,viewer,new Set()).offers).toEqual([]);
+  const organizer=buildView(offered,hidden,'olga',new Set(['room:pa-2']));
+  expect(organizer.offers).toEqual([]);expect(organizer.responses.find(r=>r.id==='r3')).toMatchObject({mine:false,locked:true});
+ });
 });
 

@@ -3,13 +3,14 @@ import { category, validatedRecord, recordSchemas } from './records';
 import type { AtlasStorage } from './engine';
 import { saveRefusal, entryGroup, alreadyRanked } from './ownership';
 import type { GroupView } from './view';
-import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, createInvite, listInvites, revokeInvite, inviteInfo, joinGroup, openReturnLink, replaceReturnLink, deleteMyAnswers, leaveDevice, ATLAS_CHANNEL } from '@/lib/atlas.functions';
+import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, answerEntryOffer, createInvite, listInvites, revokeInvite, inviteInfo, joinGroup, openReturnLink, replaceReturnLink, deleteMyAnswers, leaveDevice, ATLAS_CHANNEL } from '@/lib/atlas.functions';
 // The server sends only what this reader may see, with "mine" and "locked" in place of account ids.
 type Known={mine:boolean;locked:boolean;test:boolean;data:unknown};
 type Me={kind:'account'}|{kind:'participant';name:string;role:string;group:string}|null;
 let signedIn=false;let me:Me=null;let ready=false;let reload:()=>void=()=>{};let reloadNow:()=>Promise<void>=async()=>{};
 const stored:Record<string,Record<string,Known>>={};
 let groups:Record<string,GroupView>={};
+let offers:{collection:'responses'|'ranks';id:string;who:string}[]=[];
 const EMPTY:GroupView={closed:false,shown:[],organizer:false,member:false,rounds:{}};
 const kinds=['responses','options','questions','lists','ranks'] as const;
 const refusalFor=(collection:string,id:string,value:unknown)=>{
@@ -59,12 +60,14 @@ export const atlasStorage:AtlasStorage={
  closeGroup(group,closed){return then(setGroupClosed({data:{group,closed}}))},
  markTest(collection,id,test){return then(markEntryTest({data:{collection:collection==='ranks'?'ranks':'responses',id,test}}))},
  linkEntry(collection,id,email){return then(linkOldEntry({data:{collection:collection==='ranks'?'ranks':'responses',id,email}}))},
+ offers(){return offers},
+ answerOffer(collection,id,accept){return then(answerEntryOffer({data:{collection:collection==='ranks'?'ranks':'responses',id,accept}}))},
  subscribe(onData,onError){
   let disposed=false;let timer:ReturnType<typeof setTimeout>|undefined;
   const collections:Record<string,Record<string,unknown>>={};
   const loadAll=async()=>{
    const view=await loadAtlas();
-   me=view.me;signedIn=!!me;groups=view.groups;
+   me=view.me;signedIn=!!me;groups=view.groups;offers=view.offers;
    for(const key of kinds){const entries:Record<string,unknown>={};
     const known:Record<string,Known>={};stored[key]=known;
     for(const row of view[key]){known[row.id]={mine:row.mine,locked:row.locked,test:row.test,data:row.data};const parsed=recordSchemas[key].safeParse(row.data);entries[row.id]=parsed.success?parsed.data:null;}

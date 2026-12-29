@@ -38,7 +38,7 @@ async function pages<T>(read: (from: number, to: number) => PromiseLike<{ data: 
 
 export async function readAtlas(viewer: string | null): Promise<{ raw: RawAtlas; groups: GroupRow[]; organizerOf: Set<string> }> {
   const plain = (t: 'atlas_options' | 'atlas_questions' | 'atlas_lists') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id').order('id').range(a, b));
-  const marked = (t: 'atlas_responses' | 'atlas_ranks') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id,is_test').order('id').range(a, b));
+  const marked = (t: 'atlas_responses' | 'atlas_ranks') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id,is_test,offered_to').order('id').range(a, b));
   const [responses, ranks, options, questions, lists, states, shown, mine] = await Promise.all([
     marked('atlas_responses'), marked('atlas_ranks'), plain('atlas_options'), plain('atlas_questions'), plain('atlas_lists'),
     pages<{ id: string; closed_at: string | null }>((a, b) => supabaseAdmin.from('atlas_groups').select('id,closed_at').order('id').range(a, b)),
@@ -68,7 +68,7 @@ export async function signalChange(channelName: string): Promise<void> {
 }
 
 // The database words its refusals for the person, so they can be passed on. Anything else stays generic.
-const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name)/;
+const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|An organizer cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name)/;
 export function refusal(error: { message?: string; code?: string }, fallback: string): Error {
   const message = error.message ?? '';
   if (RULES.test(message)) return new Error(message.endsWith('.') ? message : `${message}.`);

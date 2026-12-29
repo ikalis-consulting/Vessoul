@@ -3,7 +3,7 @@
 import { recordSchemas } from './records';
 import { groupOrder } from './ranking.js';
 import { entryGroup, entryRound } from './ownership';
-export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean};
+export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean;offered_to?:string|null};
 export type RawAtlas={responses:RawRow[];ranks:RawRow[];options:RawRow[];questions:RawRow[];lists:RawRow[]};
 export type GroupRow={id:string;closed_at:string|null;shown:string[]};
 export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean};
@@ -11,7 +11,9 @@ export type LiveCounts={total:number;yes:number;but:number;no:number;unanswered:
 export type RoundSummary={count:number;order?:{id:string;place:number;avg:number}[];live?:LiveCounts};
 /** `member`: this reader organizes the group, joined it by invite, or has an entry of their own in it. */
 export type GroupView={closed:boolean;shown:string[];organizer:boolean;member:boolean;rounds:Record<string,RoundSummary>};
-export type AtlasView={signedIn:boolean;responses:Sent[];ranks:Sent[];options:Sent[];questions:Sent[];lists:Sent[];groups:Record<string,GroupView>};
+/** An old entry an organizer says this reader made. Only the name on it is sent until they confirm. */
+export type Offer={collection:'responses'|'ranks';id:string;who:string};
+export type AtlasView={signedIn:boolean;responses:Sent[];ranks:Sent[];options:Sent[];questions:Sent[];lists:Sent[];groups:Record<string,GroupView>;offers:Offer[]};
 type Ranked={order:string[];live:{v:'yes'|'but'|'no';for?:string|undefined}|null|undefined};
 
 function ranked(collection:'responses'|'ranks',data:unknown,round:string):Ranked|null {
@@ -35,7 +37,7 @@ function summary(collection:'responses'|'ranks',rows:Ranked[],round:string,shown
 export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,organizerOf:ReadonlySet<string>,joined:string|null=null):AtlasView {
  const state=new Map(groups.map(g=>[g.id,g]));
  const send=(r:RawRow):Sent=>({id:r.id,data:r.data,mine:!!viewer&&r.owner_id===viewer,locked:!r.owner_id,test:!!r.is_test});
- const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{}};
+ const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{},offers:[]};
  for(const c of ['options','questions','lists'] as const)out[c]=raw[c].filter(r=>r.data!==null).map(send);
  // Other people's names and answers reach only those taking part in the same group.
  const member=new Set<string>();
@@ -47,6 +49,7 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
  const counted:Record<string,{collection:'responses'|'ranks';rows:Ranked[]}>={};
  for(const c of ['responses','ranks'] as const)for(const r of raw[c]){
   if(r.data===null)continue;
+  if(viewer&&!r.owner_id&&r.offered_to===viewer){const w=(r.data as {who?:unknown}).who;out.offers.push({collection:c,id:r.id,who:typeof w==='string'?w:''})}
   const gid=entryGroup(c,r.data),round=entryRound(c,r.data);if(!gid||round===null)continue;
   const g=group(gid),shown=g.shown.includes(round),mine=!!viewer&&r.owner_id===viewer;
   // Organizers see every entry in their group; anyone else sees their own, and other people's in a group they take part in once the result shows.

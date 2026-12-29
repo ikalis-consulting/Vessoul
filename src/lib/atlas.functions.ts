@@ -24,7 +24,7 @@ export const loadAtlas = createServerFn({ method: 'GET' }).handler(async () => {
   const { raw, groups, organizerOf } = await readAtlas(who?.kind === 'account' ? who.id : null);
   const me = !who ? null : who.kind === 'account' ? { kind: 'account' as const } : { kind: 'participant' as const, name: who.name, role: who.role, group: who.group };
   const view = buildView(raw, groups, who?.id ?? null, organizerOf, who?.kind === 'participant' ? who.group : null);
-  return { ...view, me } as unknown as { signedIn: boolean; me: { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null; groups: Record<string, { closed: boolean; shown: string[]; organizer: boolean; member: boolean; rounds: Record<string, { count: number; order?: { id: string; place: number; avg: number }[]; live?: { total: number; yes: number; but: number; no: number; unanswered: number } }> }> } & Record<'responses' | 'ranks' | 'options' | 'questions' | 'lists', { id: string; data: Json; mine: boolean; locked: boolean; test: boolean }[]>;
+  return { ...view, me } as unknown as { signedIn: boolean; offers: { collection: 'responses' | 'ranks'; id: string; who: string }[]; me: { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null; groups: Record<string, { closed: boolean; shown: string[]; organizer: boolean; member: boolean; rounds: Record<string, { count: number; order?: { id: string; place: number; avg: number }[]; live?: { total: number; yes: number; but: number; no: number; unanswered: number } }> }> } & Record<'responses' | 'ranks' | 'options' | 'questions' | 'lists', { id: string; data: Json; mine: boolean; locked: boolean; test: boolean }[]>;
 });
 
 // Saving is open to a signed-in account or to a participant who joined by invite link. The page's word is never taken for who that is.
@@ -122,9 +122,24 @@ export const linkOldEntry = createServerFn({ method: 'POST' })
     if (!allowed) throw new Error('Only an organizer of this group can do this.');
     const { data: owner, error: lookupError } = await supabaseAdmin.rpc('atlas_user_by_email', { p_email: data.email });
     if (lookupError) throw new Error('Could not look up that account.');
-    if (!owner) throw new Error('No account uses that email yet. Ask the person to sign in once, then try again.');
+    if (!owner) throw new Error('No account with a confirmed email uses that address yet. Ask the person to sign in once, then try again.');
+    // The person named must confirm the entry is theirs before it becomes theirs; an organizer cannot name themselves.
+    if (owner === context.userId) throw new Error('An organizer cannot link an entry to their own account.');
     const { error } = await supabaseAdmin.rpc('atlas_link_entry', { p_collection: data.collection, p_id: data.id, p_actor: context.userId, p_owner: owner });
     if (error) throw refusal(error, 'Could not link that entry.');
+    await signalChange(ATLAS_CHANNEL);
+    return { ok: true };
+  });
+
+// The account an old entry was offered to says whether it is theirs. Nobody else can answer for them.
+export const answerEntryOffer = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ collection: entryKind, id: entryId, accept: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { signalChange, refusal } = await import('./atlas.server');
+    const { error } = await supabaseAdmin.rpc('atlas_answer_offer', { p_collection: data.collection, p_id: data.id, p_user: context.userId, p_accept: data.accept });
+    if (error) throw refusal(error, 'Could not record your answer.');
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
   });

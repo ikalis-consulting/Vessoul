@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
   public: {
     Tables: {
       atlas_group_organizers: {
@@ -16,6 +21,7 @@ export type Database = {
           group_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           created_at?: string
@@ -40,6 +46,7 @@ export type Database = {
           shown_round: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           closed_by?: string | null
@@ -69,6 +76,7 @@ export type Database = {
           revoked_at: string | null
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -93,6 +101,7 @@ export type Database = {
           id: string
           owner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -111,6 +120,7 @@ export type Database = {
           id: string
           owner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -134,6 +144,7 @@ export type Database = {
           return_replaced_at: string | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -170,6 +181,7 @@ export type Database = {
           id: string
           owner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -191,6 +203,7 @@ export type Database = {
           linked_by: string | null
           owner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -215,6 +228,7 @@ export type Database = {
           hits: number
           key: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hits?: number
@@ -236,6 +250,7 @@ export type Database = {
           linked_by: string | null
           owner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -261,6 +276,7 @@ export type Database = {
           shown_at: string
           shown_by: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           round: string
@@ -494,4 +510,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

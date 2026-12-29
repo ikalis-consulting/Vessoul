@@ -46,3 +46,8 @@
 - [x] Not a group result yet (three finished rankings, enforced on the server); Open conditions above the count.
 - [ ] Stand-in ranking: needs a decision on who may mark a ranking as a stand-in.
 - [ ] Join with a name: waiting on the database approval above.
+
+## Left open after the polish pass (29 Dec)
+- [ ] See the "Saved before accounts existed" and "Saved by someone else" labels in the running app (needs a group whose result is shown; not done on live data)
+- [ ] Several failed saves in a row: only the last one is retried by "Try again"
+- [ ] Phone home page: the shelf still starts below the first screen

@@ -1,3 +1,4 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {Atlas} from '@/atlas/Atlas';
-export const Route=createFileRoute('/results')({head:()=>({meta:[{title:'Results | VESSOUL Community Atlas'},{name:'description',content:'Read the group’s rankings, concerns, and community responses.'},{property:'og:title',content:'Results | VESSOUL Community Atlas'},{property:'og:description',content:'Read the group’s rankings, concerns, and community responses.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Atlas});
+import {shareImage} from '@/lib/share-image';
+export const Route=createFileRoute('/results')({head:()=>({meta:[{title:'Results | VESSOUL Community Atlas'},{name:'description',content:'Read the group’s rankings, concerns, and community responses.'},{property:'og:title',content:'Results | VESSOUL Community Atlas'},{property:'og:description',content:'Read the group’s rankings, concerns, and community responses.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'},...shareImage]}),component:Atlas});

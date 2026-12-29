@@ -25,7 +25,7 @@ colors:
     text: "#f5eddf"
     text-muted: "#c3b7a3"
     divider: "#443b2e"
-    control-border: "#857760"
+    control-border: "#9a8a70"
     wall: "#6a490d"
     wall-lit: "#7d5a17"
     wall-deep: "#5c3f09"
@@ -239,16 +239,17 @@ Books have a spine and page edges, stand at slightly different heights, thicknes
 
 | Component | Status | Rules |
 | --- | --- | --- |
-| Top bar | Exists | Shows the current page with an underline and `aria-current`. |
+| Top bar | Exists | The site name and the five pages are real links with their own addresses. The current page has an underline (a bar on the left on phones) and `aria-current="page"`. Below 700px it is one row, the site name and a Menu button; the Menu holds the five pages, Ask Arti and Sign in, and closes with Escape. |
+| Status message | Exists | One standing message under the top bar, in `text` on `surface` reversed: loading, offline, could not load, not saved. Each says whether the answers are safe and what to do next, with "Try again" where that helps. It stays until the problem is gone. |
 | Home hero | Exists | Headline "Every community has a story. How should yours unfold?" with "Explore the bookshelf" and "Try a 3-minute challenge". The challenge is the fictional example and says so under the buttons. |
-| Bookshelf, map | Exists | The wall is lit from `wall-lit` at the shelf to `wall-deep` at the edges. Every book is a button; arrows step through books for people who cannot drag. A drag never opens a book. Every map action also works from the lists beside the map. |
-| Open book | Exists | Left page: place, title, Arti's guide for this book, and the ranking button. Right page: the book's questions. One column on narrow screens. On the home page Arti is reached from the book, not from a floating button. Arti describes the questions and never recommends one. |
+| Bookshelf, map | Exists | The wall is lit from `wall-lit` at the shelf to `wall-deep` at the edges. All six books are always in view with no sideways scrolling: one shelf from 700px up, two shelves of three on phones. Every book is a button; arrows and the arrow keys step through books. The place sits on its own line above its question. Covers have small loops (wheel, train, water, windows) that rest off screen and with reduced motion. Every map action also works from the lists beside the map. |
+| Open book | Exists | Books start closed. Left page: chapter, cover, title, perspectives as one wrapped line, sourced local facts, Arti's guide. Right page: the challenges, each with "Arti's introduction" on its own line 12px under its question, then Start ranking, View on map and Return to bookshelf. Headings inside a page have 28px above them. One column below 760px. Arti describes the questions and never recommends one. |
 | Option card | Exists | All options get the same size, layout and amount of detail. Shuffle the order for each person. |
 | Rank grid | Exists | Arrow keys move between cells. Keep the option names in view. |
 | Group order | Exists | Show ties as ties. Equal color for every bar. Sent to nobody until an organizer shows it. |
 | Live-With check | Exists | Yes; Yes, with a concern; No. Answers belong to one exact version of the order. |
 | Build an option | Exists | Starts a new round. Earlier rounds stay visible. (Open issue: since December 29 an earlier round shows only its count once a new round starts.) |
-| Ask Arti | Exists | Explains, and never recommends an option. |
+| Ask Arti | Exists | Explains, and never recommends an option. From 700px up it is a button in the corner. Below 700px there is no floating button: Ask Arti is in the Menu and the panel opens in the page under the top bar, so it never covers text or buttons. |
 | Join with a name | Proposed | No email address for participants. |
 | Organizer tools | Exists | Seen only by a group's organizers: show or hide the result, close the question, mark a test entry, copy responses, link an old entry. |
 | Not a group result yet | Exists | Shown until three people finish. The server works out and sends no group order before then. |
@@ -287,6 +288,7 @@ Books have a spine and page edges, stand at slightly different heights, thicknes
 | December 29, 2026 | First version, from the December 27 page. Added `control-border` and `book-dark`. | Claude, with the DESIGN.md linter and a contrast script |
 | December 29, 2026 | IK's version adopted as the authority, replacing the draft written from the app. The Communityrank app was checked against it and changed to match: `control-border` on fields, chips and option cards; `book-dark` for bars, borders and selected marks; top-bar focus outline; nothing under 14px; every control 44px; example label, "so far" and out-of-date wording; "Try again" on load and save errors; Not a group result yet; Open conditions. | Claude, with a contrast script and checks in the running app at 360, 768 and 1280px, light and dark |
 | December 29, 2026 | Home page: new hero, books with depth on a draggable shelf, the chosen book slides forward, questions shown inside an open book with Arti's guide, opening and closing motion (off with reduced motion). Added `wall-lit`, `wall-deep` and three motion tokens. | Claude, at 360, 768 and 1280px in light and dark, by keyboard and by mouse drag |
+| December 29, 2026 | Polish pass. Menu items became links; phone header is one row with a Menu button; `control-border` in dark became `#9a8a70`; standing status message for loading, offline and errors; "Locked" replaced by its reason ("Saved before accounts existed", "Saved by someone else"); all six books always in view; Ask Arti moved into the Menu on phones; a sharing image of the bookshelf. The sideways-scrolling shelf was removed. | Claude, at 360, 768, 1280 and 1440px in light and dark, by keyboard |
 
 ## How the app uses these tokens
 

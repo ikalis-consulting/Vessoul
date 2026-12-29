@@ -32,7 +32,7 @@ export type GroupState={closed:boolean;shown:string|null};
 export function saveRefusal(collection:Category,signedIn:boolean,existing:{owner:Owner;data:unknown}|null,next:unknown,state:GroupState={closed:false,shown:null}):string|null {
  if(!signedIn)return 'Sign in to add or change entries.';
  if(!existing){if(next===null)return 'That entry does not exist.'}
- else if(existing.owner==='none')return 'This entry is from before accounts and is locked.';
+ else if(existing.owner==='none')return 'This entry was saved before accounts existed, so it cannot be changed. An organizer can link it to the person who made it.';
  else if(existing.owner!=='me')return 'Only the person who made this entry can change or remove it.';
  if(collection!=='ranks'&&collection!=='responses')return null;
  if(existing&&existing.data!==null&&next!==null&&entryGroup(collection,existing.data)!==entryGroup(collection,next))return 'An entry cannot be moved to another group.';

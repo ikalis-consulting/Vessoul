@@ -2,7 +2,7 @@
 
 How the code compares with the [product rules](RULES.md), and what's still undecided.
 
-**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Nothing was fixed as part of this check.
+**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-10`, `A11Y-03` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
 
 **On this page:** [Summary](#summary) · [Where the code differs](#where-the-code-differs) · [Every required rule](#every-required-rule) · [Questions to settle](#questions-to-settle)
 
@@ -21,7 +21,7 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 14 | 9 | 4 | 1 | 6 |
+| 34 | 14 | 11 | 3 | 1 | 5 |
 
 The strongest part is protecting answers: who can change one, and when a result can be seen. The weakest is what happens after a "No".
 
@@ -32,14 +32,13 @@ These are the ones to look at first.
 | Rule | The rule says | The code does |
 |---|---|---|
 | `DR-06` | Show conditions without names | The "Open conditions" list has no names. The list right below it, and the Results page, show each name beside that person's answer and condition. Only people taking part see this. No warning appears for small groups. |
-| `DR-10` | A random order that stays the same for each person | The Decision room shuffles again when the page reloads. The Rank page shows everyone the same order. |
+| `DR-10` | A random order that stays the same for each person | The Decision room now does this. The Rank page still shows everyone the same order. |
 | `DR-04` | An answer belongs to an exact version | The Decision room ties an answer to the full order. The Rank page ties it only to the first choice, so an answer stands when the places below change. |
 | `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
 | `ROLE-01` | Guests can ask Arti | Guests are asked to sign in. This was a deliberate security fix. See [question 1](#questions-to-settle). |
 | `ROLE-03` | Participants can propose a plan | People who joined by link can't add options. Signed-in people can. |
 | `CON-04` | No made-up people beside a real, open decision | "See an example result first" shows five made-up people on the real question. It also shows a result before the person ranks, which could sway them. |
 | `CON-02` | A "last checked" date on every public fact | Facts have source links. One date in the footer covers all of them. |
-| `PAGE-01` | Keep `/results` out of search engines | `/results` has no `noindex`, and the sitemap lists it. |
 
 Details that could help someone misuse the site aren't written here. They go to the owner directly.
 
@@ -59,7 +58,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | `DR-07` | 🟡 Partly | Counts people who ranked but haven't answered. Can't show people who were invited and never came, because no invite list is kept. | [`accept.ts`](../src/atlas/accept.ts) |
 | `DR-08` | ✅ Met | The three answers look the same. A reason is optional. There are no streaks or countdowns. | [`engine.js`](../src/atlas/engine.js) |
 | `DR-09` | ✅ Met | One function, used by the page and the server. Tested. | [`ranking.js`](../src/atlas/ranking.js) |
-| `DR-10` | ❌ Differs | The order isn't kept after a reload, and isn't random on the Rank page. | [`engine.js`](../src/atlas/engine.js) |
+| `DR-10` | 🟡 Partly | Random and kept after a reload in the Decision room. Tested. The Rank page shows one order to everyone. | [`option-order.ts`](../src/atlas/option-order.ts) |
 
 </details>
 
@@ -112,9 +111,9 @@ Details that could help someone misuse the site aren't written here. They go to 
 
 | Rule | Status | What the code does | Where |
 |---|---|---|---|
-| `A11Y-01` | ❔ Not checked | Needs a full check with a keyboard and a screen reader. | |
+| `A11Y-01` | ❔ Not checked | An automated scan of every page finds nothing. It still needs a person with a keyboard and a screen reader. | [`axe.ts`](../e2e/axe.ts) |
 | `A11Y-02` | 🟡 Partly | Ranking cards, the shelf and map zoom have buttons. Moving around the map needs a drag, although every place is also in a list. | [`engine.js`](../src/atlas/engine.js) |
-| `A11Y-03` | ❔ Not checked | Needs measuring at 360 px. | |
+| `A11Y-03` | 🟡 Partly | No sideways page scrolling at 360 px, and Decision room buttons are at least 44 px tall. Tested. The Rank page still shows a grid on phones. | [`app.spec.ts`](../e2e/app.spec.ts) |
 | `A11Y-04` | ❔ Not checked | Moving a card is announced as text. It needs a screen reader to confirm. | [`engine.js`](../src/atlas/engine.js) |
 
 </details>

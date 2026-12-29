@@ -1,0 +1,17 @@
+# Decision log
+
+Choices that shape the code, newest first. Add a row when a later reader would ask "why is it like this?"
+
+| Date | Decision | Why | Instead of |
+|---|---|---|---|
+| 2026-12-29 | Keep the current look and improve what happens inside it | The illustrated atlas is already distinctive and follows [DESIGN.md](../DESIGN.md) | A redesign |
+| 2026-12-29 | The visitor's answers in the challenge are never added to the made-up people's counts | Fiction and real answers must not mix (`SEC-08`) | A total of six |
+| 2026-12-29 | One random number per browser tab decides the card order | It survives a reload and says nothing about the person | Saving an order for each account |
+| 2026-12-29 | Signing out clears everything personal from the page | Groups share devices | Keeping drafts |
+| 2026-12-29 | County data loads only when the map or county list needs it | It was 40% of the atlas script on every first visit | Loading it with the home page |
+| 2026-12-29 | Tests use the server's real rules on an in-memory atlas | No test can touch real answers, and permissions are still exercised | A shared test account |
+| 2026-12-29 | Lint isn't required on pull requests yet | It would fail on about 2,300 old formatting errors | Reformatting everything inside another change |
+| 2026-12-29 | Extend `roadmap.md`; don't add `ROADMAP.md` | The two names are the same file on Mac and Windows | Two roadmaps |
+| 2026-12-29 | Only signed-in or invited people can ask Arti | Protects the owner's AI costs | Open to guests |
+| Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
+| Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

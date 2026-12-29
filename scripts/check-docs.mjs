@@ -9,6 +9,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const files = [
   "README.md",
   "AGENTS.md",
+  "CLAUDE.md",
+  "TESTING.md",
   "CONTRIBUTING.md",
   "SECURITY.md",
   "CHANGELOG.md",

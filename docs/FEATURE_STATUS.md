@@ -1,0 +1,36 @@
+# Feature status
+
+What each part of VESSOUL does in this repository today. **Checked December 29, 2026.**
+
+| Status | Meaning |
+|---|---|
+| **Functional** | Works, and an automated test covers the main path |
+| **Partial** | Some of it works |
+| **Simulated** | Looks real but uses made-up content |
+| **Unverified** | The code is there. It needs a live service to confirm. |
+| **Missing** | No code here |
+
+| | Feature | Status | What is true today | Build next? |
+|---|---|---|---|---|
+| 1 | Community Atlas | Functional | Six pages. Saving to the real database wasn't tested here. | Keep |
+| 2 | 3D bookshelf | Functional | Six books that open and turn, drawn with CSS. Arrow keys work and reduced motion is respected. | Keep |
+| 3 | Community questions on the map | Functional | County figures, ready-made questions and "Find my county". | Keep |
+| 4 | Individual ranking | Functional | Tap, keyboard and arrow buttons. One ranking each. | Keep |
+| 5 | Collective ranking | Functional | One function, used by the page and the server. Needs three people. | Joe decides |
+| 6 | Decision rooms | Functional | Rank, reveal, answer, new round. | Improve |
+| 7 | Ask Arti | Unverified | Server facts, limits and seals are tested. Real answers weren't tried here. | Improve |
+| 8 | VVorld | Missing | Joe's story world lives on vessoul.ai. | No. Link to it if Joe agrees. |
+| 9 | Interactive storytelling | Simulated | The 3-minute challenge has the visitor rank and answer among made-up people. There is also a 46-second video. | Test with people first |
+| 10 | Solution morphing | Unverified | Arti drafts three options and people edit them. Any signed-in person can also combine two by hand. | After a pilot |
+| 11 | Shared needs | Unverified | "Find common ground" sorts what people wrote and marks guesses as Arti's reading. | After a pilot |
+| 12 | Participant acceptance | Functional | Three answers. Silence is counted as silence. | Keep |
+| 13 | Unresolved objections | Partial | Listed above the counts. Nobody is asked to answer them. | **Yes, first** |
+| 14 | Decision history | Partial | Earlier rounds show only a count. | **Yes, second** |
+| 15 | Collective memory | Missing | Nothing carries over from one decision to the next. | No. Needs finished decisions. |
+| 16 | Taking part at different times | Partial | Invite and return links let people come back. Nobody is told when a result is ready. | Yes, small |
+| 17 | Linked decision lists | Partial | "Now rank solutions for it" leads from the Rank page to a room. Nothing links back. | Later |
+| 18 | Community analytics | Partial | Results has totals. | No. Too little data to mean anything. |
+| 19 | Survey Studio | Missing | It was part of another VESSOUL site. | No. It repeats the Live-With question. |
+| 20 | Onboarding | Partial | A clear headline, the challenge and a join form. No help for a first-time organizer. | Yes, small |
+
+For each required rule, see [Conformance](CONFORMANCE.md). For problems, see [Known issues](KNOWN_ISSUES.md).

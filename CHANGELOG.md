@@ -24,6 +24,7 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 ### Added
 
+- **[Garage prices](https://ikalis.site/garage).** Three or more people share a device, rank real plans for Biddeford's garage, say which plans and prices they could live with, and make one page for the City Council. The map links to it. Nothing is saved or sent.
 - Engine tests, browser tests and a workflow that runs them on every pull request. See [Testing](TESTING.md).
 - [Project context](docs/PROJECT_CONTEXT.md), [Feature status](docs/FEATURE_STATUS.md), [Known issues](docs/KNOWN_ISSUES.md), [Decision log](docs/DECISION_LOG.md), [Research](docs/RESEARCH.md), [Prompt library](docs/PROMPT_LIBRARY.md) and `CLAUDE.md`.
 

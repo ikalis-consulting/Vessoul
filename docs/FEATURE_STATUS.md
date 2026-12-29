@@ -32,5 +32,6 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 18 | Community analytics | Partial | Results has totals. | No. Too little data to mean anything. |
 | 19 | Survey Studio | Missing | It was part of another VESSOUL site. | No. It repeats the Live-With question. |
 | 20 | Onboarding | Partial | A clear headline, the challenge and a join form. No help for a first-time organizer. | Yes, small |
+| 21 | Garage prices decision | Functional | `/garage`: one real decision, for a group sharing one device. Nothing is saved or sent. Not tried with a real group. | Try it with three people first |
 
 For each required rule, see [Conformance](CONFORMANCE.md). For problems, see [Known issues](KNOWN_ISSUES.md).

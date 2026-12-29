@@ -1,4 +1,4 @@
-type Round = { count: number; order: { id: string; place: number; avg: number }[] | null; live: { total: number; yes: number; but: number; no: number; unanswered: number } | null; shown: boolean; closed: boolean; organizer: boolean };
+type Round = { count: number; order: { id: string; place: number; avg: number }[] | null; live: { total: number; yes: number; but: number; no: number; unanswered: number } | null; shown: boolean; closed: boolean; organizer: boolean; /** This reader is sent every entry in the round, not only totals. */ full: boolean };
 export interface AtlasStorage {
   canEdit(category: string, id: string): boolean;
   canSave(category: string, id: string, value: unknown): boolean;
@@ -23,6 +23,8 @@ export interface AtlasStorage {
   revokeInvite(id: string): Promise<void>;
   inviteGroup(token: string): Promise<string | null>;
   join(token: string, name: string, role: string): Promise<{ returnToken: string; group: string }>;
+  /** A signed-in account takes its place in the group an invite link opens. */
+  joinAccount(token: string): Promise<{ group: string }>;
   openReturn(token: string): Promise<{ group: string; name: string }>;
   replaceReturn(): Promise<string>;
   deleteMine(): Promise<number>;

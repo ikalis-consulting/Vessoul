@@ -4,6 +4,8 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
+| 2026-12-29 | A question someone writes is invite only. Built-in questions stay open. | People should know who can read what they wrote. The owner decided. | Any signed-in person can join any group |
+| 2026-12-29 | An account that opens an invite link gets a row in `atlas_participants`, found by a hash of the account and the group | It needs no new table, and an invite works the same for everyone | A separate membership table |
 | 2026-12-29 | Keep the current look and improve what happens inside it | The illustrated atlas is already distinctive and follows [DESIGN.md](../DESIGN.md) | A redesign |
 | 2026-12-29 | In the challenge, the visitor takes the one empty chair and is counted there. Nothing leaves the page. | Four people are tied, so the visitor sees one ranking decide who leads. Real results stay separate (`SEC-08`). | Comparing the visitor with five made-up people, or a total of six |
 | 2026-12-29 | One random number per browser tab decides the card order | It survives a reload and says nothing about the person | Saving an order for each account |

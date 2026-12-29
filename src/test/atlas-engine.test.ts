@@ -250,3 +250,58 @@ describe("The 3-minute challenge", () => {
     expect(text("#dsh")).toBe("7. Ask again");
   });
 });
+
+describe("a question someone wrote themselves", () => {
+  const ROOM = "/decision-room#u-q1";
+  const Q = { q: "Which evening?", o: ["Monday", "Tuesday", "Friday"], f: "" };
+  beforeEach(() => {
+    atlas.add("questions", "q1", "olive", Q);
+    atlas.organize("room:u-q1", "olive");
+    atlas.invite("room:u-q1", "ana");
+  });
+  const pickAll = () => ["a", "b", "c"].forEach((id) => click(`.op[data-v="${id}"]`));
+
+  it("tells someone who was not invited, and does not take their ranking", async () => {
+    for (const who of ["dee", null]) {
+      await open(atlas, who, ROOM);
+      expect(text("#rank")).toContain("This question is invite only.");
+      pickAll();
+      expect(document.querySelector<HTMLButtonElement>('[data-a="submit"]')!.disabled).toBe(true);
+    }
+  });
+  it.each(["ana", "olive"])("takes a ranking from %s, who was invited or wrote it", async (who) => {
+    await open(atlas, who, ROOM);
+    expect(text("#rank")).not.toContain("invite only");
+    pickAll();
+    click('[data-a="submit"]');
+    await settle();
+    expect(atlas.raw.responses.map((r) => r.owner_id)).toEqual([who]);
+  });
+  it("opens ready to rank for the person who has just written it", async () => {
+    await open(atlas, "eve", "/#u");
+    await atlas.as("eve").write("questions", "q2", Q);
+    await open(atlas, "eve", "/decision-room#u-q2");
+    expect(text("#rank")).not.toContain("invite only");
+  });
+});
+
+describe("building an option", () => {
+  const say = (who: string) =>
+    atlas.add("responses", `r-${who}`, who, {
+      q: "me-1",
+      set: "a|b|c",
+      order: ["a", "b", "c"],
+      who,
+      role: "",
+      why: "",
+    });
+  it("is offered to people who ranked, and explained to someone who did not", async () => {
+    for (const who of ["ana", "ben", "cal"]) say(who);
+    atlas.group("room:me-1").shown = ["a|b|c"];
+    await open(atlas, "ana", "/decision-room#me-1");
+    expect(document.querySelector('[data-a="addopt"]')).not.toBeNull();
+    await open(atlas, "dee", "/decision-room#me-1");
+    expect(document.querySelector('[data-a="addopt"]')).toBeNull();
+    expect(text("#mix")).toContain("Only people taking part in this question can add an option.");
+  });
+});

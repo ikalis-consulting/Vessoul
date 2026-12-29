@@ -58,6 +58,7 @@ beforeEach(() => {
   db.tables = {
     atlas_shown_rounds: { data: { round: "a|b|c" }, error: null },
     atlas_responses: { data: [{ data: ranking }, { data: ranking }], error: null },
+    atlas_participants: { data: [], error: null },
   };
 });
 
@@ -85,6 +86,17 @@ describe("the daily limit on common ground and Morphs", () => {
   ])("refuses without calling the AI when the counter %s", async (_, reply) => {
     counter(reply);
     await expect(buildInsight(request, me)).rejects.toBeInstanceOf(InsightError);
+    expect(ai.streamMessage).not.toHaveBeenCalled();
+  });
+  it("answers only someone taking part in the group", async () => {
+    db.rpc.mockResolvedValue({ data: false, error: null });
+    db.tables["atlas_responses"] = { data: [], error: null };
+    await expect(buildInsight(request, me)).rejects.toMatchObject({ status: 403 });
+    db.tables["atlas_responses"] = {
+      data: [{ data: { ...ranking, set: "a|b|c|x1", order: ["a", "b", "c", "x1"] } }],
+      error: null,
+    };
+    await expect(buildInsight(request, me)).rejects.toMatchObject({ status: 403 });
     expect(ai.streamMessage).not.toHaveBeenCalled();
   });
   it("gives the request back when the AI sent nothing", async () => {

@@ -6,6 +6,7 @@ import { groupOrder } from '@/atlas/ranking.js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { ARTI_TEXT, artiDay } from '@/atlas/arti-limits';
 import { giveBackInsight, reserveInsight } from './arti-access.server';
+import { rankedIn, standing } from './atlas.server';
 
 export async function signedIn(request: Request): Promise<string | null> {
   const header = request.headers.get('authorization') ?? '';
@@ -67,18 +68,17 @@ export type InsightResult =
 
 export class InsightError extends Error { constructor(message: string, readonly status: number) { super(message); } }
 
-/** Other people's answers reach only an organizer of the group or an account with a ranking of its own in it; Arti's reading follows the same rule. */
-async function takesPart(account: string, questionId: string): Promise<boolean> {
-  const [organizer, own] = await Promise.all([
-    supabaseAdmin.rpc('atlas_is_organizer', { p_group: `room:${questionId}`, p_user: account }),
-    supabaseAdmin.from('atlas_responses').select('id').eq('owner_id', account).eq('data->>q', questionId).not('data', 'is', null).limit(1),
-  ]);
-  if (organizer.error || own.error) throw new InsightError('Could not read the group’s answers.', 500);
-  return !!organizer.data || own.data.length > 0;
+/** Arti's reading follows the same rule as the page: an organizer, someone invited or, where the question is open to everyone, someone who ranked this round. */
+async function takesPart(account: string, questionId: string, round: string): Promise<boolean> {
+  const group = `room:${questionId}`;
+  try {
+    const { organizer, invited } = await standing(account, group);
+    return organizer || invited || (await rankedIn(account, group, round));
+  } catch { throw new InsightError('Could not read the group’s answers.', 500); }
 }
 
 export async function buildInsight(req: InsightRequest, account: string): Promise<InsightResult> {
-  if (!(await takesPart(account, req.question.id))) throw new InsightError('Arti can read a group’s answers only for its organizers and the people who ranked in it.', 403);
+  if (!(await takesPart(account, req.question.id, req.set))) throw new InsightError('Arti can read a group’s answers only for its organizers and the people taking part in it.', 403);
   const ids = req.options.map((o) => o.id);
   if ([...ids].sort().join('|') !== req.set) throw new InsightError('The options changed. Reload the page and try again.', 400);
   // The answers come from the shared atlas itself, never from what the page sends.

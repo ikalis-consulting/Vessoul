@@ -3,6 +3,9 @@ import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import type { RawAtlas, RawRow, GroupRow } from '@/atlas/view';
 import type { Category } from '@/atlas/records';
 import { currentParticipant } from './atlas-join.server';
+import { entryGroup, inviteOnly } from '@/atlas/ownership';
+import { ranked } from '@/atlas/view';
+import { accountHash, accountPrefix } from '@/atlas/tokens';
 
 export const ATLAS_TABLES = { responses: 'atlas_responses', options: 'atlas_options', questions: 'atlas_questions', lists: 'atlas_lists', ranks: 'atlas_ranks' } as const;
 
@@ -37,19 +40,47 @@ async function pages<T>(read: (from: number, to: number) => PromiseLike<{ data: 
   return rows;
 }
 
-export async function readAtlas(viewer: string | null): Promise<{ raw: RawAtlas; groups: GroupRow[]; organizerOf: Set<string> }> {
+export async function readAtlas(viewer: string | null): Promise<{ raw: RawAtlas; groups: GroupRow[]; organizerOf: Set<string>; invitedTo: string[] }> {
   const plain = (t: 'atlas_options' | 'atlas_questions' | 'atlas_lists') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id').order('id').range(a, b));
   const marked = (t: 'atlas_responses' | 'atlas_ranks') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id,is_test,offered_to').order('id').range(a, b));
-  const [responses, ranks, options, questions, lists, states, shown, mine] = await Promise.all([
+  const prefix = viewer ? await accountPrefix(viewer) : '';
+  const [responses, ranks, options, questions, lists, states, shown, mine, invited] = await Promise.all([
     marked('atlas_responses'), marked('atlas_ranks'), plain('atlas_options'), plain('atlas_questions'), plain('atlas_lists'),
     pages<{ id: string; closed_at: string | null }>((a, b) => supabaseAdmin.from('atlas_groups').select('id,closed_at').order('id').range(a, b)),
     pages<{ group_id: string; round: string }>((a, b) => supabaseAdmin.from('atlas_shown_rounds').select('group_id,round').order('group_id').order('round').range(a, b)),
     viewer ? pages<{ group_id: string }>((a, b) => supabaseAdmin.from('atlas_group_organizers').select('group_id').eq('user_id', viewer).order('group_id').range(a, b)) : Promise.resolve([]),
+    prefix ? pages<{ group_id: string }>((a, b) => supabaseAdmin.from('atlas_participants').select('group_id').like('return_hash', `${prefix}%`).order('id').range(a, b)) : Promise.resolve([]),
   ]);
   const byId = new Map<string, GroupRow>(states.map((g) => [g.id, { id: g.id, closed_at: g.closed_at, shown: [] }]));
   for (const s of shown) { const g = byId.get(s.group_id) ?? { id: s.group_id, closed_at: null, shown: [] }; g.shown.push(s.round); byId.set(s.group_id, g); }
   const groups = [...byId.values()];
-  return { raw: { responses, ranks, options, questions, lists }, groups, organizerOf: new Set(mine.map((m) => m.group_id)) };
+  return { raw: { responses, ranks, options, questions, lists }, groups, organizerOf: new Set(mine.map((m) => m.group_id)), invitedTo: invited.map((m) => m.group_id) };
+}
+
+/** Whether this account organizes the group, and whether it opened one of the group's invite links. */
+export async function standing(account: string, group: string): Promise<{ organizer: boolean; invited: boolean }> {
+  const [organizer, invited] = await Promise.all([
+    supabaseAdmin.rpc('atlas_is_organizer', { p_group: group, p_user: account }),
+    supabaseAdmin.from('atlas_participants').select('id').eq('return_hash', await accountHash(account, group)).eq('group_id', group).limit(1),
+  ]);
+  if (organizer.error || invited.error) throw new Error('Could not check who takes part in this group.');
+  return { organizer: !!organizer.data, invited: invited.data.length > 0 };
+}
+
+/** Whether this account finished a ranking of a question that is open to everyone. With `round`, only that round counts. */
+export async function rankedIn(account: string, group: string, round?: string): Promise<boolean> {
+  if (inviteOnly(group) || !group.startsWith('room:')) return false;
+  const { data, error } = await supabaseAdmin.from('atlas_responses').select('data').eq('owner_id', account).eq('is_test', false).eq('data->>q', group.slice(5)).limit(1000);
+  if (error) throw new Error('Could not check your earlier entries.');
+  return data.some((r) => { const set = (r.data as { set?: unknown } | null)?.set; return entryGroup('responses', r.data) === group && typeof set === 'string' && (!round || set === round) && !!ranked('responses', r.data, set); });
+}
+
+/** The options a group has added to a question, by id. */
+export async function addedOptions(group: string | null): Promise<string[]> {
+  if (!group?.startsWith('room:')) return [];
+  const { data, error } = await supabaseAdmin.from('atlas_options').select('id').eq('data->>q', group.slice(5)).order('id').limit(1000);
+  if (error) throw new Error('Could not check the options.');
+  return data.map((r) => r.id);
 }
 
 export async function groupState(groupId: string | null): Promise<{ closed: boolean; shown: string[] }> {
@@ -90,7 +121,7 @@ export async function signalChange(channelName: string): Promise<void> {
 }
 
 // The database words its refusals for the person, so they can be passed on. Anything else stays generic.
-const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|An organizer cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name)/;
+const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|An organizer cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name|This question is invite only|Only people taking part|An option cannot|Six options is|The options changed|Someone has already)/;
 export function refusal(error: { message?: string; code?: string }, fallback: string): Error {
   const message = error.message ?? '';
   if (RULES.test(message)) return new Error(message.endsWith('.') ? message : `${message}.`);

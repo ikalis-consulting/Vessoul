@@ -2,6 +2,16 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
 
+## 2026-12-29: invite-only groups
+
+### Changed
+
+- A question someone writes themselves is invite only. Its organizer and the people they invite take part. Built-in questions stay open to anyone signed in.
+- Signed-in people can open an invite link and join with their account.
+- On an open question, people see other people's answers only in the rounds they finished ranking.
+- Adding an option needs someone taking part and an open question. The server now holds the six-option limit too.
+- Only an organizer of a ranking board changes its question and options. Until a board has one, its options stay as they are.
+
 ## 2026-12-29: audit, fixes and tests
 
 ### Fixed

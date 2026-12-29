@@ -66,9 +66,9 @@ export function createAssist(d){
  let asking=false;
  const ask=async(t,show,hyp)=>{t=(t||'').trim().slice(0,1000);if(!t||!d.sample)return;const s=S(),p=s.ap,set=x=>{p.ans=x;const e=document.getElementById('apans');if(e)e.textContent=x},paint=()=>{const e=document.getElementById('aplog');if(e){e.innerHTML=log();e.scrollTop=e.scrollHeight}};
   if(!d.storage.signedIn())return set(SIGN);if(asking)return;if(p.chat.length>=24)return set('This conversation is long. Start over to keep going.');
-  asking=true;const turn={role:'user',content:t,...(show?{show}:{})},a={role:'assistant',content:'',...(hyp?{hyp:true}:{})},messages=[...p.chat.map(m=>({role:m.role,content:m.content})),{role:'user',content:t}];p.chat.push(turn,a);s.apq='';p.ans='';panel();document.getElementById('aplog')?.setAttribute('aria-busy','true');document.getElementById('apq')?.focus();
-  try{const r=await d.sample({mode:'ask',context:context(),messages},{onText:x=>{a.content=x.text;paint()}});a.content=r.text;if(!r.text.trim())throw new Error('empty');paint()}
-  catch(e){const i=p.chat.indexOf(turn);if(i>=0)p.chat.splice(i,2);if(!show)s.apq=t;panel();set(/sign in/i.test(e?.message||'')?SIGN:'Arti couldn’t answer that. Nothing was lost, so you can ask again.')}
+  asking=true;const turn={role:'user',content:t,...(show?{show}:{})},a={role:'assistant',content:'',...(hyp?{hyp:true}:{})},messages=[...p.chat.map(m=>({role:m.role,content:m.content,...(m.seal?{seal:m.seal}:{})})),{role:'user',content:t}];p.chat.push(turn,a);s.apq='';p.ans='';panel();document.getElementById('aplog')?.setAttribute('aria-busy','true');document.getElementById('apq')?.focus();
+  try{const r=await d.sample({mode:'ask',context:context(),messages},{onText:x=>{a.content=x.text;paint()}});a.content=r.text;a.seal=r.seal;if(!r.text.trim())throw new Error('empty');paint()}
+  catch(e){const i=p.chat.indexOf(turn);if(i>=0)p.chat.splice(i,2);if(!show)s.apq=t;panel();set(/sign in/i.test(e?.message||'')?SIGN:/start over/i.test(e?.message||'')?'This conversation can’t be continued. Start over to keep going.':'Arti couldn’t answer that. Nothing was lost, so you can ask again.')}
   finally{asking=false;document.getElementById('aplog')?.setAttribute('aria-busy','false')}};
 
  /* ---------- fictional example ---------- */

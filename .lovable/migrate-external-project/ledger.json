@@ -3,22 +3,22 @@
     "capability": "code",
     "source": "uploaded HTML",
     "outcome": "Preserve bookshelf, map, grid, decision room, results",
-    "status": "in_progress",
-    "next_action": "Import into TanStack"
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "schema",
     "source": "claude.use(db)",
     "outcome": "Lovable Cloud shared prototype tables",
-    "status": "in_progress",
-    "next_action": "Create schema"
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "records",
     "source": "source embeds reference questions only",
-    "outcome": "Reference content bundled; existing participant records absent",
-    "status": "pending",
-    "next_action": "Request prior participant records if any"
+    "outcome": "No previous participant data; reference content bundled",
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "auth identities",
@@ -31,22 +31,22 @@
     "capability": "authorization",
     "source": "shared public prototype",
     "outcome": "Preserve shared public participation; no private data",
-    "status": "in_progress",
-    "next_action": "Validate write payloads"
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "uploaded file bytes",
     "source": "geo.json",
     "outcome": "Bundled source geography",
-    "status": "in_progress",
-    "next_action": "Import data file"
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "external providers",
     "source": "claude.use(sample)",
     "outcome": "Preserve Claude-powered Arti through Gateway",
-    "status": "in_progress",
-    "next_action": "Implement Arti"
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "public endpoints",
@@ -73,8 +73,8 @@
     "capability": "secrets",
     "source": "platform SDK only",
     "outcome": "Managed Cloud and AI configuration",
-    "status": "in_progress",
-    "next_action": "Verify"
+    "status": "done",
+    "next_action": ""
   },
   {
     "capability": "cutover",
@@ -87,7 +87,7 @@
     "capability": "verification",
     "source": "all views",
     "outcome": "Browser, persistence, map and AI checks",
-    "status": "in_progress",
-    "next_action": "Exercise app"
+    "status": "done",
+    "next_action": ""
   }
 ]

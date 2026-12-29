@@ -83,3 +83,11 @@
 ## Home video (29 Dec, 16:48)
 - [x] Video section after the bookshelf with cover picture, note, three steps, transcript and closing button; "Watch how it works · 46 sec" under the hero buttons. Checked at 390, 768 and 1440.
 - [x] Hero headline: owner confirmed the new one stays (16:50).
+
+# Arti for guests
+- [x] Database counters approved and applied; hourly cleanup scheduled (24 runs a day).
+- [x] Server: guests may ask; limits, hashed address, server-built facts, hidden-result rule.
+- [x] Page: box and Send open to guests, note and questions left, limit messages, typed question kept.
+- [x] Ranking cards: up and down buttons for keyboard and touch.
+- [ ] Working ARTI_AI key (waiting on the owner): the saved key is rejected by Anthropic, so answer tests are untested.
+- [ ] Turnstile keys (waiting on the owner): bot protection is off until both are saved.

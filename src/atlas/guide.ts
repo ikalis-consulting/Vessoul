@@ -15,8 +15,11 @@ const leftLine=()=>artiQuota.left===null?'':`${artiQuota.left} of ${artiQuota.li
 const paint=()=>{if(typeof document!=='undefined')document.querySelectorAll('[data-artileft]').forEach(e=>{e.textContent=leftLine()})};
 export const artiNote=()=>`<p class="soft artinote">${ARTI_TEXT.near} <span data-artileft>${leftLine()}</span></p>`;
 export const ARTI_MAX=ARTI_LIMITS.questionChars;
+// A count read before a question was answered must not replace the newer count that came with the answer.
+let answered=0;
 export async function artiStatus(){
- try{const r=await fetch('/api/arti',{headers:await auth()});if(!r.ok)return;const b=await r.json() as {left?:unknown;limit?:unknown};if(typeof b.left==='number'&&typeof b.limit==='number'){artiQuota.left=b.left;artiQuota.limit=b.limit;paint()}}catch{/* the hint is optional */}
+ const seen=answered;
+ try{const r=await fetch('/api/arti',{headers:await auth()});if(!r.ok)return;const b=await r.json() as {left?:unknown;limit?:unknown};if(seen===answered&&typeof b.left==='number'&&typeof b.limit==='number'){artiQuota.left=b.left;artiQuota.limit=b.limit;paint()}}catch{/* the hint is optional */}
 }
 /** What to tell the asker when a question fails. Their typed question always stays in the box. */
 export function artiMessage(error:unknown):string{
@@ -42,13 +45,13 @@ export async function sampleGuide(conversation:{mode?:'guide'|'ask';at:ArtiPlace
  const send=async(human?:string)=>fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',...await auth()},body:JSON.stringify(human?{...conversation,human}:conversation)});
  let response=await send();
  if(response.status===403){const b=await response.json().catch(()=>null) as {siteKey?:unknown}|null;if(typeof b?.siteKey!=='string')throw new ArtiError('human');response=await send(await humanToken(b.siteKey))}
- if(!response.ok){const b=await response.json().catch(()=>null) as {code?:unknown;left?:unknown}|null;if(typeof b?.left==='number'){artiQuota.left=b.left;paint()}throw new ArtiError(typeof b?.code==='string'?b.code:'off')}
+ if(!response.ok){const b=await response.json().catch(()=>null) as {code?:unknown;left?:unknown}|null;if(typeof b?.left==='number'){answered++;artiQuota.left=b.left;paint()}throw new ArtiError(typeof b?.code==='string'?b.code:'off')}
  if(!response.body)throw new ArtiError('off');
  const left=Number(response.headers.get('X-Arti-Left'));
  const reader=response.body.getReader();const decoder=new TextDecoder();let text='';
  for(;;){const {done,value}=await reader.read();if(done)break;text+=decoder.decode(value,{stream:true});options.onText({text:text.split(MARK)[0]??''})}text+=decoder.decode();
  const [answer='',seal='']=text.split(MARK);if(!seal){void artiStatus();throw new ArtiError('off')}
- if(Number.isFinite(left)){artiQuota.left=left;paint()}
+ if(Number.isFinite(left)){answered++;artiQuota.left=left;paint()}
  return{text:answer,seal};
 }
 // Common ground and Morph drafts: the server reads the stored answers itself; the page sends only which decision and options.

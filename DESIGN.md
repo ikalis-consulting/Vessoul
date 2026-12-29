@@ -314,3 +314,5 @@ The app's stylesheet is `src/styles.css`. Each token above is one CSS variable t
 | `book.*` in light, `book-dark.*` in dark | `--cm`, for borders, bars and selected marks |
 
 Not checked against this file yet: the Google sign-in button keeps Google's own colors, and the book covers and map pins keep their illustration colors.
+
+- Dec 29 2026: `.myord` (ranked order list with 44px up and down buttons) and `.artinote` (14px note beside Arti's question box) added; both use existing tokens (`--ctl`, `--panel`, `--slab`).

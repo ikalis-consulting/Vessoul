@@ -199,41 +199,54 @@ describe("Results", () => {
 });
 
 describe("The 3-minute challenge", () => {
-  const next = () => click('[data-a="dm"].p');
+  const next = () => click('#demostep + .row [data-a="dm"]:last-child');
   const rank = (...ids: string[]) =>
-    ids.forEach((id) => click(`[data-a="dmp"][data-v="demo-${id}"]`));
+    ids.forEach((id) => click(`[data-a="dmpick"][data-v="demo-${id}"]`));
 
-  it("lets a visitor rank before seeing anyone else, then asks what they can live with", async () => {
+  it("keeps the others sealed until the visitor ranks, then shows whose ranking broke the tie", async () => {
     await open(atlas, null, "/example");
     next();
-    expect(text("#demostep")).not.toContain("Person 1");
+    expect(text("#demostep")).toContain("Ranking sealed");
+    expect(text("#demostep")).not.toContain("I work late");
     rank("a", "c", "b");
-    expect(text("#demostep")).toContain("Person 1");
+    click('[data-a="dmseal"][data-v="mine"]');
+    expect(text(".turn")).toContain("You broke a tie");
+    expect(text(".turn")).toContain("“Free overnight parking” in front");
     next();
-    expect(text(".dmy")).toContain("You put the group’s first choice last.");
-    expect(text(".dmy")).toContain(
-      "“Free overnight street parking for residents” would lead instead.",
-    );
-    click('[data-a="dml"][data-v="no"]');
-    expect(text(".dmask")).toContain("You can’t live with it.");
+    expect(text("#demostep")).not.toContain("The whole table");
+    click('[data-a="dmlive"][data-v="no"]');
+    expect(text(".turn")).toContain("You ranked this plan first");
+    expect(text("#demostep .tally")).toBe("3 of 5");
   });
 
-  it("never adds the visitor to the made-up people's counts, and saves nothing (SEC-08)", async () => {
+  it("counts the visitor only inside the example, and saves nothing (SEC-08)", async () => {
     await open(atlas, "p1", "/example");
     next();
     rank("a", "b", "c");
+    click('[data-a="dmseal"][data-v="mine"]');
     next();
-    const before = text("#demostep .tally");
-    click('[data-a="dml"][data-v="yes"]');
+    click('[data-a="dmlive"][data-v="yes"]');
     await settle();
-    expect(text("#demostep .tally")).toBe(before);
-    expect(before).toBe("3 of 5");
+    expect(text("#demostep .tally")).toBe("4 of 5");
     expect(Object.values(atlas.raw).flat()).toHaveLength(0);
+  });
+
+  it("never counts a visitor who would rather not say as a yes (DR-01)", async () => {
+    await open(atlas, null, "/example");
+    next();
+    rank("b", "a", "c");
+    click('[data-a="dmseal"][data-v="mine"]');
+    next();
+    click('[data-a="dmlive"][data-v="skip"]');
+    expect(text("#demostep .tally")).toBe("3 of 5");
+    expect(text("#demostep .lsum")).toContain("1 not answered");
   });
 
   it("can be read without answering", async () => {
     await open(atlas, null, "/example");
-    for (let i = 0; i < 5; i++) next();
-    expect(text("#dsh")).toBe("6. Ask again");
+    next();
+    click('[data-a="dmseal"][data-v="watch"]');
+    for (let i = 0; i < 4; i++) next();
+    expect(text("#dsh")).toBe("7. Ask again");
   });
 });

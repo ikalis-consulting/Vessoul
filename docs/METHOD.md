@@ -33,7 +33,7 @@ A "No" starts a review. It doesn't block the plan. The owner can go ahead, but h
 
 Add up the places each option was given and divide by the number of people. The lowest average leads. If two averages match, the option with more first choices goes ahead. If they still match, they share the place.
 
-Here is the [example from the site](https://ikalis.site/example), with **A** for free overnight parking, **B** for paid meters and **C** for a new garage. Each group of letters is one person's ranking, best first.
+Here is the [example from the site](https://ikalis.site/example), with **A** for free overnight parking, **B** for paid meters and **C** for a new garage. Each group of letters is one person's ranking, best first. The last one is the ranking you see if you choose "Just watch instead". If you take that chair yourself, your ranking replaces it.
 
 <!-- check:ranking -->
 ```text

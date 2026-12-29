@@ -21,7 +21,7 @@ export function localPanel(fips: string, signedIn: boolean): string {
   const s = ai[fips] ?? {};
   const name = esc(placeName(fips));
   return `<section class="lq" aria-labelledby="lq-h"><h3 id="lq-h">Questions that fit ${name}</h3>
-<p class="soft" role="status">${s.busy ? "Arti is writing three questions…" : s.error ? esc(s.error) : s.drafts ? "Drafted by Arti (AI) from the figures below. Check them before you post." : "Ready-made questions, picked by what stands out in the figures below."}</p>
+<p class="soft" role="status">${s.busy ? "Arti is writing three questions…" : s.error ? esc(s.error) : s.drafts ? "Draft by Arti (AI) from the figures below. Check them before you post." : "Ready-made questions, picked by what stands out in the figures below."}</p>
 <ol>${list(fips).map((d, i) => `<li><strong>${esc(d.q)}</strong><span class="soft">${esc(d.why)}</span><ul>${d.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ul><button class="b" type="button" data-a="lquse" data-v="${i}" aria-label="Edit and use: ${esc(d.q)}">Edit and use</button></li>`).join("")}</ol>
 ${signedIn ? `<div class="lq-ask"><label for="lq-t">What matters here? (optional)</label><input id="lq-t" maxlength="200" value="${esc(s.topic ?? "")}" placeholder="School buses, flooding, parking"><button class="b p" type="button" data-a="lqask" ${s.busy ? "disabled" : ""}>Ask Arti for three new ones</button></div>` : `<p class="soft">Sign in to ask Arti for more.</p>`}
 <details><summary>What the figures say</summary><ul>${facts(fips).map((f) => `<li>${esc(f.text)} <span class="soft">${esc(f.change)}</span></li>`).join("")}</ul><p class="soft">${esc(SOURCE)} These figures don't say why something changed.</p></details></section>`;

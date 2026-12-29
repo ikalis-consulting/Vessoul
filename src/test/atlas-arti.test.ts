@@ -28,7 +28,7 @@ describe('fictional example',()=>{
  it('shows a leading option that not everyone can live with, and one person unanswered',()=>{
   const G=groupOrder(DEMO.people,DEMO.options.map(o=>o.id)),order=G.map(g=>g.id).join('>');
   expect(G[0]?.id).toBe('demo-b');
-  const rows=DEMO.people.map(p=>({live:p.live?{v:p.live as 'yes'|'but'|'no',for:order}:null}));
+  const rows=DEMO.people.map(p=>({live:DEMO.answers['demo-b']?.[p.id]?{v:DEMO.answers['demo-b'][p.id]!.v,for:order}:null}));
   expect(acceptCounts(rows,order)).toEqual({total:5,yes:2,but:1,no:1,unanswered:1});
  });
  it('offers one Morph of each kind',()=>expect(DEMO.morphs.map(m=>m.kind).sort()).toEqual(['creative','integrated','minimum']));

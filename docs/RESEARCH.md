@@ -9,7 +9,7 @@ What is known, what is only believed, and what to try next. Everything ranked he
 | Label | Claim |
 |---|---|
 | Verified | An average can hide that a majority's first choice lost. [Method](METHOD.md#four-things-an-average-can-hide) has worked cases. |
-| Verified | In a group of five, one more ranking can change who leads. The 3-minute challenge shows it happening. |
+| Verified | In a small group, one ranking can decide who leads. In the 3-minute challenge, four people are tied and the visitor's ranking breaks the tie. |
 | Hypothesis | People can tell "I prefer it" from "I can live with it" without help |
 | Hypothesis | Seeing an objection changes what the decision owner does |
 | Hypothesis | People accept a result more when they can see how they shaped it |
@@ -83,7 +83,7 @@ Two groups can suggest an answer. They can't prove one.
 | U5 | Say "2 of 6 people still to answer" where the organizer will see it |
 | U6 | Show what an earlier round decided, not only how many ranked |
 | U7 | Suggest softer wording for a condition that could identify someone (`DR-06`) |
-| U8 | Replace the example on real questions with a link to the challenge (`CON-04`) |
+| U8 | Done: real questions link to the challenge instead of showing made-up people (`CON-04`) |
 | U9 | Explain "Morph" where it first appears, or say "combined plan" |
 | U10 | Add a "last checked" date to each fact (`CON-02`) |
 

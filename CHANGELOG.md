@@ -16,7 +16,9 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 ### Changed
 
-- **The 3-minute challenge is now a challenge.** The visitor ranks before seeing anyone else, compares with the group, then answers the Live-With question. Nothing is saved.
+- **Take the empty chair.** The [3-minute challenge](https://ikalis.site/example) used to be a slideshow. Now you rank three plans, break a real tie, say whether you can live with the result, and put a changed plan to the group. Nothing is saved.
+- Real questions no longer show made-up people. The button opens the challenge instead (`CON-04`).
+- Arti's drafts are labeled "Draft by Arti" (`ARTI-03`).
 - The home page's opening words arrive with the first HTML, before any script runs.
 - County data loads only when needed. The atlas script is 41% smaller on the home page.
 

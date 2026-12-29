@@ -5,7 +5,7 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
 | 2026-12-29 | Keep the current look and improve what happens inside it | The illustrated atlas is already distinctive and follows [DESIGN.md](../DESIGN.md) | A redesign |
-| 2026-12-29 | The visitor's answers in the challenge are never added to the made-up people's counts | Fiction and real answers must not mix (`SEC-08`) | A total of six |
+| 2026-12-29 | In the challenge, the visitor takes the one empty chair and is counted there. Nothing leaves the page. | Four people are tied, so the visitor sees one ranking decide who leads. Real results stay separate (`SEC-08`). | Comparing the visitor with five made-up people, or a total of six |
 | 2026-12-29 | One random number per browser tab decides the card order | It survives a reload and says nothing about the person | Saving an order for each account |
 | 2026-12-29 | Signing out clears everything personal from the page | Groups share devices | Keeping drafts |
 | 2026-12-29 | County data loads only when the map or county list needs it | It was 40% of the atlas script on every first visit | Loading it with the home page |

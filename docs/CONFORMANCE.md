@@ -2,7 +2,7 @@
 
 How the code compares with the [product rules](RULES.md), and what's still undecided.
 
-**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-10`, `A11Y-03` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
+**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-10`, `A11Y-03`, `ARTI-03`, `CON-04` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
 
 **On this page:** [Summary](#summary) · [Where the code differs](#where-the-code-differs) · [Every required rule](#every-required-rule) · [Questions to settle](#questions-to-settle)
 
@@ -21,7 +21,7 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 14 | 11 | 3 | 1 | 5 |
+| 34 | 15 | 10 | 3 | 1 | 5 |
 
 The strongest part is protecting answers: who can change one, and when a result can be seen. The weakest is what happens after a "No".
 
@@ -37,7 +37,6 @@ These are the ones to look at first.
 | `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
 | `ROLE-01` | Guests can ask Arti | Guests are asked to sign in. This was a deliberate security fix. See [question 1](#questions-to-settle). |
 | `ROLE-03` | Participants can propose a plan | People who joined by link can't add options. Signed-in people can. |
-| `CON-04` | No made-up people beside a real, open decision | "See an example result first" shows five made-up people on the real question. It also shows a result before the person ranks, which could sway them. |
 | `CON-02` | A "last checked" date on every public fact | Facts have source links. One date in the footer covers all of them. |
 
 Details that could help someone misuse the site aren't written here. They go to the owner directly.
@@ -82,7 +81,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 |---|---|---|---|
 | `ARTI-01` | ❔ Not checked | It's in Arti's instructions. Real answers weren't tested here. | [`arti-protocol.ts`](../src/atlas/arti-protocol.ts) |
 | `ARTI-02` | 🟡 Partly | The server builds the facts for questions. For common ground and Morphs, the page still supplies the question and option wording. | [`arti-insight.server.ts`](../src/lib/arti-insight.server.ts) |
-| `ARTI-03` | 🟡 Partly | Drafts can be edited and are never saved automatically. The label says "Drafted by Arti", not "Draft by Arti". | [`assist.js`](../src/atlas/assist.js) |
+| `ARTI-03` | ✅ Met | Drafts are labeled "Draft by Arti", can be edited, and are never saved automatically. | [`assist.js`](../src/atlas/assist.js) |
 | `ARTI-04` | ✅ Met | Hidden results aren't in the facts, and direct questions about them get the fixed sentence. Tested. | [`arti-facts.ts`](../src/atlas/arti-facts.ts) |
 | `ARTI-05` | ✅ Met | What people wrote is sent as marked content, apart from the instructions. Invented Arti replies are refused. The seal is tested, but trick questions weren't tried. | [`arti-seal.server.ts`](../src/lib/arti-seal.server.ts) |
 | `ARTI-06` | ❔ Not checked | Replies are labeled "Arti · AI". Tone needs real answers to judge. | [`engine.js`](../src/atlas/engine.js) |

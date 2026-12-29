@@ -11,7 +11,9 @@
 
 ## The idea in one example
 
-Five made-up people rank three parking plans. This is the example at [ikalis.site/example](https://ikalis.site/example), so you can follow along.
+Five made-up people rank three parking plans. In [the example](https://ikalis.site/example) you can take the fifth chair yourself, and your ranking breaks a tie. These are the numbers if you just watch.
+
+![The example after the visitor ranks: the group's order, and a note that their ranking broke a tie](docs/images/example.jpg)
 
 | | Plan | Average place | First choices |
 |---|---|---|---|

@@ -8,6 +8,7 @@ Effort: **S** is under a day, **M** a few days, **L** longer.
 
 | Severity | What was wrong | Who it hurt | Test |
 |---|---|---|---|
+| High | Names appeared beside conditions for people taking part (`DR-06`) | Everyone in a group | `atlas-ownership.test.ts`, `atlas-engine.test.ts`, `group.spec.ts` |
 | High | The Rank page worked out results from the first ten rankings only | Groups over ten could see a different first choice than the server. Later joiners had no column, so they couldn't answer. | `atlas-engine.test.ts` |
 | High | After an option was removed, an old ranking said "Done" but was never counted, even after ranking again | Anyone who ranked before the change | Same |
 | High | "Try again" could put an older answer over a newer one | Anyone on a poor connection | Same |
@@ -25,7 +26,6 @@ Effort: **S** is under a day, **M** a few days, **L** longer.
 | Severity | Issue and evidence | Affected | Fix | Effort | Done when |
 |---|---|---|---|---|---|
 | High | A "No" leads nowhere. There is no decision owner and no place to answer (`DR-02`). | `engine.js`, `records.ts`, database | Add an owner for each decision and a written answer to each condition | M | A decision can't be closed with an unanswered objection |
-| High | Names appear beside conditions for people taking part (`DR-06`) | `engine.js`, `view.ts` | Settle [question 2](CONFORMANCE.md#questions-to-settle), then stop sending the name | S | No reader can match a condition to a name |
 | Medium | Every visit, and every save by anyone, makes each open page reload the whole atlas. `readAtlas` reads all eight tables each time. | `atlas.server.ts`, `storage.ts` | Load one group at a time and name the group in the change signal | M | One save in group A causes no load in group B |
 | Medium | On the Rank page, a Live-With answer stands when the places below first change (`DR-04`) | `engine.js`, `view.ts` | Decide whether the question is about the first choice or the full order, then make both agree | S | The wording and the stored version match |
 | Medium | If a board's options change after its result was shown, people who ranked the old set can't rank the new one, because shown rankings are locked and each person has one | `ownership.ts`, database | Allow one ranking per round on boards, as Decision rooms do | M | A person can rank a new set without losing the old one |

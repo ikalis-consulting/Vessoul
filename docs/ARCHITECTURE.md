@@ -66,8 +66,11 @@ Decided by `buildView`. Account ids are never sent to anyone.
 | Number finished | Yes | Yes | Yes |
 | Own entries | None | Always | Always |
 | Group order and Live-With totals | Once shown | Once shown | Once shown |
-| Other people's entries | Never | Once shown, in their own group | Always, in their own group |
+| Other people's entries | Never | Once shown, in their own group, under an alias | Always, in their own group, under an alias |
+| Other people's names | Never | Never | Always, in the organizer list only |
 | Entries marked as a test | Never | Own only | Always |
+
+An alias is "Person" and a number. `buildView` puts it in place of the name before anything is sent, along with the time the answer was saved, which could show who went first. Each person keeps one number per group. A number can change if someone deletes their answers. Aliases don't make a small group anonymous: a role or a sentence can still identify someone.
 
 Nobody receives a group order made from fewer than three rankings.
 

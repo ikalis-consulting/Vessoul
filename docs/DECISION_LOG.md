@@ -4,6 +4,7 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
+| 2026-12-29 | People see each other under an alias. Only organizers see names, in one list away from the answers. | People soften a "No" when their name is on it (`DR-06`). Organizers still need names to mark tests and link old entries. | Names beside rankings; aliases people choose, which wouldn't cover names already saved |
 | 2026-12-29 | Keep the current look and improve what happens inside it | The illustrated atlas is already distinctive and follows [DESIGN.md](../DESIGN.md) | A redesign |
 | 2026-12-29 | In the challenge, the visitor takes the one empty chair and is counted there. Nothing leaves the page. | Four people are tied, so the visitor sees one ranking decide who leads. Real results stay separate (`SEC-08`). | Comparing the visitor with five made-up people, or a total of six |
 | 2026-12-29 | One random number per browser tab decides the card order | It survives a reload and says nothing about the person | Saving an order for each account |

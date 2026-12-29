@@ -77,6 +77,8 @@ export class MemoryAtlas {
       refusal: (c, id, v) => refusal(c, id, v) ?? "",
       locked: (c, id) => !!known(c, id)?.locked,
       isTest: (c, id) => !!known(c, id)?.test,
+      alias: (c, id) => known(c, id)?.alias ?? 0,
+      name: (c, id) => known(c, id)?.name ?? "",
       signedIn: () => !!personId,
       account: () => !!personId,
       me: () => (personId ? { kind: "account" } : null),

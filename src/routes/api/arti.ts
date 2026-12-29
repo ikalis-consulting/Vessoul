@@ -1,7 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { streamMessage, GatewayError } from '@lovable.dev/ai-gateway';
+import { createClient } from '@supabase/supabase-js';
+async function signedIn(request:Request):Promise<boolean>{
+ const header=request.headers.get('authorization')??'';const token=header.startsWith('Bearer ')?header.slice(7):'';
+ const url=process.env['SUPABASE_URL'],key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+ if(token.split('.').length!==3||!url||!key)return false;
+ const client=createClient(url,key,{auth:{storage:undefined,persistSession:false,autoRefreshToken:false}});
+ const {data,error}=await client.auth.getClaims(token);
+ return !error&&!!data?.claims.sub;
+}
 export const Route=createFileRoute('/api/arti')({server:{handlers:{POST:async({request})=>{
+ // Arti costs money per answer, so only signed-in contributors may ask.
+ if(!(await signedIn(request)))return new Response('Sign in to ask Arti.',{status:401});
  const parsed=z.object({prompt:z.string().min(1).max(12000)}).safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return new Response('Invalid question',{status:400});
  try{

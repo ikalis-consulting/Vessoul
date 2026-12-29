@@ -21,3 +21,10 @@
 - [x] Fictional parking demonstration, no sign-in, never stored.
 - [x] Fixes: example label; ranking vs live-with shown separately, unanswered counted.
 - [x] Tests and checks in the running app (phone/tablet/desktop, keyboard, light/dark).
+
+# Atlas access rules (waiting on the owner's approval of the database changes)
+- [ ] Apply the database changes in .lovable/reviews/atlas-access-database-changes.md once approved.
+- [ ] Name the first organizer of each group (waiting on the owner's answer).
+- [ ] Server: visitors get totals only; no account ids sent to anyone; no group order until shown (Results, Arti insight included).
+- [ ] Server: organizer actions (close, show result, mark test, copy responses, link old entry).
+- [ ] Page: follow the new rules without changing the design; update ownership tests.

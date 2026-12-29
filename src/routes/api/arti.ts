@@ -2,9 +2,9 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import Anthropic from '@anthropic-ai/sdk';
 import { artiProtocol, artiAskProtocol } from '@/atlas/arti-protocol';
-import { artiPlace, artiFacts } from '@/atlas/arti-facts';
+import { artiPlace, artiFacts, hiddenReply } from '@/atlas/arti-facts';
 import { ARTI_LIMITS } from '@/atlas/arti-limits';
-import { buildView, type RawRow } from '@/atlas/view';
+import { buildView, type RawAtlas, type GroupRow } from '@/atlas/view';
 import { checkedSeal, sealReply, SEAL_MARK } from '@/lib/arti-seal.server';
 
 type Turn={role:'user'|'assistant';content:string};
@@ -13,13 +13,6 @@ function withDetails(facts:string,messages:Turn[]):Turn[]{
  const details=facts.replace(/<\/?\s*decision_details[^>]*>/gi,'').trim()||'None recorded yet.';
  return messages.map((m,i)=>i?m:{role:m.role,content:`<decision_details>\n${details}\n</decision_details>\n\n${m.content}`});
 }
-// A guest's facts are made from rows with every name, role, reason and comment already removed.
-const bare=(r:RawRow):RawRow=>{
- if(!r.data||typeof r.data!=='object'||Array.isArray(r.data))return r;
- const {who:_w,role:_r,why:_y,change:_c,live,...rest}=r.data as Record<string,unknown>;
- const v=live&&typeof live==='object'?{v:(live as Record<string,unknown>)['v'],for:(live as Record<string,unknown>)['for']}:live;
- return {...r,owner_id:null,offered_to:null,data:{...rest,who:'',role:'',why:'',...(live===undefined?{}:{live:v})}};
-};
 const reply=(status:number,body:Record<string,unknown>,cookies:string[]=[])=>{const h=new Headers({'Content-Type':'application/json','Cache-Control':'no-store'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(JSON.stringify(body),{status,headers:h})};
 const OFF='Arti is unavailable. Try again later.';
 const body=z.object({mode:z.enum(['guide','ask']).default('guide'),at:artiPlace,human:z.string().max(4000).optional(),messages:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().min(1).max(6000),seal:z.string().regex(/^[0-9a-f]{64}$/).optional()})).min(1).max(41)});
@@ -52,8 +45,21 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const asked=turns[turns.length-1]?.content??'';
   try{
    const {readAtlas}=await import('@/lib/atlas.server');
-   const {raw,groups,organizerOf}=await readAtlas(a.kind==='guest'?null:a.viewer);
-   const view=a.kind==='guest'?buildView({...raw,responses:raw.responses.map(bare),ranks:raw.ranks.map(bare)},groups,null,new Set()):buildView(raw,groups,a.viewer,organizerOf,a.joined);
+   let view;
+   if(a.kind==='guest'){
+    // Guests never load the private tables. This server-only read strips names, comments and hidden orders inside the database.
+    // If the routine has not yet been approved/applied, refuse: do not fall back to loading private data.
+    const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+    const {data,error}=await supabaseAdmin.rpc('arti_guest_atlas');
+    if(error||!data)throw new Error('Guest facts unavailable');
+    const out=data as unknown as RawAtlas & {groups:GroupRow[]};
+    view=buildView(out,out.groups,null,new Set());
+   }else{
+    const {raw,groups,organizerOf}=await readAtlas(a.viewer);
+    view=buildView(raw,groups,a.viewer,organizerOf,a.joined);
+   }
+   const hidden=hiddenReply(view,at,asked);
+   if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});
    const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens,system:`${mode==='ask'?artiAskProtocol:artiProtocol}\nAnswers are cut off at about 200 words, so keep every answer, tables included, shorter than that.`,messages:withDetails(artiFacts(view,at),turns)});
    const encoder=new TextEncoder(),who=a;

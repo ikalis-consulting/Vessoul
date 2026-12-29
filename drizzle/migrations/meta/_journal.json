@@ -85,6 +85,20 @@
       "when": 1798563861566,
       "tag": "0011_arti_usage_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798565184032,
+      "tag": "0012_arti_guest_facts",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798565327041,
+      "tag": "0013_arti_guest_valid_counts",
+      "breakpoints": true
     }
   ]
 }

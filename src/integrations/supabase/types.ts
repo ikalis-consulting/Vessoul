@@ -324,6 +324,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      arti_guest_atlas: { Args: Record<PropertyKey, never>; Returns: Json }
       arti_purge: { Args: Record<PropertyKey, never>; Returns: number }
       arti_refund: {
         Args: { p_day: string; p_keys: string[] }

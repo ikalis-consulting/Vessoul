@@ -85,9 +85,18 @@
 - [x] Hero headline: owner confirmed the new one stays (16:50).
 
 # Arti for guests
-- [x] Database counters approved and applied; hourly cleanup scheduled (24 runs a day).
+- [x] Database counters approved and applied; hourly database-only cleanup scheduled (24 runs a day, no publish needed).
 - [x] Server: guests may ask; limits, hashed address, server-built facts, hidden-result rule.
 - [x] Page: box and Send open to guests, note and questions left, limit messages, typed question kept.
 - [x] Ranking cards: up and down buttons for keyboard and touch.
-- [ ] Working ARTI_AI key (waiting on the owner): the saved key is rejected by Anthropic, so answer tests are untested.
-- [ ] Turnstile keys (waiting on the owner): bot protection is off until both are saved.
+- [ ] Working ARTI_AI key (waiting on a valid key): both updated keys are rejected by Anthropic (401), so ordinary Claude answer tests are untested. Hidden-result refusals do not call Claude and passed.
+- [x] Turnstile keys saved; bot protection is on. Real challenge test is untested.
+
+- [x] Guest-only private-data-safe read approved and applied. Guest Arti never loads private fields from the database.
+
+- [x] Direct handler tests: two guests each answer five questions on one network; sixth refused; hidden-result wording exact; private-data-safe guest read checked. Test questions given back, no rankings/plans saved.
+
+- [x] Network (40), guest total (200) and member (30) caps checked with isolated test-only counters. Counters removed afterwards.
+- [x] Build and 64 unit tests pass; browser checks on desktop/phone pass with stand-in answers.
+- [ ] Ordinary Claude answers on desktop and phone: untested until ARTI_AI is accepted by Anthropic.
+- [ ] Real Turnstile challenge on ikalis.site: untested (kept unpublished).

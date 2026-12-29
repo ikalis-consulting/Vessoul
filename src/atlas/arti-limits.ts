@@ -16,6 +16,8 @@ export const ARTI_LIMITS = {
   resetZone: 'America/New_York',
   /** A hashed network address is deleted within this many hours. */
   addressKeptHours: 48,
+  /** Purge one hour before the retention deadline; the database runs the cleanup hourly. */
+  addressPurgeHours: 47,
 } as const;
 /** Today's date where the counters reset, as YYYY-MM-DD. */
 export function artiDay(now: Date = new Date()): string {
@@ -23,9 +25,9 @@ export function artiDay(now: Date = new Date()): string {
   return `${p['year']}-${p['month']}-${p['day']}`;
 }
 export const ARTI_TEXT = {
-  near: 'Please don’t share private information. You’re chatting with AI.',
-  personal: 'You’ve used today’s free questions. Sign in to keep going.',
+  near: "Please don't share private information. You're chatting with AI.",
+  personal: "You've used today's free questions. Sign in to keep going.",
   busy: 'Arti is busy today. Please try again tomorrow, or sign in.',
   member: 'You’ve used today’s questions. They start again at midnight Eastern time.',
-  hidden: 'The organizer hasn’t shown that result yet.',
+  hidden: "The organizer hasn't shown that result yet.",
 } as const;

@@ -38,7 +38,7 @@ const turnstile=()=>loading??=new Promise<Turnstile>((ok,no)=>{const s=document.
 async function humanToken(siteKey:string):Promise<string>{
  const t=await turnstile(),box=document.createElement('div');box.className='artihuman';document.body.appendChild(box);
  return new Promise<string>((ok,no)=>{let id='';const end=()=>{clearTimeout(timer);try{t.remove(id)}catch{/* already gone */}box.remove()};const timer=setTimeout(()=>{end();no(new ArtiError('human'))},90_000);
-  id=t.render(box,{sitekey:siteKey,appearance:'interaction-only',callback:(token:string)=>{end();ok(token)},'error-callback':()=>{end();no(new ArtiError('human'))}})});
+  id=t.render(box,{sitekey:siteKey,action:'arti',appearance:'interaction-only',callback:(token:string)=>{end();ok(token)},'error-callback':()=>{end();no(new ArtiError('human'))}})});
 }
 
 export async function sampleGuide(conversation:{mode?:'guide'|'ask';at:ArtiPlace;messages:GuideTurn[]},options:{onText:(chunk:{text:string})=>void}){

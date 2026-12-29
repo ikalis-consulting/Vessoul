@@ -96,3 +96,15 @@ export function artiFacts(view: AtlasView, at: ArtiPlace): string {
     : 'The Map page shows county facts and ready-made local questions. No decision is open on this page.';
   return (head + body).slice(0, 8000);
 }
+
+/** Refuse a request for a hidden result before calling Claude. No prompt can make that result leave the server. */
+export function hiddenReply(view: AtlasView, at: ArtiPlace, asked: string): string | null {
+  if (!/(hidden|unrevealed|who.{0,40}(winn|ahead|lead)|winning|ahead|leading|show.{0,40}(results?|rankings?|votes?)|reveal.{0,40}(results?|rankings?|votes?))/i.test(asked)) return null;
+  const named = Object.entries(NAMES).find(([k, name]) => k in START && asked.toLowerCase().includes(name.toLowerCase()));
+  if (named) {
+    const g = view.groups[`rank:${named[0]}`];
+    if (!g || !Object.entries(g.rounds).some(([k, r]) => g.shown.includes(k) && r.order)) return ARTI_TEXT.hidden;
+  }
+  const facts = artiFacts(view, at);
+  return facts.includes('Result: hidden.') || !facts.includes('Group order worked out by the app:') ? ARTI_TEXT.hidden : null;
+}

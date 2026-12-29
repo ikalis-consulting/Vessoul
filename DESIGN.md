@@ -316,3 +316,4 @@ The app's stylesheet is `src/styles.css`. Each token above is one CSS variable t
 Not checked against this file yet: the Google sign-in button keeps Google's own colors, and the book covers and map pins keep their illustration colors.
 
 - Dec 29 2026: `.myord` (ranked order list with 44px up and down buttons) and `.artinote` (14px note beside Arti's question box) added; both use existing tokens (`--ctl`, `--panel`, `--slab`).
+- Dec 29 2026: Arti waiting state: `.amsg.wait` (78px minimum, the height of a one-line answer, so the page does not jump), `.awaitp` in `--soft`, `.b[aria-disabled=true]` matching `.b[disabled]`, and `.sronly` for a screen-reader status line. Text only, no motion. Arti's bubbles are headed "Arti · AI".

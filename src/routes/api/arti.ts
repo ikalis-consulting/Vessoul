@@ -15,6 +15,9 @@ function withDetails(facts:string,messages:Turn[]):Turn[]{
 }
 const reply=(status:number,body:Record<string,unknown>,cookies:string[]=[])=>{const h=new Headers({'Content-Type':'application/json','Cache-Control':'no-store'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(JSON.stringify(body),{status,headers:h})};
 const OFF='Arti is unavailable. Try again later.';
+// The model's own working-out counts toward the answer limit, so the real room for words is about half of it.
+const LENGTH='\nYour answer is cut off after about 100 words, and a table uses that space twice as fast. Finish your last sentence inside that limit. If something will not fit, give the most useful part and offer the rest as a follow-up question.';
+const CUT='\n\n(This answer reached its length limit. Ask Arti to continue.)';
 const body=z.object({mode:z.enum(['guide','ask']).default('guide'),at:artiPlace,human:z.string().max(4000).optional(),messages:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().min(1).max(6000),seal:z.string().regex(/^[0-9a-f]{64}$/).optional()})).min(1).max(41)});
 
 export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},server:{handlers:{
@@ -61,9 +64,11 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
    const hidden=hiddenReply(view,at,asked);
    if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});
-   const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens,system:`${mode==='ask'?artiAskProtocol:artiProtocol}\nAnswers are cut off at about 200 words, so keep every answer, tables included, shorter than that.`,messages:withDetails(artiFacts(view,at),turns)});
+   const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens,thinking:{type:'adaptive'},output_config:{effort:'low'},system:`${mode==='ask'?artiAskProtocol:artiProtocol}${LENGTH}`,messages:withDetails(artiFacts(view,at),turns)});
    const encoder=new TextEncoder(),who=a;
-   const out=new ReadableStream<Uint8Array>({async start(controller){let text='';try{for await(const event of stream){if(event.type==='content_block_delta'&&event.delta.type==='text_delta'){const t=event.delta.text.replaceAll(SEAL_MARK,'');text+=t;controller.enqueue(encoder.encode(t))}}
+   const out=new ReadableStream<Uint8Array>({async start(controller){let text='';try{for await(const event of stream){if(event.type==='content_block_delta'&&event.delta.type==='text_delta'){const t=event.delta.text.replaceAll(SEAL_MARK,'');text+=t;controller.enqueue(encoder.encode(t))}
+     // An answer that ran into the length limit says so, instead of stopping mid-sentence without a word.
+     else if(event.type==='message_delta'&&event.delta.stop_reason==='max_tokens'&&text.trim()){text+=CUT;controller.enqueue(encoder.encode(CUT))}}
     // Only a complete answer is sealed and counted.
     if(text.trim())controller.enqueue(encoder.encode(SEAL_MARK+await sealReply(secret,who.sealId,mode,before,asked,text)));else await giveBack(who);controller.close()}
     catch(error){console.error('Arti stream failed',error instanceof Anthropic.APIError?`${error.status} ${error.name}`:'stream');await giveBack(who);controller.error(new Error('Arti could not finish the answer'))}}});

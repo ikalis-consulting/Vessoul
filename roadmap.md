@@ -100,3 +100,10 @@
 - [x] Build and 64 unit tests pass; browser checks on desktop/phone pass with stand-in answers.
 - [ ] Ordinary Claude answers on desktop and phone: untested until ARTI_AI is accepted by Anthropic.
 - [ ] Real Turnstile challenge on ikalis.site: untested (kept unpublished).
+
+# Arti answering and waiting state
+- [x] ARTI_AI and ANTHROPIC_API_KEY accepted by Claude; real answers checked signed in (Results, Decision room, 390 and 1440) and as a guest on the server.
+- [x] Answers finish inside the 300-token limit (low-effort thinking, shorter word budget, visible note if cut).
+- [x] "Arti is thinking…" then "Still working. Your question is safe." in both boxes; Send unavailable meanwhile; screen-reader status.
+- [ ] Bot check for guests in a real browser: the Turnstile widget rejects this address (error 110200). Waiting on the owner to add the site's addresses to the widget in Cloudflare.
+- [ ] Invited participant asking Arti in the browser: not checked.

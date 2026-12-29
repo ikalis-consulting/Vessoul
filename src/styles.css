@@ -195,7 +195,7 @@ nav button{background:none;border:0;min-height:44px;padding:8px 12px;font-weight
 .bk .pp{left:100%;top:1.2%;height:97.6%;transform-origin:0 50%;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#f6eedd 0 2px,#d4c7ad 2px 3px)}
 .slot:hover .bk{transform:translateY(-6px) rotateZ(var(--rz,0deg)) rotateY(calc(var(--ry) - 6deg))}
 .slot[aria-pressed=true] .bk,.slot[aria-pressed=true]:hover .bk{transform:translate3d(0,-10px,70px) rotateY(-16deg)}
-.shelf.anim .slot[aria-pressed=true] .bk{animation:bkout .55s cubic-bezier(.2,.7,.2,1)}.shelf.anim .slot.was .bk{animation:bkback .45s cubic-bezier(.2,.7,.2,1)}
+.shelf.anim .slot[aria-pressed=true] .bk{animation:bkout .55s cubic-bezier(.2,.7,.2,1) var(--ad,0ms)}.shelf.anim .slot.was .bk{animation:bkback .45s cubic-bezier(.2,.7,.2,1) var(--ad,0ms)}
 @keyframes bkout{from{transform:rotateZ(var(--rz,0deg)) rotateY(var(--ry))}}@keyframes bkback{from{transform:translate3d(0,-10px,70px) rotateY(-16deg)}}
 .slot .pl{display:block;background:var(--plank);border-top:7px solid var(--edge);color:#fff;padding:9px 8px 12px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;min-height:60px}.slot[aria-pressed=true] .pl{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 @media(max-width:600px){.shelfhead{grid-template-columns:minmax(0,1fr)}}
@@ -206,7 +206,7 @@ nav button{background:none;border:0;min-height:44px;padding:8px 12px;font-weight
 .pg .place{font-weight:700;font-size:15px;color:var(--soft)}.pg>h2{margin:4px 0 10px}.pgh{font-size:17px;font-family:var(--sans,inherit);color:var(--soft)}
 .bkarti{margin-top:20px;border:1.5px solid var(--ctl);border-radius:8px;background:var(--bg);padding:14px 16px}.bkarti h3{font-size:18px}.bkarti p{margin:6px 0 12px;font-size:15px}.bkarti small{display:block;margin-top:10px}
 .obook .ch{grid-template-columns:minmax(0,1fr);margin-top:10px}.obook .form{margin-top:14px}
-.obook.opening{animation:obopen .6s cubic-bezier(.2,.7,.2,1)}.obook.opening .pgl{animation:pgturn .7s cubic-bezier(.3,.6,.2,1)}.obook.opening .pgr{animation:pgfade .6s ease}
+.obook.opening{animation:obopen .6s cubic-bezier(.2,.7,.2,1) var(--ad,0ms)}.obook.opening .pgl{animation:pgturn .7s cubic-bezier(.3,.6,.2,1) var(--ad,0ms)}.obook.opening .pgr{animation:pgfade .6s ease var(--ad,0ms)}
 .obook.closing{animation:obclose .23s ease-in forwards}.obook.closing .pgl{animation:pgshut .23s ease-in forwards}
 @keyframes obopen{from{opacity:0;transform:translateY(-26px) scale(.95)}}@keyframes pgturn{from{transform:rotateY(170deg)}}@keyframes pgfade{from{opacity:0}40%{opacity:0}}
 @keyframes obclose{to{opacity:0;transform:translateY(-14px) scale(.97)}}@keyframes pgshut{to{transform:rotateY(100deg)}}

@@ -67,3 +67,4 @@
 - [x] Joining: the first signed-in person to save in an empty group with no organizer becomes its organizer (database rule applied). Groups that already hold entries still have none.
 - [x] Database: measured; no database credits recorded in 14 days, 12 MB, all queries under 1 ms on average. Nothing changed.
 - [ ] Guide: "Documentation" menu item opens the Guide (answered); still needs the src/guide folder.
+- [x] Sitemap added at /sitemap.xml and named in robots.txt (reaches the live site on the next publish).

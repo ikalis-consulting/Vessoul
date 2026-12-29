@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { GatewayError } from '@lovable.dev/ai-gateway';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 // Called by the Decision room's "Find common ground" and "Create a Morph" buttons.
-export const Route = createFileRoute('/api/arti-insight')({ server: { handlers: { POST: async ({ request }) => {
+export const Route = createFileRoute('/api/arti-insight')({staticData:{sitemap:false}, server: { handlers: { POST: async ({ request }) => {
   const { signedIn, insightRequest, buildInsight, InsightError } = await import('@/lib/arti-insight.server');
   // Each answer costs money, so only signed-in contributors may ask.
   const account = await signedIn(request);

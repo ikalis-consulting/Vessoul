@@ -17,6 +17,7 @@ import { Route as JoinRouteImport } from './routes/join'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as RankRouteImport } from './routes/rank'
 import { Route as ResultsRouteImport } from './routes/results'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiArtiRouteImport } from './routes/api/arti'
 import { Route as ApiArtiInsightRouteImport } from './routes/api/arti-insight'
 
@@ -60,6 +61,11 @@ const ResultsRoute = ResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiArtiRoute = ApiArtiRouteImport.update({
   id: '/api/arti',
   path: '/api/arti',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/rank'
     | '/results'
+    | '/sitemap.xml'
     | '/api/arti'
     | '/api/arti-insight'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/rank'
     | '/results'
+    | '/sitemap.xml'
     | '/api/arti'
     | '/api/arti-insight'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/rank'
     | '/results'
+    | '/sitemap.xml'
     | '/api/arti'
     | '/api/arti-insight'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   RankRoute: typeof RankRoute
   ResultsRoute: typeof ResultsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiArtiRoute: typeof ApiArtiRoute
   ApiArtiInsightRoute: typeof ApiArtiInsightRoute
 }
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/arti': {
       id: '/api/arti'
       path: '/api/arti'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   RankRoute: RankRoute,
   ResultsRoute: ResultsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiArtiRoute: ApiArtiRoute,
   ApiArtiInsightRoute: ApiArtiInsightRoute,
 }

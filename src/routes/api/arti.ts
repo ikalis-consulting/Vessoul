@@ -18,7 +18,7 @@ function withDetails(context:string,messages:Turn[]):Turn[]{
  const details=context.replace(/<\/?\s*decision_details[^>]*>/gi,'').trim()||'None recorded yet.';
  return messages.map((m,i)=>i?m:{role:m.role,content:`<decision_details>\n${details}\n</decision_details>\n\n${m.content}`});
 }
-export const Route=createFileRoute('/api/arti')({server:{handlers:{POST:async({request})=>{
+export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},server:{handlers:{POST:async({request})=>{
  // Arti costs money per answer, so only signed-in contributors may ask.
  const who=await signedIn(request);if(!who)return new Response('Sign in to ask Arti.',{status:401});
  const parsed=z.object({mode:z.enum(['guide','ask']).default('guide'),context:z.string().max(8000),messages:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().min(1).max(6000),seal:z.string().regex(/^[0-9a-f]{64}$/).optional()})).min(1).max(41)}).safeParse(await request.json().catch(()=>null));

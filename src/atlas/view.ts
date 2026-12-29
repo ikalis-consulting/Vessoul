@@ -37,12 +37,25 @@ function summary(collection:'responses'|'ranks',rows:Ranked[],round:string,shown
  for(const r of rows){if(r.live&&r.live.for===key)live[r.live.v]++;else live.unanswered++}
  return {count:rows.length,order:G.map(g=>({id:g.id,place:g.place,avg:g.avg})),live};
 }
+// Mixed so that neither the numbers nor the order they sort in says who joined first. The account id it starts from is never sent.
+function mix(s:string):number {let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);h=Math.imul(h^h>>>16,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);return (h^h>>>16)>>>0}
+const person=(r:RawRow)=>r.owner_id??`entry:${r.id}`;
+/** One number per person per group, the same for every reader and round (DR-06). People in the earliest shown round come first, so newcomers to a later round don't renumber them. */
+function aliases(raw:RawAtlas,state:Map<string,GroupRow>):Map<string,Map<string,number>> {
+ const seen=new Map<string,Map<string,number>>();
+ for(const c of ['responses','ranks'] as const)for(const r of raw[c]){
+  const gid=r.data===null?null:entryGroup(c,r.data);if(!gid)continue;
+  const round=entryRound(c,r.data),shown=[...state.get(gid)?.shown??[]].sort((a,b)=>a.split('|').length-b.split('|').length||(a<b?-1:1)),at=round===null||r.is_test?-1:shown.indexOf(round);
+  const people=seen.get(gid)??new Map<string,number>(),turn=at<0?Infinity:at;seen.set(gid,people);people.set(person(r),Math.min(turn,people.get(person(r))??Infinity));
+ }
+ return new Map([...seen].map(([gid,people])=>[gid,new Map([...people].map(([who,turn])=>({who,turn,key:mix(`${gid}\n${who}`)})).sort((a,b)=>(a.turn===b.turn?0:a.turn-b.turn)||a.key-b.key||(a.who<b.who?-1:1)).map((p,i)=>[p.who,i+1]))]));
+}
 export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,organizerOf:ReadonlySet<string>,joined:string|readonly string[]|null=null):AtlasView {
  const state=new Map(groups.map(g=>[g.id,g]));
  const send=(r:RawRow):Sent=>({id:r.id,data:r.data,mine:!!viewer&&r.owner_id===viewer,locked:!r.owner_id,test:!!r.is_test});
  const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{},offers:[]};
  for(const c of ['options','questions','lists'] as const)out[c]=raw[c].filter(r=>r.data!==null).map(send);
- // Other people's names and answers reach only those taking part in the same group.
+ // Other people's answers reach only those taking part in the same group, under an alias. Names reach only its organizers.
  // Being invited covers the whole group. In a group open to everyone, a finished ranking covers its own round only:
  // no ranking can be added to a round once its result shows, so nobody can get in afterwards to read it.
  const invited=new Set<string>(),mineIn=new Set<string>(),member=new Set<string>();
@@ -63,9 +76,16 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
   if(r.data===null)continue;
   if(viewer&&!r.owner_id&&r.offered_to===viewer){const w=(r.data as {who?:unknown}).who;out.offers.push({collection:c,id:r.id,who:typeof w==='string'?w:''})}
   const gid=entryGroup(c,r.data),round=entryRound(c,r.data);if(!gid||round===null)continue;
-  const g=group(gid),mine=!!viewer&&r.owner_id===viewer;
+  const g=group(gid),shown=g.shown.includes(round),mine=!!viewer&&r.owner_id===viewer;
   // Organizers see every entry in their group; anyone else sees their own, and other people's in a round they take part in once its result shows.
-  if(g.organizer||mine||(reads(g,gid,round)&&!r.is_test))out[c].push(send(r));
+  if(g.organizer||mine||(reads(g,gid,round)&&!r.is_test)){
+   const sent=send(r),n=alias.get(gid)?.get(person(r));
+   if(n&&(shown||g.organizer))sent.alias=n;
+   if(g.organizer){const w=(r.data as {who?:unknown}).who;sent.name=typeof w==='string'?w:''}
+   // The time an entry was saved would show who went first, so the alias takes its place too.
+   if(!mine)sent.data={...r.data as object,who:`Person ${n}`,at:n};
+   out[c].push(sent);
+  }
   if(r.is_test)continue;
   const row=ranked(c,r.data,round);if(row)(counted[`${gid}\n${round}`]??={collection:c,rows:[]}).rows.push(row);
  }

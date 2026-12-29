@@ -167,8 +167,15 @@ describe('aliases in place of names',()=>{
  });
  it('gives each person a different alias, the same one for every reader and in every round',()=>{
   const two={...raw,responses:[...raw.responses,{id:'r9',owner_id:'bob',data:resp('Bob','a|b|c|d'),is_test:false}]};
-  const g=[{id:'room:pa-2',closed_at:null,shown:['a|b|c','a|b|c|d']}],alias=(viewer:string)=>Object.fromEntries(buildView(two,g,viewer,new Set()).responses.map(r=>[r.id,r.alias]));
-  const a=alias('alice');expect(alias('dev')).toEqual(a);expect(a['r9']).toBe(a['r1']);expect(['r0','r1','r2','r3'].map(i=>a[i]).sort()).toEqual([1,2,3,4]);
+  const g=[{id:'room:pa-2',closed_at:null,shown:['a|b|c','a|b|c|d']}],alias=(viewer:string,joined:string|null=null)=>Object.fromEntries(buildView(two,g,viewer,new Set(),joined).responses.map(r=>[r.id,r.alias]));
+  // Someone invited to the group reads both rounds. Someone who only finished the first reads that one, under the same aliases.
+  const {r9,...first}=alias('alice','room:pa-2');expect(alias('dev','room:pa-2')).toEqual({...first,r9});expect(alias('dev')).toEqual(first);
+  expect(r9).toBe(first['r1']);expect(['r0','r1','r2','r3'].map(i=>first[i]).sort()).toEqual([1,2,3,4]);
+ });
+ it('sends nothing of a question someone wrote to a person who was not invited, and aliases to a person who was',()=>{
+  const own={...raw,ranks:[],responses:raw.responses.map(r=>({...r,data:{...r.data,q:'u-q1'}}))},g=[{id:'room:u-q1',closed_at:null,shown}];
+  for(const viewer of [null,'stranger']){const v=buildView(own,g,viewer,new Set());expect(v.responses).toEqual([]);for(const name of people)expect(JSON.stringify(v)).not.toContain(name)}
+  const v=buildView(own,g,'erin',new Set(),['room:u-q1']);expect(v.responses).toHaveLength(4);for(const name of people)expect(JSON.stringify(v)).not.toContain(name);
  });
  it('does not number people in the order they arrived',()=>{
   const orders=new Set(Array.from({length:12},(_,n)=>{const rows=['x','y','z','w'].map((w,i)=>({id:`${w}${n}`,owner_id:`${w}${n}`,data:resp(w),is_test:false}));return buildView({...raw,responses:rows},groups,`x${n}`,new Set()).responses.map(r=>r.alias).join()}));

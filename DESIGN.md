@@ -12,6 +12,8 @@ colors:
     divider: "#ddd3c2"
     control-border: "#857760"
     wall: "#f4bb3f"
+    wall-lit: "#fbd87c"
+    wall-deep: "#ecab2c"
     plank: "#6b4226"
     plank-edge: "#8d5c38"
     focus: "#8b2144"
@@ -25,6 +27,8 @@ colors:
     divider: "#443b2e"
     control-border: "#857760"
     wall: "#6a490d"
+    wall-lit: "#7d5a17"
+    wall-deep: "#5c3f09"
     plank: "#2c1a0e"
     plank-edge: "#4a2f1b"
     focus: "#f0a3b8"
@@ -94,6 +98,15 @@ motion:
   lift:
     duration: 200ms
     timingFunction: ease
+  book-forward:
+    duration: 450ms
+    timingFunction: cubic-bezier(.2,.7,.2,1)
+  book-open:
+    duration: 600ms
+    timingFunction: cubic-bezier(.2,.7,.2,1)
+  book-close:
+    duration: 230ms
+    timingFunction: ease-in
 components:
   top-bar:
     backgroundColor: "{colors.light.wall}"
@@ -211,7 +224,7 @@ Use `sm` for buttons and fields, `md` for notes, `lg` for panels and options, an
 
 ## Motion & Micro-interaction
 
-Books lift slightly when chosen. Turn all motion off when a person asks for reduced motion. Never animate one option, or a count of objections as answers arrive, because that could influence people or reveal who answered.
+Books have a spine and page edges, stand at slightly different heights, thicknesses and angles, and lift a little on hover. The chosen book slides forward and turns to face the reader (`book-forward`). Below the shelf it lies open as two pages; changing books closes one (`book-close`) and opens the next (`book-open`). The shelf scrolls sideways by touch, trackpad or mouse drag, and the arrow buttons do the same without dragging. Turn all motion off when a person asks for reduced motion. Never animate one option, or a count of objections as answers arrive, because that could influence people or reveal who answered.
 
 ## Voice & Content Strategy
 
@@ -227,7 +240,9 @@ Books lift slightly when chosen. Turn all motion off when a person asks for redu
 | Component | Status | Rules |
 | --- | --- | --- |
 | Top bar | Exists | Shows the current page with an underline and `aria-current`. |
-| Bookshelf, map | Exists | Every map action also works from the lists beside the map. |
+| Home hero | Exists | Headline "Every community has a story. How should yours unfold?" with "Explore the bookshelf" and "Try a 3-minute challenge". The challenge is the fictional example and says so under the buttons. |
+| Bookshelf, map | Exists | The wall is lit from `wall-lit` at the shelf to `wall-deep` at the edges. Every book is a button; arrows step through books for people who cannot drag. A drag never opens a book. Every map action also works from the lists beside the map. |
+| Open book | Exists | Left page: place, title, Arti's guide for this book, and the ranking button. Right page: the book's questions. One column on narrow screens. On the home page Arti is reached from the book, not from a floating button. Arti describes the questions and never recommends one. |
 | Option card | Exists | All options get the same size, layout and amount of detail. Shuffle the order for each person. |
 | Rank grid | Exists | Arrow keys move between cells. Keep the option names in view. |
 | Group order | Exists | Show ties as ties. Equal color for every bar. Sent to nobody until an organizer shows it. |
@@ -271,6 +286,7 @@ Books lift slightly when chosen. Turn all motion off when a person asks for redu
 | --- | --- | --- |
 | December 29, 2026 | First version, from the December 27 page. Added `control-border` and `book-dark`. | Claude, with the DESIGN.md linter and a contrast script |
 | December 29, 2026 | IK's version adopted as the authority, replacing the draft written from the app. The Communityrank app was checked against it and changed to match: `control-border` on fields, chips and option cards; `book-dark` for bars, borders and selected marks; top-bar focus outline; nothing under 14px; every control 44px; example label, "so far" and out-of-date wording; "Try again" on load and save errors; Not a group result yet; Open conditions. | Claude, with a contrast script and checks in the running app at 360, 768 and 1280px, light and dark |
+| December 29, 2026 | Home page: new hero, books with depth on a draggable shelf, the chosen book slides forward, questions shown inside an open book with Arti's guide, opening and closing motion (off with reduced motion). Added `wall-lit`, `wall-deep` and three motion tokens. | Claude, at 360, 768 and 1280px in light and dark, by keyboard and by mouse drag |
 
 ## How the app uses these tokens
 
@@ -285,6 +301,7 @@ The app's stylesheet is `src/styles.css`. Each token above is one CSS variable t
 | `divider` | `--line` |
 | `control-border` | `--ctl` |
 | `wall`, `plank`, `plank-edge` | `--wall`, `--plank`, `--edge` |
+| `wall-lit`, `wall-deep` | `--wall-lit`, `--wall-deep`, the light on the bookshelf wall only |
 | `focus` | `--accent`, and `--focus-top` inside the top bar |
 | `map-water`, `map-land` | `--sea`, `--land` |
 | `book.*` | `--c`, set by the place's class (`.ME`, `.PA`, `.MA`, `.DC`, `.NJ`, `.U`) |

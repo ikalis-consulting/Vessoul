@@ -8,6 +8,9 @@ const PROMPTS={
  persp:['Show me another perspective','Show me this decision from the point of view of one role at the table, different from the one I would most likely take. Label it clearly as hypothetical.'],
  over:['What are we overlooking?','What are we overlooking? Consider whose view is missing, what the leading option overlooks, which assumptions nobody has questioned, what people may share without having said it, and whether a further option could meet more of the stated needs. Start with the single most important point.'],
  explain:['Explain this result','Explain this result in plain words, using only the numbers the app worked out. Say what it shows and what it does not show.'],
+ bkabout:['What is this book about?','In plain words, what is this book about, who do its questions affect, and why might people disagree? Keep it short and do not favor any answer.'],
+ bkstart:['Help me choose a question','Briefly say what each question in this book is about and who it affects, so I can choose one myself. Do not recommend one.'],
+ bkword:['Help me word a question','Help me word a question for my community so it does not lean toward one answer, with three ways it could go. Ask me one thing at a time, starting with what the decision is.'],
  change:['What would need to change?','What would need to change for the people who cannot yet live with the leading option? Use only what they wrote. Where they have not said, tell me what to ask them.'],
 };
 const SIGN='Sign in at the top of the page to ask Arti.';
@@ -40,15 +43,17 @@ export function createAssist(d){
  const el=()=>document.getElementById('artip');
  const context=()=>{const s=S(),r=room();let t=`Page the person is on: ${PAGES[s.v]||s.v}\n`;
   if(s.v=='demo')return t+'The page shows a fictional parking example with made-up people. Nothing on it is real participant data.';
+  if(s.v=='shelf')return (t+d.bookContext()).slice(0,8000);
   if(!r)return t+'No decision is open on this page.';
   t+=d.artiContext(r.q);
   if(r.shown&&r.rs.length){const by=Object.fromEntries(r.o.map(x=>[x.id,x.l])),G=d.groupOrder(r.rs,r.o.map(x=>x.id));t+=`\nGroup order worked out by the app: ${G.map(g=>`${g.place}. ${by[g.id]} (average place ${g.avg.toFixed(1)})`).join('; ')}\nLive-with answers on this exact order: ${acceptLine(acceptCounts(r.rs,G.map(g=>g.id).join('>')))}${r.ex?'\nThese are five made-up example people, not real participants.':''}`}
   return t.slice(0,8000)};
- const chips=()=>{const r=room(),s=S();if(!r)return `<p class="soft">${s.v=='demo'?'You are reading the fictional example.':'Open a decision in the Decision room and Arti can explain its result, show another point of view, find common ground and draft Morphs.'}</p>${s.v=='room'||s.v=='demo'?'':'<button class="chip" data-a="go" data-v="room">Open the decision room</button>'}`;
+ const chips=()=>{const r=room(),s=S();if(s.v=='shelf')return `<p class="soft" style="font-size:15px">About the open book.</p><div class="row" role="group" aria-label="Things to ask Arti">${(s.b=='U'?['bkword']:['bkabout','bkstart']).map(k=>`<button class="chip" data-a="apq" data-v="${k}">${PROMPTS[k][0]}</button>`).join('')}</div>`;if(!r)return `<p class="soft">${s.v=='demo'?'You are reading the fictional example.':'Open a decision in the Decision room and Arti can explain its result, show another point of view, find common ground and draft Morphs.'}</p>${s.v=='room'||s.v=='demo'?'':'<button class="chip" data-a="go" data-v="room">Open the decision room</button>'}`;
   const res=r.shown&&r.rs.length,grp=res&&!r.ex&&r.rs.length>1;
   return `<p class="soft" style="font-size:15px">About: ${esc(r.q.q)}</p><div class="row" role="group" aria-label="Things to ask Arti">${['persp','over',...(res?['explain','change']:[])].map(k=>`<button class="chip" data-a="apq" data-v="${k}">${PROMPTS[k][0]}</button>`).join('')}${grp?'<button class="chip" data-a="apgo" data-v="common">Find common ground</button><button class="chip" data-a="apgo" data-v="morphs">Create a Morph</button>':''}</div>${res?'':'<p class="soft" style="font-size:14px">More appears here once the group result is shown.</p>'}`};
  const log=()=>S().ap.chat.map(m=>`<div class="amsg ${m.role=='user'?'grp':'gd'}"><b>${m.role=='user'?'You':'Arti'}</b>${m.role=='user'?`<p>${esc(m.show||m.content)}</p>`:m.content?d.artiFmt(m.content):'<p>Thinking…</p>'}</div>`).join('');
  const panel=()=>{const e=el();if(!e)return;const s=S(),p=s.ap,inn=d.storage.signedIn();
+  if(s.v=='shelf'&&!p.open){e.innerHTML='';return}
   e.innerHTML=`<button class="b p apbtn" id="apbtn" data-a="ap" aria-expanded="${p.open}" aria-controls="appanel">${p.open?'Close Arti':'Ask Arti'}</button>${p.open?`<div id="appanel" class="appanel" role="region" aria-label="Ask Arti"><div class="row aphead"><h2>Ask Arti</h2><button class="b" data-a="ap" aria-label="Close Ask Arti">Close</button></div><p style="font-size:15px">A neutral guide. It never votes or picks a winner, and it can be wrong. This stand-in answers with Claude.</p><div id="apctx">${chips()}</div><div id="aplog" class="alog" role="log" aria-label="Conversation with Arti">${log()}</div>${inn?'':`<p class="note">${SIGN} Reading stays open to everyone.</p>`}<form id="apf" class="row" style="flex-wrap:nowrap"><input id="apq" data-s="apq" aria-label="Your question for Arti" placeholder="Ask about this page or a word used here" maxlength="600" autocomplete="off" value="${esc(s.apq)}" ${inn?'':'disabled'}><button class="b p" type="submit" ${inn?'':'disabled'}>Send</button></form><p class="ans" id="apans" aria-live="polite">${esc(p.ans)}</p><div class="row">${p.chat.length?'<button class="b" data-a="apreset">Start over</button>':''}${s.v=='demo'?'':'<button class="b" data-a="go" data-v="demo">See a fictional example</button>'}</div></div>`:''}`};
  // Called after every page draw: refresh what depends on the page, without touching a box someone is typing in.
  const sync=()=>{const e=el();if(!e)return;if(!e.firstChild||!S().ap.open||!e.contains(document.activeElement)||document.activeElement.id!='apq')return panel();const c=document.getElementById('apctx');if(c)c.innerHTML=chips()};
@@ -79,7 +84,8 @@ export function createAssist(d){
   moadd(v){const r=room(),st=r&&S().mo[r.key],m=st?.list?.[+v];if(!m)return;const l=m.l.trim(),t=m.d.trim();if(!l||!t)return d.say('Give the Morph a title and a proposal first.');if(r.o.length>5)return d.say('Six options is the limit for one question.');if(!d.signed())return;
    if(!d.put('options',d.uid('x'),{q:r.q.id,l,d:t,from:m.from.slice(0,8),origin:'arti',kind:m.kind,draft:{l:m.title.slice(0,80),d:m.description.slice(0,700)},at:Date.now()}))return;
    d.fresh();S().shuf={};d.say('Morph added. Everyone ranks again; earlier answers are not carried over.');d.render('rank')},
-  ap(){const s=S();s.ap.open=!s.ap.open;panel();(s.ap.open?document.getElementById(d.storage.signedIn()?'apq':'apbtn'):document.getElementById('apbtn'))?.focus()},
+  ap(){const s=S();s.ap.open=!s.ap.open;panel();(s.ap.open?document.getElementById(d.storage.signedIn()?'apq':'apbtn'):document.getElementById('apbtn')||document.querySelector('[data-a="apbook"]'))?.focus()},
+  apbook(v){const s=S();if(!s.ap.open){s.ap.open=true;panel()}document.getElementById(d.storage.signedIn()?'apq':'apbtn')?.focus();const p=PROMPTS[v];if(p&&d.storage.signedIn())ask(p[1],p[0])},
   apq(v){const p=PROMPTS[v];if(p)ask(p[1],p[0])},
   apgo(v){const s=S(),r=room();s.ap.open=false;panel();d.render(v);document.querySelector(`#${v} [data-a]`)?.focus();if(r&&!(v=='common'?s.cg:s.mo)[r.key])actions[v=='common'?'cg':'mo']()},
   apreset(){if(asking)return;const s=S();s.ap.chat=[];s.ap.ans='';s.apq='';panel();document.getElementById('apq')?.focus()},

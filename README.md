@@ -17,7 +17,6 @@ An experimental laboratory for collective intelligence, participatory decision-m
 
 </div>
 
-
 [![VESSOUL Community Atlas — Interactive community decision-making experience](docs/images/home.jpg)](https://ikalis.site)
 
 > **A vote tells you who won. What would it take to understand everyone else?**
@@ -33,11 +32,10 @@ At its center is a deceptively simple question.
 > [!NOTE]
 > Community Atlas is an independent experimental interpretation of the broader VESSOUL initiative. Its effectiveness remains unvalidated in real-world decision-making. Demonstration scenarios are illustrative and carry no official endorsement.
 
-
 ## Explore
 
 | Section | Purpose |
-|||
+| --- | --- |
 | [The Premise](#01--the-premise) | Understand the problem |
 | [The Experience](#02--the-experience) | Explore the product |
 | [The Experiment](#03--the-experiment) | Follow a simulated decision |
@@ -51,7 +49,6 @@ At its center is a deceptively simple question.
 | [Technical Documentation](#11--technical-documentation) | Explore the codebase |
 | [Getting Started](#12--getting-started) | Run the project locally |
 | [Governance](#13--governance) | Understand ownership and contribution |
-
 
 ## 01 / The Premise
 
@@ -70,7 +67,7 @@ Community Atlas explores how recovering this information might improve collectiv
 ### Three distinct questions
 
 | Dimension | Question | Information Revealed |
-||||
+| --- | --- | --- |
 | Preference | What would you choose? | Individual priorities |
 | Collective ranking | What does the group prioritize? | Relative group preferences |
 | Acceptance | What could you live with? | Conditions for collective support |
@@ -84,7 +81,6 @@ A fourth question connects them.
 Groups may discover more broadly acceptable solutions when participants can independently express preferences, identify unresolved needs, and revise proposals before committing to an outcome.
 
 This hypothesis guides the project's ongoing experiments.
-
 
 ## 02 / The Experience
 
@@ -118,7 +114,7 @@ flowchart TD
 ### The ecosystem
 
 | Component | Experience |
-|||
+| --- | --- |
 | **Community Atlas** | Discover questions connected to places and communities. |
 | **The Living Bookshelf** | Open a location and explore its evolving challenges. |
 | **VVorld** | Experience competing perspectives through interactive storytelling. |
@@ -130,8 +126,6 @@ flowchart TD
 | **Decision History** | Examine how proposals and perspectives change over time. |
 
 Several experiences remain conceptual. See [Development Status](#10--development-status) for the current implementation.
-
-
 
 ## 03 / The Experiment
 
@@ -148,7 +142,7 @@ Five residents independently rank three proposed solutions.
 ### Round 01 — Preference
 
 | Rank | Proposed Solution | Average Rank | First Choices |
-|::||::|::|
+| :---: | --- | :---: | :---: |
 | 1 | Extend paid parking until 10 PM | 1.8 | 2 |
 | 2 | Allow free overnight residential parking | 2.0 | 2 |
 | 3 | Construct a 300-space parking garage | 2.2 | 1 |
@@ -164,15 +158,15 @@ Each participant receives one additional question.
 > Can you live with this outcome?
 
 | Response | Residents | Percentage |
-||::|::|
+| :---: | :---: | --- |
 | Accept | 2 | 40% |
 | Accept with concerns | 1 | 20% |
 | Cannot accept | 1 | 20% |
 | Awaiting response | 1 | 20% |
 
-Three residents explicitly accept the result.
+Two residents accept the result unconditionally; one accepts with concerns.
 
-Among the three residents whose preferred proposal lost, only one explicitly accepts the leading solution.
+The example does not establish which participants accepted relative to their first-choice rankings.
 
 One participant provides a condition.
 
@@ -183,7 +177,7 @@ One participant provides a condition.
 The objection introduces information the original ranking could not capture.
 
 | Original proposal | Underlying need |
-|||
+| --- | --- |
 | Extended parking meters | Commercial accessibility |
 | Free overnight parking | Residential affordability |
 | Additional parking infrastructure | Long-term capacity |
@@ -202,7 +196,6 @@ Whether this improves acceptance remains an open experimental question.
 
 > [!IMPORTANT]
 > The fourth option illustrates a proposed refinement process. Its acceptance has not been measured.
-
 
 ## 04 / The Mechanism
 
@@ -238,7 +231,7 @@ flowchart TD
 ### Operating principles
 
 | Principle | Commitment |
-|||
+| --- | --- |
 | **Rank before deciding** | Preserve independent judgment before collective disclosure. |
 | **Conserve before consuming** | Explore deliberate limits on attention, exchanges, and participation. |
 | **Preserve disagreement** | Treat objections as valuable research information. |
@@ -247,8 +240,6 @@ flowchart TD
 | **Preserve decision integrity** | Associate acceptance with a specific proposal version. |
 | **Keep decisions human** | AI may assist with understanding and drafting. Participants retain decision authority. |
 | **Make revision possible** | Reassess materially changed proposals. |
-
-
 
 ## 05 / The Laboratory
 
@@ -277,7 +268,6 @@ Five participants, three proposals, two rounds, and one revised solution.
 
 Whether the revised proposal increases explicit acceptance without introducing new unresolved objections.
 
-
 ### Experiment 002 — The Empty Chair
 
 **What happens to collective intelligence when someone disappears?**
@@ -302,7 +292,6 @@ When the participant returns, compare their actual contribution with the provisi
 > [!WARNING]
 > A proxy contribution must remain distinguishable from a participant's actual response. It cannot establish explicit acceptance on their behalf.
 
-
 ### Experiment 003 — The Unsettled Middle
 
 **Where does the group need to learn more?**
@@ -320,7 +309,6 @@ Participants explain what information, experience, or circumstance influenced th
 
 A middle-ranked proposal may reflect widespread moderate support or sharply divided opinions. The experiment examines which explanation applies.
 
-
 ### Experiment 004 — One Town, Five Lives
 
 **Would you make the same decision if you lived someone else's life?**
@@ -328,7 +316,7 @@ A middle-ranked proposal may reflect widespread moderate support or sharply divi
 Participants revisit a community challenge through five fictional perspectives.
 
 | Character | Primary Concern |
-|||
+| --- | --- |
 | The resident | Affordability |
 | The business owner | Customer access |
 | The student | Transportation |
@@ -344,7 +332,6 @@ Participants rank options before and after encountering the stories.
 - Preference stability
 - Empathy and understanding
 
-
 ### Experiment 005 — The Invisible Majority
 
 **What if almost everyone can accept a proposal that almost nobody ranks first?**
@@ -357,7 +344,6 @@ Compare first-choice support with explicit acceptance across multiple proposals.
 - Preference intensity
 - Broadly acceptable alternatives
 - Differences between popularity and acceptability
-
 
 ### Experiment 006 — Tomorrow's Decision
 
@@ -373,7 +359,6 @@ No additional persuasive information is introduced during the initial comparison
 - Reflection
 - Decision fatigue
 - Effects of delayed participation
-
 
 ### Experiment 007 — The Future Resident
 
@@ -396,7 +381,6 @@ Participants reconsider the proposal across three time horizons.
 
 The fictional perspective serves as a reflection exercise and carries no independent voting authority.
 
-
 ### Experiment 008 — The Collaboration Test
 
 **Should two people work together simply because they share an interest?**
@@ -404,7 +388,7 @@ The fictional perspective serves as a reflection exercise and carries no indepen
 Explore a potential intersection between VESSOUL and Sparki.
 
 | Sparki | VESSOUL |
-|||
+| --- | --- |
 | Identifies potential collaborators | Investigates shared priorities |
 | Captures intentions | Reveals competing preferences |
 | Establishes participation conditions | Tests acceptance of proposed commitments |
@@ -413,7 +397,6 @@ Explore a potential intersection between VESSOUL and Sparki.
 **Research proposition**
 
 A structured ranking exercise before collaboration may reveal incompatible expectations, hidden constraints, and opportunities for stronger project alignment.
-
 
 ## 06 / The Living Atlas
 
@@ -424,7 +407,7 @@ The proposed Living Atlas organizes community challenges into an evolving geogra
 Each location becomes a collection of questions, competing perspectives, supporting information, and potential solutions.
 
 | Location | Illustrative Challenge |
-|||
+| --- | --- |
 | Portland, ME | How should limited waterfront space be allocated? |
 | Biddeford, ME | How should downtown parking balance residents and visitors? |
 | Philadelphia, PA | How should vacant land support neighborhood development? |
@@ -482,7 +465,6 @@ research:
 
 Future geographic datasets should identify their source, publication date, geographic coverage, and limitations.
 
-
 ## 07 / The Research Program
 
 ### Nine Weeks of Collective Intelligence
@@ -492,7 +474,7 @@ An independent research initiative examining how VESSOUL's underlying principles
 The program prioritizes observation, experimentation, creative interpretation, and practical validation.
 
 | Week | Investigation | Research Question | Deliverable |
-|::||||
+| :---: | --- | --- | --- |
 | 01 | The Invention | What is the essential mechanism? | Independent interpretation |
 | 02 | The Components | Which ideas deserve deeper exploration? | Ranked component map |
 | 03 | The Acceptance Gap | Can people support an outcome they did not prefer? | Behavioral experiment |
@@ -557,8 +539,6 @@ flowchart TD
 
 </details>
 
-
-
 ## 08 / The Workshop
 
 ### Can a group use VESSOUL to decide what VESSOUL should become?
@@ -572,7 +552,7 @@ A 90-minute collaborative research exercise designed to identify the components 
 ### Session structure
 
 | Phase | Duration | Activity |
-||:||
+| :---: | --- | --- |
 | Define | 10 min | Identify an unresolved collective problem |
 | Diverge | 20 min | Generate independent interpretations |
 | Reimagine | 15 min | Apply creative constraints and alternative perspectives |
@@ -596,7 +576,7 @@ A 90-minute collaborative research exercise designed to identify the components 
 
 ### Component ranking exercise
 
-Participants independently rank the following concepts according to the value they would personally explore.
+Participants independently select and rank the concepts they consider most valuable to explore. Assign **1** to the highest priority, **2** to the next, and so on; use each rank only once. The checklist below is a selection aid, not a ranked result.
 
 - [ ] Independent ranking
 - [ ] Collective prioritization
@@ -614,7 +594,7 @@ Participants independently rank the following concepts according to the value th
 ### Evaluation framework
 
 | Criterion | Weight |
-||:|
+| :---: | --- |
 | Alignment with VESSOUL principles | 20% |
 | Real-world usefulness | 20% |
 | Originality | 15% |
@@ -660,8 +640,6 @@ This supplementary framework supports research prioritization. It remains separa
 
 </details>
 
-
-
 ## 09 / The Evidence
 
 ### What would demonstrate meaningful progress?
@@ -669,7 +647,7 @@ This supplementary framework supports research prioritization. It remains separa
 Research should distinguish participation, preference, acceptance, and observable behavior.
 
 | Metric | What It Measures |
-|||
+| --- | --- |
 | Participation rate | Who contributes |
 | Ranking completion | Who completes the exercise |
 | Explicit acceptance | Who can support the outcome |
@@ -715,7 +693,7 @@ Participant populations should remain consistent across comparisons. Changes in 
 ### Evidence standards
 
 | Classification | Definition |
-|||
+| --- | --- |
 | **Observed** | Directly recorded behavior or verifiable results |
 | **Reported** | Information supplied by participants |
 | **Interpretation** | Researcher's explanation of available evidence |
@@ -725,7 +703,6 @@ Participant populations should remain consistent across comparisons. Changes in 
 
 > [!IMPORTANT]
 > Small exploratory experiments can identify promising directions. They cannot independently establish general effectiveness, market demand, or statistical validity.
-
 
 ## 10 / Development Status
 
@@ -767,12 +744,10 @@ Unchecked items represent research opportunities or proposed capabilities. Their
 
 [Feature Status](docs/FEATURE_STATUS.md) · [Known Issues](docs/KNOWN_ISSUES.md) · [Conformance Review](docs/CONFORMANCE.md)
 
-
-
 ## 11 / Technical Documentation
 
 | Resource | Description |
-|||
+| --- | --- |
 | [Methodology](docs/METHOD.md) | Decision-making framework and assumptions |
 | [Core Principles](docs/RULES.md) | Behavioral requirements |
 | [Architecture](docs/ARCHITECTURE.md) | Technical structure and dependencies |
@@ -785,8 +760,6 @@ Unchecked items represent research opportunities or proposed capabilities. Their
 | [Testing](TESTING.md) | Quality assurance |
 | [Contributing](CONTRIBUTING.md) | Contribution workflow |
 | [Security](SECURITY.md) | Vulnerability reporting |
-
-
 
 ## 12 / Getting Started
 
@@ -856,13 +829,12 @@ Before submitting changes, review the following resources.
 
 </details>
 
-
 ## 13 / Governance
 
 ### Project responsibilities
 
 | Contributor | Responsibility |
-|||
+| --- | --- |
 | **IKALIS** | Community Atlas direction, independent interpretation, research, experimentation, product strategy, and interface development |
 | **Joe Shumaker** | Ownership of the original ranking methodology and broader VESSOUL concepts |
 
@@ -902,7 +874,6 @@ A software license has yet to be established.
 
 The repository is available for public inspection and GitHub-based forking. Additional permission to reproduce, redistribute, or reuse the source code elsewhere has not been granted.
 
-
 <div align="center">
 
 ## What if the most valuable part of a decision is the disagreement it reveals?
@@ -914,7 +885,6 @@ The repository is available for public inspection and GitHub-based forking. Addi
 Collective Intelligence · Behavioral Research · Participatory Design
 
 [Explore](https://ikalis.site) · [Experiment](https://ikalis.site/example) · [Research](docs/RESEARCH.md) · [VESSOUL](https://vessoul.ai)
-
 
 Community Atlas by **IKALIS**
 

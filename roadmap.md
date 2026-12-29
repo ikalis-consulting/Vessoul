@@ -38,3 +38,11 @@
 - [ ] Limit how quickly one visitor can create entries.
 - [ ] "Delete my answers" with a confirmation step.
 - [ ] Without joining: look around, "Join to save" where saving isn't possible.
+
+# DESIGN.md (owner's version alpha)
+- [x] Owner's DESIGN.md adopted as the reference; token-to-variable table and change log added.
+- [x] Tokens: control-border, book-dark marks, top-bar focus, 14px minimum, 44px controls.
+- [x] Wording: example label, "so far", out-of-date answer, errors with "Try again", loading message.
+- [x] Not a group result yet (three finished rankings, enforced on the server); Open conditions above the count.
+- [ ] Stand-in ranking: needs a decision on who may mark a ranking as a stand-in.
+- [ ] Join with a name: waiting on the database approval above.

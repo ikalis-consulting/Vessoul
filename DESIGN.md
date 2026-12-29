@@ -1,89 +1,293 @@
 ---
+version: alpha
 name: VESSOUL Community Atlas
-status: Written from the atlas as built on 2026-12-29. The tokens below are the authority for all interface work.
-source: src/styles.css (":root" block and the atlas rules below it)
-color:
-  # each token is a light / dark pair, switched by the reader's system setting
-  bg:     { light: "#ffffff", dark: "#1b1712", use: "page and input background" }
-  ink:    { light: "#211a12", dark: "#f5eddf", use: "text, primary buttons, strong borders" }
-  soft:   { light: "#62584b", dark: "#c3b7a3", use: "secondary text" }
-  line:   { light: "#ddd3c2", dark: "#443b2e", use: "borders and dividers" }
-  panel:  { light: "#faf4e6", dark: "#282119", use: "boxed sections (.box)" }
-  wall:   { light: "#f4bb3f", dark: "#6a490d", use: "top bar, bookshelf wall, notes (.note)" }
-  plank:  { light: "#6b4226", dark: "#2c1a0e", use: "shelf plank" }
-  edge:   { light: "#8d5c38", dark: "#4a2f1b", use: "shelf edge" }
-  sea:    { light: "#cfe5ec", dark: "#15262d", use: "map background" }
-  land:   { light: "#f4efe4", dark: "#2b2b28", use: "map land without data" }
-  accent: { light: "#8b2144", dark: "#f0a3b8", use: "focus outline only" }
-region:
-  # set as --c by a class on the section; used for bands, bars and rank chips of that region only
-  ME: "#1d4a7c"   # Maine, waterfront blue
-  PA: "#a63e25"   # Pennsylvania, industrial terracotta
-  MA: "#8b2144"   # Massachusetts, civic burgundy
-  DC: "#2b3946"   # Washington, D.C., slate
-  NJ: "#17707a"   # New Jersey, coastal teal
-  U:  "#6b4226"   # Your community
-type:
-  heading: { family: '"Zilla Slab", Rockwell, Georgia, serif', token: "--slab", weight: 700, line-height: 1.1 }
-  body:    { family: '"Public Sans", system-ui, sans-serif', size: 16px, line-height: 1.55 }
-  h1: "clamp(32px, 4.4vw, 48px)"
-  h2: "clamp(24px, 2.6vw, 32px)"
-  h3: 20px
-  small: 14px
-  measure: 68ch
-space:
-  page-inline: "max(16px, 3vw)"
-  page-max: 1240px
-  gap: [6px, 10px, 14px, 16px, 24px, 36px]
-  box-padding: "clamp(18px, 2.6vw, 28px)"
-radius: { control: 6px, card: 10px, note: 8px, pill: 99px }
-border: { control: 1.5px, card: 2px }
-target-min: 44px
-focus: "3px solid var(--accent), offset 3px"
-motion: "0.2s transforms only; removed when the reader prefers reduced motion"
-breakpoints: { phone: "<= 520px", tablet: "<= 940px", desktop: "> 940px" }
+description: Visual and interaction rules for the VESSOUL Community Atlas prototype.
+colors:
+  primary: "#211a12"
+  light:
+    surface: "#ffffff"
+    surface-panel: "#faf4e6"
+    text: "#211a12"
+    text-muted: "#62584b"
+    divider: "#ddd3c2"
+    control-border: "#857760"
+    wall: "#f4bb3f"
+    plank: "#6b4226"
+    plank-edge: "#8d5c38"
+    focus: "#8b2144"
+    map-water: "#cfe5ec"
+    map-land: "#f4efe4"
+  dark:
+    surface: "#1b1712"
+    surface-panel: "#282119"
+    text: "#f5eddf"
+    text-muted: "#c3b7a3"
+    divider: "#443b2e"
+    control-border: "#857760"
+    wall: "#6a490d"
+    plank: "#2c1a0e"
+    plank-edge: "#4a2f1b"
+    focus: "#f0a3b8"
+    map-water: "#15262d"
+    map-land: "#2b2b28"
+  on-color: "#ffffff"
+  book:
+    maine: "#1d4a7c"
+    pennsylvania: "#a63e25"
+    massachusetts: "#8b2144"
+    washington-dc: "#2b3946"
+    new-jersey: "#17707a"
+    community: "#6b4226"
+    community-cover: "#f1e6cf"
+  book-dark:
+    maine: "#7fb0e6"
+    pennsylvania: "#e98a6e"
+    massachusetts: "#f0a3b8"
+    washington-dc: "#a9bccd"
+    new-jersey: "#6cc4ce"
+    community: "#cfa07c"
+typography:
+  display:
+    fontFamily: Zilla Slab
+    fontSize: 48px
+    fontWeight: 700
+    lineHeight: 1.1
+  headline:
+    fontFamily: Zilla Slab
+    fontSize: 32px
+    fontWeight: 700
+    lineHeight: 1.1
+  title:
+    fontFamily: Zilla Slab
+    fontSize: 20px
+    fontWeight: 700
+    lineHeight: 1.2
+  body:
+    fontFamily: Public Sans
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: Public Sans
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 1.55
+  small:
+    fontFamily: Public Sans
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.55
+rounded:
+  sm: 6px
+  md: 8px
+  lg: 10px
+  full: 99px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 36px
+  target: 44px
+  content-max: 1240px
+motion:
+  lift:
+    duration: 200ms
+    timingFunction: ease
+components:
+  top-bar:
+    backgroundColor: "{colors.light.wall}"
+    textColor: "{colors.light.text}"
+  top-bar-dark:
+    backgroundColor: "{colors.dark.wall}"
+    textColor: "{colors.dark.text}"
+  shelf-label:
+    backgroundColor: "{colors.light.plank}"
+    textColor: "{colors.on-color}"
+  shelf-label-dark:
+    backgroundColor: "{colors.dark.plank}"
+    textColor: "{colors.on-color}"
+  button-primary:
+    backgroundColor: "{colors.light.text}"
+    textColor: "{colors.light.surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    height: "{spacing.target}"
+  button-primary-dark:
+    backgroundColor: "{colors.dark.text}"
+    textColor: "{colors.dark.surface}"
+    rounded: "{rounded.sm}"
+    height: "{spacing.target}"
+  panel:
+    backgroundColor: "{colors.light.surface-panel}"
+    textColor: "{colors.light.text}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.lg}"
+  panel-dark:
+    backgroundColor: "{colors.dark.surface-panel}"
+    textColor: "{colors.dark.text}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.lg}"
+  helper-text:
+    backgroundColor: "{colors.light.surface-panel}"
+    textColor: "{colors.light.text-muted}"
+    typography: "{typography.small}"
+  helper-text-dark:
+    backgroundColor: "{colors.dark.surface-panel}"
+    textColor: "{colors.dark.text-muted}"
+    typography: "{typography.small}"
+  question-band-maine:
+    backgroundColor: "{colors.book.maine}"
+    textColor: "{colors.on-color}"
+  question-band-pennsylvania:
+    backgroundColor: "{colors.book.pennsylvania}"
+    textColor: "{colors.on-color}"
+  question-band-massachusetts:
+    backgroundColor: "{colors.book.massachusetts}"
+    textColor: "{colors.on-color}"
+  question-band-washington-dc:
+    backgroundColor: "{colors.book.washington-dc}"
+    textColor: "{colors.on-color}"
+  question-band-new-jersey:
+    backgroundColor: "{colors.book.new-jersey}"
+    textColor: "{colors.on-color}"
+  question-band-community:
+    backgroundColor: "{colors.book.community}"
+    textColor: "{colors.on-color}"
 ---
 
-# VESSOUL Community Atlas: design reference
+# VESSOUL Community Atlas design rules
 
-A warm editorial atlas and bookshelf. Slab headings, plain body text, cream panels on a white or near-black page, a golden wall for the top bar and for notes.
+Version 0.1, December 29, 2026. Draft by Claude for IK to review.
 
-## Rules
+**Where the values come from.** Colors, fonts, corner sizes and widths were copied from the public prototype page of December 27, 2026. The newer Lovable app, Communityrank, has not been checked against this file. Two things here are proposed and are not in that page: `control-border` and the `book-dark` group. The spacing names are proposed too, although the values are based on the page.
 
-1. Use the tokens above through their CSS variables (`var(--ink)`, `var(--panel)`, and so on). No new hex values in components. A new color is added here first, as a light and dark pair.
-2. Region colors mark place, never preference. They color a region's band, bars and rank chips. They are not used to tell options apart or to mark a "better" option.
-3. Competing options look the same: same card, same size, same type, same border. Order is shuffled per person where order could sway a choice (options to rank, Morph cards).
-4. Meaning never rests on color alone. "Said by the group" uses a solid outline and its words; "Arti's reading" uses a dashed outline and its words. Example data carries a dashed "Example, not real participants" label.
-5. A group order and "can live with it" are always shown as two things. Counts are yes, yes with a concern, no and not answered. Not answered is never added to yes.
-6. Every objection stays on screen, including one held by a single person.
-7. Every control is at least 44px tall, reachable by keyboard, and shows the focus outline.
-8. Layouts work at phone, tablet and desktop widths without sideways scrolling, except tables inside their own scrolling frame (`.gw`).
+**Scope.** This file covers the Community Atlas. It does not redefine Joe's vessoul.ai, its terms or its ranking method.
 
-## Reusable parts
+## Overview
 
-| Part | Class | Notes |
+The Atlas feels like a warm reference book on a wooden shelf. It should make a hard local question inviting without making it look settled.
+
+Every screen supports one of five steps. Say which one before designing it.
+
+| Step | What the person does | Where it happens today |
 | --- | --- | --- |
-| Button | `.b`, primary `.b.p` | Outline by default; primary is ink on page color. Disabled at 45% opacity. |
-| Choice chip | `.chip` | Pill; `aria-pressed="true"` fills with ink. |
-| Boxed section | `.box` | Panel color, card radius. One topic per box. |
-| Note | `.note` | Wall color, bold. For things the reader must not miss. |
-| Option card | `.op` | Rank target; number badge, title, helps and costs. |
-| Bars | `.bars` | Group order, region color. |
-| Person row | `.per` under `.ppl` | Name and role left, answer right. |
-| Table frame | `.gw` + `.g` | Sticky first column, own horizontal scroll. |
-| Tally | `.tally`, `.lsum` | Large count, then the four-way breakdown. |
-| Tag | `.tag`, `.tag.rd` | Solid outline: said by the group. Dashed: Arti's reading or draft. |
-| Example label | `.exb` | Dashed label on any section showing made-up people. |
-| Common ground list | `.cg`, `.cgl`, `.cgc` | Tag, sentence, roles; confirm control under each reading. |
-| Morph card | `.mgrid`, `.mcard`, `.mkind` | Three equal cards; title and proposal are editable. |
-| Steps | `.steps` | Example walkthrough; current step filled with ink. |
-| Ask Arti | `#artip`, `.apbtn`, `.appanel` | Fixed bottom-right button and panel; Escape closes and returns focus. |
-| Conversation | `.alog`, `.amsg`, `.atab` | Arti and group turns; pipe tables become real tables. |
+| Understand the problem | Reads the question, a key fact and its source | Bookshelf, map, question band |
+| Discover competing perspectives | Sees who each option helps and what it costs | Decision room |
+| Rank independently | Orders the options before seeing anyone else's | Decision room, rank grid |
+| Explore collective understanding | Sees the group's order and where people differ | Decision room, Results |
+| Develop and evaluate revisions | Answers "Can you live with it?" and builds a new option | Decision room |
 
-## States every new part needs
+## Colors
 
-Empty, loading (with `role="status"` text), error (with `role="alert"` and what to do next), signed out (what needs sign-in and what stays readable), locked or not-yours, and the example state.
+- **Wall, plank and edge** build the bookshelf. Use them for the setting, never to show status.
+- **Book colors** say which place a question belongs to. They never mean good, bad, winning or losing.
+- **Focus** is only for keyboard focus. On the dark top bar, use `dark.text` for the focus outline, because `dark.focus` reaches only 4.1:1 there. That passes the 3:1 minimum but is the weakest pairing.
+- **Divider** is decorative. It has a contrast of about 1.5:1, so never use it as the only edge of a field or button. Use **control-border** for those.
+- **Book colors in the dark theme** need the `book-dark` group for borders, bars and selected marks. The original colors reach only 1.5:1 to 3.1:1 on the dark background. White text on a solid original book color is fine in both themes.
+- There is deliberately no green for "yes" or red for "no". See Do's and Don'ts.
 
-## Words
+## Typography
 
-Use the atlas's own terms: group order, round, can live with it, Morph, Arti's reading, Decision room. A ranking is a preference. Only an explicit answer to the exact wording counts as acceptance.
+Zilla Slab is for headings, option names and large numbers. Public Sans is for everything people read or type. `display` shrinks to 32px on phones, and `headline` to 24px. Keep body text under 68 characters a line, and never go below 14px.
+
+## Layout
+
+Design for a 360px phone first, then 768px, then 1240px.
+
+- **Phone:** one column. The next action comes before the detail.
+- **Tablet:** two columns only when both still read easily.
+- **Desktop:** up to `content-max`, with outer margins of at least `spacing.md`.
+- Wide tables scroll inside their own box, and the first column stays in view.
+- Every control is at least `spacing.target` tall.
+
+## Elevation & Depth
+
+Depth belongs to the books. Everything else is flat, separated by panels and dividers. Never raise one option above another.
+
+## Shapes
+
+Use `sm` for buttons and fields, `md` for notes, `lg` for panels and options, and `full` for choice chips.
+
+## Motion & Micro-interaction
+
+Books lift slightly when chosen. Turn all motion off when a person asks for reduced motion. Never animate one option, or a count of objections as answers arrive, because that could influence people or reveal who answered.
+
+## Voice & Content Strategy
+
+- Use short, everyday sentences. Keep Joe's terms as written, and explain each one the first time.
+- Say "the group's order so far", not "the group's decision" or "consensus".
+- Say "4 of 5 can live with it", not "80% agree". Always show how many haven't answered.
+- Write an objection in the person's own words. Never soften or summarize it without their agreement.
+- Label made-up answers "Example. These people are made up." on the same screen as the answers.
+- For an error, say what happened, whether the answers are safe, and what to do next.
+
+## Components
+
+| Component | Status | Rules |
+| --- | --- | --- |
+| Top bar | Exists | Shows the current page with an underline and `aria-current`. |
+| Bookshelf, map | Exists | Every map action also works from the lists beside the map. |
+| Option card | Exists | All options get the same size, layout and amount of detail. Shuffle the order for each person. |
+| Rank grid | Exists | Arrow keys move between cells. Keep the option names in view. |
+| Group order | Exists | Show ties as ties. Equal color for every bar. Sent to nobody until an organizer shows it. |
+| Live-With check | Exists | Yes; Yes, with a concern; No. Answers belong to one exact version of the order. |
+| Build an option | Exists | Starts a new round. Earlier rounds stay visible. (Open issue: since December 29 an earlier round shows only its count once a new round starts.) |
+| Ask Arti | Exists | Explains, and never recommends an option. |
+| Join with a name | Proposed | No email address for participants. |
+| Organizer tools | Exists | Seen only by a group's organizers: show or hide the result, close the question, mark a test entry, copy responses, link an old entry. |
+| Not a group result yet | Exists | Shown until three people finish. The server works out and sends no group order before then. |
+| Open conditions | Exists | Lists every "No" and every concern above the summary count, in the person's own words and without a name. Visitors see only how many there are. |
+| Stand-in ranking | Proposed | Labels a proxy's ranking, and never counts it as an acceptance. |
+
+### States every interactive component needs
+
+| State | What the person sees |
+| --- | --- |
+| Default, hover, focus, pressed, selected | Selected uses a mark or number as well as color. |
+| Disabled | The reason, in words nearby. |
+| Loading | What is loading, with the layout held in place. |
+| Empty | What will appear here, and one way to start. |
+| Saving, saved | A short message that screen readers announce. |
+| Could not save or load | Whether answers are safe, and a "Try again" button. |
+| Not allowed | Who can do this, such as "Only the person who wrote this can change it." |
+| Out of date | "The order changed after you answered. Please answer again." |
+
+## Do's and Don'ts
+
+- **Do** let people rank before they see any result.
+- **Do** show objections and unresolved conditions before the count of people who can accept the result.
+- **Do** keep every objection in the record, even after the group decides.
+- **Do** mark what is made up, what is a draft and what has a source.
+- **Don't** call a ranking an agreement. It shows preference. Only the Live-With answers show acceptance.
+- **Don't** count silence, an old answer or a stand-in as a yes.
+- **Don't** use green and red for yes and no. It makes objecting feel like a mistake.
+- **Don't** show a group order made from one person's answers.
+- **Don't** change the ranking rule as part of a design change.
+
+## Change log
+
+| Date | Change | Checked by |
+| --- | --- | --- |
+| December 29, 2026 | First version, from the December 27 page. Added `control-border` and `book-dark`. | Claude, with the DESIGN.md linter and a contrast script |
+| December 29, 2026 | IK's version adopted as the authority, replacing the draft written from the app. The Communityrank app was checked against it and changed to match: `control-border` on fields, chips and option cards; `book-dark` for bars, borders and selected marks; top-bar focus outline; nothing under 14px; every control 44px; example label, "so far" and out-of-date wording; "Try again" on load and save errors; Not a group result yet; Open conditions. | Claude, with a contrast script and checks in the running app at 360, 768 and 1280px, light and dark |
+
+## How the app uses these tokens
+
+The app's stylesheet is `src/styles.css`. Each token above is one CSS variable there. Components use the variable, never the hex value.
+
+| Token | CSS variable |
+| --- | --- |
+| `surface` | `--bg` |
+| `surface-panel` | `--panel` |
+| `text`, `primary` | `--ink` |
+| `text-muted` | `--soft` |
+| `divider` | `--line` |
+| `control-border` | `--ctl` |
+| `wall`, `plank`, `plank-edge` | `--wall`, `--plank`, `--edge` |
+| `focus` | `--accent`, and `--focus-top` inside the top bar |
+| `map-water`, `map-land` | `--sea`, `--land` |
+| `book.*` | `--c`, set by the place's class (`.ME`, `.PA`, `.MA`, `.DC`, `.NJ`, `.U`) |
+| `book.*` in light, `book-dark.*` in dark | `--cm`, for borders, bars and selected marks |
+
+Not checked against this file yet: the Google sign-in button keeps Google's own colors, and the book covers and map pins keep their illustration colors.

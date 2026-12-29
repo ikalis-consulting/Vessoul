@@ -20,8 +20,10 @@ function ranked(collection:'responses'|'ranks',data:unknown,round:string):Ranked
  const n=p.data.n,places=ids.map(i=>n[i]??0).sort((a,b)=>a-b);
  return places.every((v,i)=>v===i+1)?{order:[...ids].sort((a,b)=>(n[a]??0)-(n[b]??0)),live:p.data.live}:null;
 }
+/** A group order made from fewer people than this is never worked out or sent. */
+export const MIN_RESULT=3;
 function summary(collection:'responses'|'ranks',rows:Ranked[],round:string,shown:boolean):RoundSummary {
- if(!shown||!rows.length)return {count:rows.length};
+ if(!shown||rows.length<MIN_RESULT)return {count:rows.length};
  const G=groupOrder(rows,round.split('|'));
  // A Decision room answer is for the whole order; a ranking board answer is for the first choice.
  const key=collection==='responses'?G.map(g=>g.id).join('>'):G.filter(g=>g.place===1).map(g=>g.id).join('+');

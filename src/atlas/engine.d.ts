@@ -7,6 +7,8 @@ export interface AtlasStorage {
   locked(category: string, id: string): boolean;
   isTest(category: string, id: string): boolean;
   signedIn(): boolean;
+  /** Loads the atlas again, after a failed load. */
+  reload(): void;
   group(id: string): { closed: boolean; shown: string | null; organizer: boolean; rounds: Record<string, { count: number }> };
   groupIds(): string[];
   round(group: string, round: string): Round;

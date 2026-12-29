@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { recordSchemas, validatedRecord } from '@/atlas/records';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { saveRefusal, entryGroup } from '@/atlas/ownership';
-import { buildView } from '@/atlas/view';
+import { buildView, MIN_RESULT } from '@/atlas/view';
 import type { Json } from '@/integrations/supabase/types';
 
 const collections = Object.keys(recordSchemas) as [keyof typeof recordSchemas, ...(keyof typeof recordSchemas)[]];
@@ -50,7 +50,13 @@ export const setResultShown = createServerFn({ method: 'POST' })
   .inputValidator((input) => z.object({ group: groupId, round: z.string().min(1).max(1000).nullable() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { signalChange, refusal } = await import('./atlas.server');
+    const { signalChange, refusal, readAtlas } = await import('./atlas.server');
+    if (data.round !== null) {
+      // Never show a "group" order made from one or two people's answers.
+      const { raw, groups } = await readAtlas(null);
+      const finished = buildView(raw, groups, null, new Set()).groups[data.group]?.rounds[data.round]?.count ?? 0;
+      if (finished < MIN_RESULT) throw new Error(`A group result needs at least ${MIN_RESULT} finished rankings. This round has ${finished}.`);
+    }
     // `round` is null to hide the result again; the generated type does not show that the database accepts it.
     const { error } = await supabaseAdmin.rpc('atlas_show_result', { p_group: data.group, p_actor: context.userId, p_round: data.round as string });
     if (error) throw refusal(error, 'Could not change whether the result is showing.');

@@ -58,6 +58,10 @@ describe('what each reader is sent',()=>{
   expect(r?.count).toBe(3);expect(r?.order?.map(o=>o.id)).toEqual(['a','b','c']);
   expect(r?.live).toEqual({total:3,yes:1,but:0,no:1,unanswered:1});
  });
+ it('never works out a group order from fewer than three people',()=>{
+  const two={...raw,responses:raw.responses.slice(0,2)},r=buildView(two,showing,null,new Set()).groups['room:pa-2']?.rounds['a|b|c'];
+  expect(r).toEqual({count:2});
+ });
  it('sends a signed-in person the other entries once shown, without account ids or test entries',()=>{
   const v=buildView(raw,showing,'carol',new Set());expect(v.responses.map(r=>r.id)).toEqual(['r1','r2','r3']);
   expect(v.responses.every(r=>!r.mine)).toBe(true);expect(v.responses.find(r=>r.id=='r3')?.locked).toBe(true);

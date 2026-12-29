@@ -28,6 +28,7 @@ export const atlasStorage:AtlasStorage={
  locked(collection,id){return !!stored[collection]?.[id]?.locked},
  isTest(collection,id){return !!stored[collection]?.[id]?.test},
  signedIn(){return signedIn},
+ reload(){reload()},
  group(id){return groups[id]??EMPTY},
  groupIds(){return Object.keys(groups)},
  round(id,round){const g=groups[id]??EMPTY,s=g.rounds[round];return {count:s?.count??0,order:s?.order??null,live:s?.live??null,shown:g.shown===round,closed:g.closed,organizer:g.organizer}},

@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.2"
-  }
   public: {
     Tables: {
       atlas_group_organizers: {
@@ -21,7 +16,6 @@ export type Database = {
           group_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           added_by?: string | null
           created_at?: string
@@ -46,7 +40,6 @@ export type Database = {
           shown_round: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           closed_at?: string | null
           closed_by?: string | null
@@ -67,13 +60,39 @@ export type Database = {
         }
         Relationships: []
       }
+      atlas_invites: {
+        Row: {
+          created_at: string
+          created_by: string
+          group_id: string
+          id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          group_id: string
+          id?: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          group_id?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: []
+      }
       atlas_lists: {
         Row: {
           data: Json | null
           id: string
           owner_id: string | null
         }
-        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -92,7 +111,6 @@ export type Database = {
           id: string
           owner_id: string | null
         }
-        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -105,13 +123,53 @@ export type Database = {
         }
         Relationships: []
       }
+      atlas_participants: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          invite_id: string
+          name: string
+          return_hash: string
+          return_replaced_at: string | null
+          role: string
+        }
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          invite_id: string
+          name: string
+          return_hash: string
+          return_replaced_at?: string | null
+          role?: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          invite_id?: string
+          name?: string
+          return_hash?: string
+          return_replaced_at?: string | null
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atlas_participants_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "atlas_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       atlas_questions: {
         Row: {
           data: Json | null
           id: string
           owner_id: string | null
         }
-        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -133,7 +191,6 @@ export type Database = {
           linked_by: string | null
           owner_id: string | null
         }
-        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -149,6 +206,24 @@ export type Database = {
           linked_at?: string | null
           linked_by?: string | null
           owner_id?: string | null
+        }
+        Relationships: []
+      }
+      atlas_rate: {
+        Row: {
+          bucket: string
+          hits: number
+          key: string
+        }
+        Insert: {
+          bucket: string
+          hits?: number
+          key: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          key?: string
         }
         Relationships: []
       }
@@ -161,7 +236,6 @@ export type Database = {
           linked_by: string | null
           owner_id: string | null
         }
-        ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
@@ -180,6 +254,27 @@ export type Database = {
         }
         Relationships: []
       }
+      atlas_shown_rounds: {
+        Row: {
+          group_id: string
+          round: string
+          shown_at: string
+          shown_by: string
+        }
+        Insert: {
+          group_id: string
+          round: string
+          shown_at?: string
+          shown_by: string
+        }
+        Update: {
+          group_id?: string
+          round?: string
+          shown_at?: string
+          shown_by?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -189,6 +284,14 @@ export type Database = {
         Args: { p_actor: string; p_closed: boolean; p_group: string }
         Returns: undefined
       }
+      atlas_create_invite: {
+        Args: { p_actor: string; p_group: string; p_token_hash: string }
+        Returns: string
+      }
+      atlas_delete_my_answers: {
+        Args: { p_return_hash: string }
+        Returns: number
+      }
       atlas_entry_group: {
         Args: { p_collection: string; p_data: Json }
         Returns: string
@@ -197,9 +300,23 @@ export type Database = {
         Args: { p_collection: string; p_data: Json }
         Returns: string
       }
+      atlas_hide_result: {
+        Args: { p_actor: string; p_group: string; p_round: string }
+        Returns: undefined
+      }
       atlas_is_organizer: {
         Args: { p_group: string; p_user: string }
         Returns: boolean
+      }
+      atlas_join: {
+        Args: {
+          p_name: string
+          p_return_hash: string
+          p_role: string
+          p_token_hash: string
+          p_visitor: string
+        }
+        Returns: string
       }
       atlas_link_entry: {
         Args: {
@@ -217,6 +334,18 @@ export type Database = {
           p_id: string
           p_test: boolean
         }
+        Returns: undefined
+      }
+      atlas_rate_ok: {
+        Args: { p_key: string; p_max: number; p_window: string }
+        Returns: boolean
+      }
+      atlas_replace_return: {
+        Args: { p_new_hash: string; p_old_hash: string }
+        Returns: undefined
+      }
+      atlas_revoke_invite: {
+        Args: { p_actor: string; p_invite: string }
         Returns: undefined
       }
       atlas_show_result: {
@@ -365,3 +494,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

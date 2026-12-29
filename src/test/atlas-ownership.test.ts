@@ -1,9 +1,9 @@
 import {describe,it,expect} from 'vitest';
-import {saveRefusal,entryGroup,entryRound} from '@/atlas/ownership';
+import {saveRefusal,entryGroup,entryRound,alreadyRanked} from '@/atlas/ownership';
 import {buildView} from '@/atlas/view';
 const rank={list:'PA',who:'Alice',n:{a:1,b:2,c:3}};
 const mine={owner:'me' as const,data:rank},theirs={owner:'other' as const,data:rank},old={owner:'none' as const,data:rank};
-const open={closed:false,shown:null},shown={closed:false,shown:'a|b|c'},closed={closed:true,shown:null};
+const open={closed:false,shown:[]},shown={closed:false,shown:['a|b|c']},closed={closed:true,shown:[]};
 const ok=(r:string|null)=>expect(r).toBeNull(),no=(r:string|null)=>expect(r).toEqual(expect.any(String));
 describe('who can change an entry',()=>{
  it('requires sign-in even for a new entry',()=>no(saveRefusal('ranks',false,null,rank)));
@@ -26,7 +26,7 @@ describe('a ranking once the group result is showing',()=>{
  it('is still open in a different round',()=>ok(saveRefusal('ranks',true,null,{...rank,n:{a:1,b:2,c:3,d:4}},shown)));
 });
 describe('a closed question',()=>{
- it('takes no new entries, changes, removals or Live-With answers',()=>{no(saveRefusal('ranks',true,null,rank,closed));no(saveRefusal('ranks',true,mine,{...rank,who:'A'},closed));no(saveRefusal('ranks',true,mine,null,closed));no(saveRefusal('ranks',true,mine,{...rank,live:{v:'no'}},{closed:true,shown:'a|b|c'}))});
+ it('takes no new entries, changes, removals or Live-With answers',()=>{no(saveRefusal('ranks',true,null,rank,closed));no(saveRefusal('ranks',true,mine,{...rank,who:'A'},closed));no(saveRefusal('ranks',true,mine,null,closed));no(saveRefusal('ranks',true,mine,{...rank,live:{v:'no'}},{closed:true,shown:['a|b|c']}))});
  it('does not let an entry move to another group',()=>no(saveRefusal('ranks',true,mine,{...rank,list:'ME'},open)));
 });
 describe('groups and rounds',()=>{
@@ -40,7 +40,7 @@ describe('what each reader is sent',()=>{
   {id:'r3',owner_id:null,data:resp('Old',['b','a','c']),is_test:false},
   {id:'r4',owner_id:'bob',data:resp('Trial',['c','b','a']),is_test:true},
   {id:'r5',owner_id:'bob',data:null,is_test:false}]};
- const hidden=[{id:'room:pa-2',closed_at:null,shown_round:null}],showing=[{id:'room:pa-2',closed_at:null,shown_round:'a|b|c'}];
+ const hidden=[{id:'room:pa-2',closed_at:null,shown:[]}],showing=[{id:'room:pa-2',closed_at:null,shown:['a|b|c']}];
  const text=(v:unknown)=>JSON.stringify(v);
  it('sends a visitor totals only: no names, roles, reasons, comments or account ids',()=>{
   for(const groups of [hidden,showing]){const v=buildView(raw,groups,null,new Set());expect(v.responses).toEqual([]);
@@ -62,9 +62,9 @@ describe('what each reader is sent',()=>{
   const two={...raw,responses:raw.responses.slice(0,2)},r=buildView(two,showing,null,new Set()).groups['room:pa-2']?.rounds['a|b|c'];
   expect(r).toEqual({count:2});
  });
- it('sends a signed-in person the other entries once shown, without account ids or test entries',()=>{
-  const v=buildView(raw,showing,'carol',new Set());expect(v.responses.map(r=>r.id)).toEqual(['r1','r2','r3']);
-  expect(v.responses.every(r=>!r.mine)).toBe(true);expect(v.responses.find(r=>r.id=='r3')?.locked).toBe(true);
+ it('sends someone taking part the other entries once shown, without account ids or test entries',()=>{
+  const v=buildView(raw,showing,'carol',new Set(),'room:pa-2');expect(v.responses.map(r=>r.id)).toEqual(['r1','r2','r3']);
+  expect(v.responses.every(r=>!r.mine)).toBe(true);expect(v.groups['room:pa-2']?.member).toBe(true);expect(v.responses.find(r=>r.id=='r3')?.locked).toBe(true);
   expect(text(v)).not.toContain('owner_id');expect(text(v)).not.toContain('"bob"');
  });
  it('sends an organizer every entry in their own group only',()=>{
@@ -73,3 +73,47 @@ describe('what each reader is sent',()=>{
   expect(buildView(raw,hidden,null,new Set(['room:pa-2'])).responses).toEqual([]);
  });
 });
+describe('joining without an email',()=>{
+ const resp=(who:string,set='a|b|c')=>({q:'pa-2',set,order:set.split('|'),who,role:'',why:''});
+ const raw={options:[],questions:[],lists:[],ranks:[],responses:[
+  {id:'r1',owner_id:'alice',data:resp('Alice'),is_test:false},{id:'r2',owner_id:'bob',data:resp('Bob'),is_test:false},{id:'r3',owner_id:'pat',data:resp('Pat'),is_test:false}]};
+ const showing=[{id:'room:pa-2',closed_at:null,shown:['a|b|c']}];
+ it('lets a participant save a ranking in the group they joined, and nowhere else',()=>{
+  ok(saveRefusal('ranks',true,null,rank,{...open,joined:'rank:PA'}));
+  no(saveRefusal('ranks',true,null,rank,{...open,joined:'rank:ME'}));
+  no(saveRefusal('ranks',true,null,rank,{...open,joined:'room:pa-2'}));
+ });
+ it('does not let a participant write questions, options or board settings',()=>{
+  for(const c of ['questions','options','lists'] as const)no(saveRefusal(c,true,null,{q:'New'},{...open,joined:'rank:PA'}));
+ });
+ it('gives a participant one ranking: a second is refused, their own can still be changed or removed',()=>{
+  no(saveRefusal('ranks',true,null,rank,{...open,joined:'rank:PA',already:true}));
+  ok(saveRefusal('ranks',true,mine,{...rank,why:'changed'},{...open,joined:'rank:PA',already:true}));
+  ok(saveRefusal('ranks',true,mine,null,{...open,joined:'rank:PA',already:true}));
+ });
+ it('still never lets a participant change someone else’s entry or Live-With answer',()=>{
+  no(saveRefusal('ranks',true,theirs,{...rank,live:{v:'yes'}},{...shown,joined:'rank:PA'}));
+ });
+ it('knows when a participant has already ranked',()=>{
+  const own=[{id:'k1',data:rank}];
+  expect(alreadyRanked('ranks','k2',{...rank,n:{a:1}},own)).toBe(true);
+  expect(alreadyRanked('ranks','k1',rank,own)).toBe(false);
+  expect(alreadyRanked('ranks','k2',{...rank,list:'ME'},own)).toBe(false);
+  expect(alreadyRanked('ranks','k2',rank,[{id:'k1',data:null}])).toBe(false);
+  const said=[{id:'r1',data:resp('Pat')}];
+  expect(alreadyRanked('responses','r9',resp('Pat'),said)).toBe(true);
+  expect(alreadyRanked('responses','r9',resp('Pat','a|b|c|d'),said)).toBe(false);
+ });
+ it('sends names in a shown group only to people taking part in it',()=>{
+  expect(buildView(raw,showing,'carol',new Set()).responses).toEqual([]);
+  expect(buildView(raw,showing,'carol',new Set()).groups['room:pa-2']?.member).toBe(false);
+  expect(buildView(raw,showing,'newcomer',new Set(),'room:pa-2').responses.map(r=>r.id)).toEqual(['r1','r2','r3']);
+  expect(buildView(raw,showing,'newcomer',new Set(),'room:me-1').responses).toEqual([]);
+  expect(buildView(raw,showing,'alice',new Set()).responses.map(r=>r.id)).toEqual(['r1','r2','r3']);
+ });
+ it('keeps earlier rounds shown when a later round is shown too',()=>{
+  const two=[{id:'room:pa-2',closed_at:null,shown:['a|b|c','a|b|c|d']}],g=buildView(raw,two,null,new Set()).groups['room:pa-2'];
+  expect(g?.rounds['a|b|c']?.order?.length).toBe(3);
+ });
+});
+

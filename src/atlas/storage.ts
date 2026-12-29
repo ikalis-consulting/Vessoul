@@ -1,25 +1,31 @@
 import { supabase } from '@/integrations/supabase/client';
 import { category, validatedRecord, recordSchemas } from './records';
 import type { AtlasStorage } from './engine';
-import { saveRefusal, entryGroup } from './ownership';
+import { saveRefusal, entryGroup, alreadyRanked } from './ownership';
 import type { GroupView } from './view';
-import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, ATLAS_CHANNEL } from '@/lib/atlas.functions';
+import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, createInvite, listInvites, revokeInvite, inviteInfo, joinGroup, openReturnLink, replaceReturnLink, deleteMyAnswers, leaveDevice, ATLAS_CHANNEL } from '@/lib/atlas.functions';
 // The server sends only what this reader may see, with "mine" and "locked" in place of account ids.
 type Known={mine:boolean;locked:boolean;test:boolean;data:unknown};
-let signedIn=false;let ready=false;let reload:()=>void=()=>{};
+type Me={kind:'account'}|{kind:'participant';name:string;role:string;group:string}|null;
+let signedIn=false;let me:Me=null;let ready=false;let reload:()=>void=()=>{};let reloadNow:()=>Promise<void>=async()=>{};
 const stored:Record<string,Record<string,Known>>={};
 let groups:Record<string,GroupView>={};
-const EMPTY:GroupView={closed:false,shown:null,organizer:false,rounds:{}};
+const EMPTY:GroupView={closed:false,shown:[],organizer:false,member:false,rounds:{}};
 const kinds=['responses','options','questions','lists','ranks'] as const;
 const refusalFor=(collection:string,id:string,value:unknown)=>{
  const key=category(collection),row=stored[key]?.[id]??null;
  const g=groups[entryGroup(key,value??row?.data)??'']??EMPTY;
- return saveRefusal(key,signedIn&&ready,row?{owner:row.mine?'me':row.locked?'none':'other',data:row.data}:null,value,{closed:g.closed,shown:g.shown});
+ // Someone who joined by invite link saves only in their own group, one ranking each.
+ const limits=me?.kind==='participant'?{joined:me.group,already:alreadyRanked(key,id,value,Object.entries(stored[key]??{}).filter(([,r])=>r.mine).map(([rid,r])=>({id:rid,data:r.data})))}:{};
+ return saveRefusal(key,signedIn&&ready,row?{owner:row.mine?'me':row.locked?'none':'other',data:row.data}:null,value,{closed:g.closed,shown:g.shown,...limits});
 };
 const then=async(work:Promise<unknown>)=>{await work;reload()};
+// After joining, returning or leaving, the atlas is read again before the page moves on, so it knows who is here.
+const fresh=async<T>(work:Promise<T>):Promise<T>=>{const result=await work;await reloadNow();return result};
 export const atlasStorage:AtlasStorage={
  canEdit(collection,id){
   if(!signedIn||!ready)return false;
+  if(me?.kind==='participant'&&collection!=='ranks'&&collection!=='responses')return false;
   const row=stored[collection]?.[id];return row?row.mine:true;
  },
  // Same rules the server and the database enforce, so the screen refuses a change before it is sent.
@@ -28,17 +34,28 @@ export const atlasStorage:AtlasStorage={
  locked(collection,id){return !!stored[collection]?.[id]?.locked},
  isTest(collection,id){return !!stored[collection]?.[id]?.test},
  signedIn(){return signedIn},
+ account(){return me?.kind==='account'},
+ me(){return me},
  reload(){reload()},
  group(id){return groups[id]??EMPTY},
  groupIds(){return Object.keys(groups)},
- round(id,round){const g=groups[id]??EMPTY,s=g.rounds[round];return {count:s?.count??0,order:s?.order??null,live:s?.live??null,shown:g.shown===round,closed:g.closed,organizer:g.organizer}},
+ round(id,round){const g=groups[id]??EMPTY,s=g.rounds[round];return {count:s?.count??0,order:s?.order??null,live:s?.live??null,shown:g.shown.includes(round),closed:g.closed,organizer:g.organizer}},
  async write(collection,id,value){
   const key=category(collection);validatedRecord(key,value);
-  if(!signedIn)throw new Error('Sign in to contribute.');
+  if(!signedIn)throw new Error('Join or sign in to add or change entries.');
   await saveAtlasRecord({data:{collection:key,id,value}});
   (stored[key]??={})[id]={mine:true,locked:false,test:stored[key]?.[id]?.test??false,data:value};
  },
- showResult(group,round){return then(setResultShown({data:{group,round}}))},
+ showResult(group,round,shown){return then(setResultShown({data:{group,round,shown}}))},
+ async createInvite(group){return (await createInvite({data:{group}})).token},
+ invites(group){return listInvites({data:{group}})},
+ async revokeInvite(id){await revokeInvite({data:{id}})},
+ async inviteGroup(token){return (await inviteInfo({data:{token}})).group},
+ join(token,name,role){return fresh(joinGroup({data:{token,name,role}}))},
+ openReturn(token){return fresh(openReturnLink({data:{token}}))},
+ async replaceReturn(){return (await replaceReturnLink()).returnToken},
+ async deleteMine(){return (await fresh(deleteMyAnswers({data:{confirm:true}}))).removed},
+ async leave(){await fresh(leaveDevice())},
  closeGroup(group,closed){return then(setGroupClosed({data:{group,closed}}))},
  markTest(collection,id,test){return then(markEntryTest({data:{collection:collection==='ranks'?'ranks':'responses',id,test}}))},
  linkEntry(collection,id,email){return then(linkOldEntry({data:{collection:collection==='ranks'?'ranks':'responses',id,email}}))},
@@ -47,7 +64,7 @@ export const atlasStorage:AtlasStorage={
   const collections:Record<string,Record<string,unknown>>={};
   const loadAll=async()=>{
    const view=await loadAtlas();
-   signedIn=view.signedIn;groups=view.groups;
+   me=view.me;signedIn=!!me;groups=view.groups;
    for(const key of kinds){const entries:Record<string,unknown>={};
     const known:Record<string,Known>={};stored[key]=known;
     for(const row of view[key]){known[row.id]={mine:row.mine,locked:row.locked,test:row.test,data:row.data};const parsed=recordSchemas[key].safeParse(row.data);entries[row.id]=parsed.success?parsed.data:null;}
@@ -55,10 +72,10 @@ export const atlasStorage:AtlasStorage={
    ready=true;
   };
   const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>{void loadAll().then(()=>{if(!disposed)onData(collections)}).catch(()=>{if(!disposed)onError()})},100)};
-  reload=refresh;
+  reload=refresh;reloadNow=async()=>{clearTimeout(timer);await loadAll();if(!disposed)onData(collections)};
   const channel=supabase.channel(ATLAS_CHANNEL);
   channel.on('broadcast',{event:'changed'},refresh);
   channel.subscribe(status=>{if(status==='SUBSCRIBED')refresh()});refresh();window.addEventListener('focus',refresh);window.addEventListener('atlas-auth',refresh);
-  return()=>{disposed=true;reload=()=>{};clearTimeout(timer);window.removeEventListener('focus',refresh);window.removeEventListener('atlas-auth',refresh);void supabase.removeChannel(channel)};
+  return()=>{disposed=true;reload=()=>{};reloadNow=async()=>{};clearTimeout(timer);window.removeEventListener('focus',refresh);window.removeEventListener('atlas-auth',refresh);void supabase.removeChannel(channel)};
  },
 };

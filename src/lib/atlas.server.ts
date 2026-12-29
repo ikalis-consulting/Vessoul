@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import type { RawAtlas, RawRow, GroupRow } from '@/atlas/view';
+import { currentParticipant } from './atlas-join.server';
 
 export const ATLAS_TABLES = { responses: 'atlas_responses', options: 'atlas_options', questions: 'atlas_questions', lists: 'atlas_lists', ranks: 'atlas_ranks' } as const;
 
@@ -13,6 +14,15 @@ export async function viewerId(request: Request | undefined): Promise<string | n
   const client = createClient(url, key, { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } });
   const { data, error } = await client.auth.getClaims(token);
   return !error && typeof data?.claims.sub === 'string' && data.claims.sub ? data.claims.sub : null;
+}
+
+export type Viewer = { id: string; kind: 'account' } | { id: string; kind: 'participant'; group: string; name: string; role: string };
+/** The person behind a request: a signed-in account, or a participant who joined by invite link. Null for a visitor. */
+export async function whoIs(request: Request | undefined): Promise<Viewer | null> {
+  const account = await viewerId(request);
+  if (account) return { id: account, kind: 'account' };
+  const p = await currentParticipant();
+  return p ? { id: p.id, kind: 'participant', group: p.group, name: p.name, role: p.role } : null;
 }
 
 async function pages<T>(read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code: string } | null }>): Promise<T[]> {
@@ -29,19 +39,26 @@ async function pages<T>(read: (from: number, to: number) => PromiseLike<{ data: 
 export async function readAtlas(viewer: string | null): Promise<{ raw: RawAtlas; groups: GroupRow[]; organizerOf: Set<string> }> {
   const plain = (t: 'atlas_options' | 'atlas_questions' | 'atlas_lists') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id').order('id').range(a, b));
   const marked = (t: 'atlas_responses' | 'atlas_ranks') => pages<RawRow>((a, b) => supabaseAdmin.from(t).select('id,data,owner_id,is_test').order('id').range(a, b));
-  const [responses, ranks, options, questions, lists, groups, mine] = await Promise.all([
+  const [responses, ranks, options, questions, lists, states, shown, mine] = await Promise.all([
     marked('atlas_responses'), marked('atlas_ranks'), plain('atlas_options'), plain('atlas_questions'), plain('atlas_lists'),
-    pages<GroupRow>((a, b) => supabaseAdmin.from('atlas_groups').select('id,closed_at,shown_round').order('id').range(a, b)),
+    pages<{ id: string; closed_at: string | null }>((a, b) => supabaseAdmin.from('atlas_groups').select('id,closed_at').order('id').range(a, b)),
+    pages<{ group_id: string; round: string }>((a, b) => supabaseAdmin.from('atlas_shown_rounds').select('group_id,round').order('group_id').order('round').range(a, b)),
     viewer ? pages<{ group_id: string }>((a, b) => supabaseAdmin.from('atlas_group_organizers').select('group_id').eq('user_id', viewer).order('group_id').range(a, b)) : Promise.resolve([]),
   ]);
+  const byId = new Map<string, GroupRow>(states.map((g) => [g.id, { id: g.id, closed_at: g.closed_at, shown: [] }]));
+  for (const s of shown) { const g = byId.get(s.group_id) ?? { id: s.group_id, closed_at: null, shown: [] }; g.shown.push(s.round); byId.set(s.group_id, g); }
+  const groups = [...byId.values()];
   return { raw: { responses, ranks, options, questions, lists }, groups, organizerOf: new Set(mine.map((m) => m.group_id)) };
 }
 
-export async function groupState(groupId: string | null): Promise<{ closed: boolean; shown: string | null }> {
-  if (!groupId) return { closed: false, shown: null };
-  const { data, error } = await supabaseAdmin.from('atlas_groups').select('closed_at,shown_round').eq('id', groupId).maybeSingle();
-  if (error) throw new Error('Could not check the group.');
-  return { closed: !!data?.closed_at, shown: data?.shown_round ?? null };
+export async function groupState(groupId: string | null): Promise<{ closed: boolean; shown: string[] }> {
+  if (!groupId) return { closed: false, shown: [] };
+  const [state, rounds] = await Promise.all([
+    supabaseAdmin.from('atlas_groups').select('closed_at').eq('id', groupId).maybeSingle(),
+    supabaseAdmin.from('atlas_shown_rounds').select('round').eq('group_id', groupId).limit(1000),
+  ]);
+  if (state.error || rounds.error) throw new Error('Could not check the group.');
+  return { closed: !!state.data?.closed_at, shown: rounds.data.map((r) => r.round) };
 }
 
 /** Tells open atlases to reload. The signal carries no entry content. */
@@ -51,7 +68,7 @@ export async function signalChange(channelName: string): Promise<void> {
 }
 
 // The database words its refusals for the person, so they can be passed on. Anything else stays generic.
-const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|This entry already|Older entries are locked|Entry does not exist|No account)/;
+const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name)/;
 export function refusal(error: { message?: string; code?: string }, fallback: string): Error {
   const message = error.message ?? '';
   if (RULES.test(message)) return new Error(message.endsWith('.') ? message : `${message}.`);

@@ -27,17 +27,29 @@ export function entryRound(collection:Category,data:unknown):string|null {
  return null;
 }
 export type Owner='me'|'other'|'none';
-export type GroupState={closed:boolean;shown:string|null};
+/** `joined`: set when the saver joined by invite link, naming their group. `already`: they have a ranking there. */
+export type GroupState={closed:boolean;shown:readonly string[];joined?:string;already?:boolean};
+/** Whether a person who joined by invite already has a ranking where this new one would go. */
+export function alreadyRanked(collection:Category,id:string,next:unknown,own:readonly {id:string;data:unknown}[]):boolean {
+ if(collection!=='ranks'&&collection!=='responses')return false;
+ const g=entryGroup(collection,next),round=entryRound(collection,next);
+ return own.some(r=>r.id!==id&&r.data!==null&&r.data!==undefined&&entryGroup(collection,r.data)===g&&(collection==='ranks'||entryRound(collection,r.data)===round));
+}
 /** Why a save is refused, in words for the person, or null when it is allowed. */
-export function saveRefusal(collection:Category,signedIn:boolean,existing:{owner:Owner;data:unknown}|null,next:unknown,state:GroupState={closed:false,shown:null}):string|null {
- if(!signedIn)return 'Sign in to add or change entries.';
+export function saveRefusal(collection:Category,signedIn:boolean,existing:{owner:Owner;data:unknown}|null,next:unknown,state:GroupState={closed:false,shown:[]}):string|null {
+ if(!signedIn)return 'Join to save: open your group’s invite link, or sign in at the top of the page.';
  if(!existing){if(next===null)return 'That entry does not exist.'}
  else if(existing.owner==='none')return 'This entry was saved before accounts existed, so it cannot be changed. An organizer can link it to the person who made it.';
  else if(existing.owner!=='me')return 'Only the person who made this entry can change or remove it.';
+ // Someone who joined by invite link speaks for themselves, in their own group only.
+ if(state.joined!==undefined){
+  if((collection!=='ranks'&&collection!=='responses')||entryGroup(collection,next??existing?.data)!==state.joined)return 'You joined one group by invite link, so you can save only there.';
+  if(!existing&&next!==null&&state.already)return 'You have already ranked here. Remove your ranking first to rank again.';
+ }
  if(collection!=='ranks'&&collection!=='responses')return null;
  if(existing&&existing.data!==null&&next!==null&&entryGroup(collection,existing.data)!==entryGroup(collection,next))return 'An entry cannot be moved to another group.';
  if(state.closed)return 'This question is closed. Nothing can be added or changed.';
- const shows=(d:unknown)=>state.shown!==null&&d!==null&&d!==undefined&&entryRound(collection,d)===state.shown;
+ const shows=(d:unknown)=>{if(d===null||d===undefined)return false;const r=entryRound(collection,d);return r!==null&&state.shown.includes(r)};
  if(shows(next)||shows(existing?.data)){
   if(!existing)return 'The group result is showing, so new rankings are closed for this round.';
   if(next===null||canonical(withoutLive(next))!==canonical(withoutLive(existing.data)))return 'A ranking cannot be changed or removed once the group result is showing.';

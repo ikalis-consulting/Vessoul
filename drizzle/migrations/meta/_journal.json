@@ -43,6 +43,13 @@
       "when": 1798552690184,
       "tag": "0005_atlas_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798559565348,
+      "tag": "0006_atlas_join_without_email",
+      "breakpoints": true
     }
   ]
 }

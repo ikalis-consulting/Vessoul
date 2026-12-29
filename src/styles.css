@@ -296,3 +296,10 @@ footer{border-top:1px solid var(--line);padding-block:22px 36px;color:var(--soft
 footer{padding-bottom:72px}
 /* Phones: no floating Ask Arti button. It is in the Menu, and the open panel sits in the page under the top bar, so it never covers text or buttons. */
 @media(max-width:699px){#artip{position:static;display:block;padding-inline:16px}.apbtn{display:none}.appanel{width:auto;max-height:none;margin-block:12px;box-shadow:none}footer{padding-bottom:36px}}
+
+/* Joining without an email: the strip for someone who joined, links that are shown once, an organizer's invite list. */
+#pbar:empty{display:none}#pbar{background:var(--panel);border-bottom:1px solid var(--line);font-size:15px}#pbar .in{padding-block:10px;display:grid;gap:8px}#pbar .row{gap:8px}
+.pbp{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:10px;max-width:72ch}
+.linkbox label{display:block;font-weight:600;margin-bottom:6px}.linkbox input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+.invl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.invl li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.jnq{font:700 clamp(22px,3vw,30px)/1.2 var(--slab);margin-top:4px;max-width:30ch}.sees{display:block;font-size:14px;max-width:72ch}

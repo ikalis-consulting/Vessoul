@@ -3,7 +3,8 @@ import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { recordSchemas, validatedRecord } from '@/atlas/records';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { saveRefusal, entryGroup } from '@/atlas/ownership';
+import { saveRefusal, entryGroup, alreadyRanked } from '@/atlas/ownership';
+import { TOKEN, newToken, hashToken } from '@/atlas/tokens';
 import { buildView, MIN_RESULT } from '@/atlas/view';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -17,28 +18,46 @@ const entryKind = z.enum(['ranks', 'responses']);
 // visitors get totals only, a signed-in person gets their own entries plus other people's once the group
 // result is showing, and an organizer gets every entry in their own group. Account ids are never sent.
 export const loadAtlas = createServerFn({ method: 'GET' }).handler(async () => {
-  const { viewerId, readAtlas } = await import('./atlas.server');
+  const { whoIs, readAtlas } = await import('./atlas.server');
   setResponseHeader('Cache-Control', 'private, no-store');
-  const viewer = await viewerId(getRequest());
-  const { raw, groups, organizerOf } = await readAtlas(viewer);
-  return buildView(raw, groups, viewer, organizerOf) as unknown as { signedIn: boolean; groups: Record<string, { closed: boolean; shown: string | null; organizer: boolean; rounds: Record<string, { count: number; order?: { id: string; place: number; avg: number }[]; live?: { total: number; yes: number; but: number; no: number; unanswered: number } }> }> } & Record<'responses' | 'ranks' | 'options' | 'questions' | 'lists', { id: string; data: Json; mine: boolean; locked: boolean; test: boolean }[]>;
+  const who = await whoIs(getRequest());
+  const { raw, groups, organizerOf } = await readAtlas(who?.kind === 'account' ? who.id : null);
+  const me = !who ? null : who.kind === 'account' ? { kind: 'account' as const } : { kind: 'participant' as const, name: who.name, role: who.role, group: who.group };
+  const view = buildView(raw, groups, who?.id ?? null, organizerOf, who?.kind === 'participant' ? who.group : null);
+  return { ...view, me } as unknown as { signedIn: boolean; me: { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null; groups: Record<string, { closed: boolean; shown: string[]; organizer: boolean; member: boolean; rounds: Record<string, { count: number; order?: { id: string; place: number; avg: number }[]; live?: { total: number; yes: number; but: number; no: number; unanswered: number } }> }> } & Record<'responses' | 'ranks' | 'options' | 'questions' | 'lists', { id: string; data: Json; mine: boolean; locked: boolean; test: boolean }[]>;
 });
 
+// Saving is open to a signed-in account or to a participant who joined by invite link. The page's word is never taken for who that is.
 export const saveAtlasRecord = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
   .inputValidator((input) => {
     const base = z.object({ collection: z.enum(collections), id: entryId, value: z.unknown() }).parse(input);
     return { collection: base.collection, id: base.id, value: validatedRecord(base.collection, base.value) };
   })
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { ATLAS_TABLES, groupState, signalChange, refusal } = await import('./atlas.server');
-    const { data: existing, error: readError } = await supabaseAdmin.from(ATLAS_TABLES[data.collection]).select('owner_id,data').eq('id', data.id).maybeSingle();
+    const { ATLAS_TABLES, groupState, signalChange, refusal, whoIs } = await import('./atlas.server');
+    const who = await whoIs(getRequest());
+    if (!who) throw new Error('Join or sign in to add or change entries.');
+    const joined = who.kind === 'participant';
+    // A speed bump, not real protection: it slows one person or script flooding the atlas with entries.
+    const { data: underLimit } = await supabaseAdmin.rpc('atlas_rate_ok', { p_key: `save:${who.id}`, p_window: '1 minute', p_max: joined ? 40 : 120 });
+    if (underLimit === false) throw new Error('You are saving very quickly. Wait a minute and try again.');
+    const table = ATLAS_TABLES[data.collection];
+    const { data: existing, error: readError } = await supabaseAdmin.from(table).select('owner_id,data').eq('id', data.id).maybeSingle();
     if (readError) throw new Error('Could not check who made this entry.');
-    const state = await groupState(entryGroup(data.collection, data.value ?? existing?.data));
-    const why = saveRefusal(data.collection, true, existing ? { owner: existing.owner_id === context.userId ? 'me' : existing.owner_id ? 'other' : 'none', data: existing.data } : null, data.value, state);
+    // A participant's entries carry the name they joined with, so one person cannot post under several names.
+    let value = data.value;
+    if (joined && value && (data.collection === 'ranks' || data.collection === 'responses')) value = validatedRecord(data.collection, { ...value, who: who.name });
+    const state = await groupState(entryGroup(data.collection, value ?? existing?.data));
+    let limits = {};
+    if (joined) {
+      const { data: own, error: ownError } = data.collection === 'ranks' || data.collection === 'responses' ? await supabaseAdmin.from(ATLAS_TABLES[data.collection]).select('id,data').eq('owner_id', who.id).limit(500) : { data: [], error: null };
+      if (ownError) throw new Error('Could not check your earlier entries.');
+      limits = { joined: who.group, already: alreadyRanked(data.collection, data.id, value, own) };
+    }
+    const why = saveRefusal(data.collection, true, existing ? { owner: existing.owner_id === who.id ? 'me' : existing.owner_id ? 'other' : 'none', data: existing.data } : null, value, { ...state, ...limits });
     if (why) throw new Error(why);
-    const { error } = await supabaseAdmin.rpc('save_contributor_atlas', { p_collection: data.collection, p_id: data.id, p_user: context.userId, p_data: data.value as Json });
+    const { error } = await supabaseAdmin.rpc('save_contributor_atlas', { p_collection: data.collection, p_id: data.id, p_user: who.id, p_data: value as Json });
     if (error) throw refusal(error, 'Could not save to the shared atlas.');
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
@@ -47,18 +66,18 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
 // Organizer actions. The database checks that the signed-in account organizes the group; the page's word is never taken for it.
 export const setResultShown = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ group: groupId, round: z.string().min(1).max(1000).nullable() }).parse(input))
+  .inputValidator((input) => z.object({ group: groupId, round: z.string().min(1).max(1000), shown: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { signalChange, refusal, readAtlas } = await import('./atlas.server');
-    if (data.round !== null) {
+    const args = { p_group: data.group, p_actor: context.userId, p_round: data.round };
+    if (data.shown) {
       // Never show a "group" order made from one or two people's answers.
       const { raw, groups } = await readAtlas(null);
       const finished = buildView(raw, groups, null, new Set()).groups[data.group]?.rounds[data.round]?.count ?? 0;
       if (finished < MIN_RESULT) throw new Error(`A group result needs at least ${MIN_RESULT} finished rankings. This round has ${finished}.`);
     }
-    // `round` is null to hide the result again; the generated type does not show that the database accepts it.
-    const { error } = await supabaseAdmin.rpc('atlas_show_result', { p_group: data.group, p_actor: context.userId, p_round: data.round as string });
+    const { error } = data.shown ? await supabaseAdmin.rpc('atlas_show_result', args) : await supabaseAdmin.rpc('atlas_hide_result', args);
     if (error) throw refusal(error, 'Could not change whether the result is showing.');
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
@@ -109,3 +128,120 @@ export const linkOldEntry = createServerFn({ method: 'POST' })
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
   });
+
+// ---- Joining without an email -------------------------------------------------------------------
+// Invite links and return links are random keys; the database holds only their hashes.
+const token = z.string().regex(TOKEN);
+
+export const createInvite = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ group: groupId }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { refusal } = await import('./atlas.server');
+    const key = newToken();
+    const { error } = await supabaseAdmin.rpc('atlas_create_invite', { p_group: data.group, p_actor: context.userId, p_token_hash: await hashToken(key) });
+    if (error) throw refusal(error, 'Could not create an invite link.');
+    // Sent once, to the organizer who made it. It cannot be shown again.
+    return { token: key };
+  });
+
+export const listInvites = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ group: groupId }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: allowed } = await supabaseAdmin.rpc('atlas_is_organizer', { p_group: data.group, p_user: context.userId });
+    if (!allowed) throw new Error('Only an organizer of this group can do this.');
+    const [invites, people] = await Promise.all([
+      supabaseAdmin.from('atlas_invites').select('id,created_at,revoked_at').eq('group_id', data.group).order('created_at', { ascending: false }).limit(50),
+      supabaseAdmin.from('atlas_participants').select('invite_id').eq('group_id', data.group).limit(1000),
+    ]);
+    if (invites.error || people.error) throw new Error('Could not read the invite links.');
+    return invites.data.map((i) => ({ id: i.id, createdAt: i.created_at, active: !i.revoked_at, joined: people.data.filter((p) => p.invite_id === i.id).length }));
+  });
+
+export const revokeInvite = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { refusal } = await import('./atlas.server');
+    const { error } = await supabaseAdmin.rpc('atlas_revoke_invite', { p_invite: data.id, p_actor: context.userId });
+    if (error) throw refusal(error, 'Could not switch off that invite link.');
+    return { ok: true };
+  });
+
+/** Which group an invite link opens, so the join form can name the question. Null when the link is unknown or switched off. */
+export const inviteInfo = createServerFn({ method: 'POST' })
+  .inputValidator((input) => z.object({ token: z.string().max(100) }).parse(input))
+  .handler(async ({ data }) => {
+    if (!TOKEN.test(data.token)) return { group: null };
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: invite, error } = await supabaseAdmin.from('atlas_invites').select('group_id,revoked_at').eq('token_hash', await hashToken(data.token)).maybeSingle();
+    if (error) throw new Error('Could not check that invite link.');
+    return { group: invite && !invite.revoked_at ? invite.group_id : null };
+  });
+
+export const joinGroup = createServerFn({ method: 'POST' })
+  .inputValidator((input) => z.object({ token, name: z.string().trim().min(1).max(30), role: z.string().trim().max(100) }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { refusal, signalChange } = await import('./atlas.server');
+    const { remember, visitorKey } = await import('./atlas-join.server');
+    const key = newToken();
+    const visitor = await visitorKey();
+    // The generated type marks the visitor as required; the database accepts none and then skips the speed limit.
+    const { data: id, error } = await supabaseAdmin.rpc('atlas_join', { p_token_hash: await hashToken(data.token), p_name: data.name, p_role: data.role, p_return_hash: await hashToken(key), p_visitor: visitor as string });
+    if (error || !id) throw refusal(error ?? {}, 'Could not join. Try again.');
+    const { data: person } = await supabaseAdmin.from('atlas_participants').select('group_id').eq('id', id).maybeSingle();
+    remember(key);
+    await signalChange(ATLAS_CHANNEL);
+    // The return link is sent once, to the person it belongs to.
+    return { returnToken: key, group: person?.group_id ?? '' };
+  });
+
+export const openReturnLink = createServerFn({ method: 'POST' })
+  .inputValidator((input) => z.object({ token: z.string().max(100) }).parse(input))
+  .handler(async ({ data }) => {
+    const { participantByToken, remember } = await import('./atlas-join.server');
+    const person = await participantByToken(data.token);
+    if (!person) throw new Error('That return link is no longer valid. It may have been replaced, or the answers were deleted.');
+    remember(data.token);
+    return { group: person.group, name: person.name };
+  });
+
+export const replaceReturnLink = createServerFn({ method: 'POST' }).handler(async () => {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { refusal } = await import('./atlas.server');
+  const { returnToken, participantByToken, remember } = await import('./atlas-join.server');
+  const old = returnToken();
+  if (!(await participantByToken(old)) || !old) throw new Error('Join first. Only the person a return link belongs to can replace it.');
+  const key = newToken();
+  const { error } = await supabaseAdmin.rpc('atlas_replace_return', { p_old_hash: await hashToken(old), p_new_hash: await hashToken(key) });
+  if (error) throw refusal(error, 'Could not replace the return link.');
+  remember(key);
+  return { returnToken: key };
+});
+
+export const deleteMyAnswers = createServerFn({ method: 'POST' })
+  .inputValidator((input) => z.object({ confirm: z.literal(true) }).parse(input))
+  .handler(async () => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { refusal, signalChange } = await import('./atlas.server');
+    const { returnToken, participantByToken, forget } = await import('./atlas-join.server');
+    const key = returnToken();
+    if (!(await participantByToken(key)) || !key) throw new Error('There is nothing to delete: this device has not joined a group.');
+    const { data: removed, error } = await supabaseAdmin.rpc('atlas_delete_my_answers', { p_return_hash: await hashToken(key) });
+    if (error) throw refusal(error, 'Could not delete your answers. Nothing was removed.');
+    forget();
+    await signalChange(ATLAS_CHANNEL);
+    return { removed: removed ?? 0 };
+  });
+
+/** Forgets the participant on this device only. Their answers stay; the return link still works. */
+export const leaveDevice = createServerFn({ method: 'POST' }).handler(async () => {
+  const { forget } = await import('./atlas-join.server');
+  forget();
+  return { ok: true };
+});

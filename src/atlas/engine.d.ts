@@ -6,14 +6,27 @@ export interface AtlasStorage {
   refusal(category: string, id: string, value: unknown): string;
   locked(category: string, id: string): boolean;
   isTest(category: string, id: string): boolean;
+  /** True for a signed-in account and for a participant who joined by invite link. */
   signedIn(): boolean;
+  /** True only for a signed-in account. Arti and organizer tools need one. */
+  account(): boolean;
+  me(): { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null;
   /** Loads the atlas again, after a failed load. */
   reload(): void;
-  group(id: string): { closed: boolean; shown: string | null; organizer: boolean; rounds: Record<string, { count: number }> };
+  group(id: string): { closed: boolean; shown: string[]; organizer: boolean; member: boolean; rounds: Record<string, { count: number }> };
   groupIds(): string[];
   round(group: string, round: string): Round;
   write(category: string, id: string, value: unknown): Promise<void>;
-  showResult(group: string, round: string | null): Promise<void>;
+  showResult(group: string, round: string, shown: boolean): Promise<void>;
+  createInvite(group: string): Promise<string>;
+  invites(group: string): Promise<{ id: string; createdAt: string; active: boolean; joined: number }[]>;
+  revokeInvite(id: string): Promise<void>;
+  inviteGroup(token: string): Promise<string | null>;
+  join(token: string, name: string, role: string): Promise<{ returnToken: string; group: string }>;
+  openReturn(token: string): Promise<{ group: string; name: string }>;
+  replaceReturn(): Promise<string>;
+  deleteMine(): Promise<number>;
+  leave(): Promise<void>;
   closeGroup(group: string, closed: boolean): Promise<void>;
   markTest(category: string, id: string, test: boolean): Promise<void>;
   linkEntry(category: string, id: string, email: string): Promise<void>;

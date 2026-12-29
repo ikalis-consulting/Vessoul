@@ -55,3 +55,9 @@
 - [ ] See the "Saved before accounts existed" and "Saved by someone else" labels in the running app (needs a group whose result is shown; not done on live data)
 - [ ] Several failed saves in a row: only the last one is retried by "Try again"
 - [ ] Phone home page: the shelf still starts below the first screen
+
+## Requests of 29 Dec, 16:16
+- [x] Layout fix: supplied styles added at the end of src/styles.css; page head already names "VESSOUL Community Atlas" and has no twitter:site tag.
+- [ ] Guide (six pages, demos, links in header, footer, home and Results): waiting on ikalis-guide.zip, which did not arrive; only guide.index.tsx and guide.$page.tsx did, and they need src/guide/.
+- [ ] "Documentation" item in the menu below Bookshelf: waiting on which document it opens.
+- [ ] 3D book carousel with reading mode: waiting on the carousel component (not attached) and on carousel versus all six books in view.

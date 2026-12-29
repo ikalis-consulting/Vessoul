@@ -303,3 +303,41 @@ footer{padding-bottom:72px}
 .linkbox label{display:block;font-weight:600;margin-bottom:6px}.linkbox input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
 .invl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.invl li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
 .jnq{font:700 clamp(22px,3vw,30px)/1.2 var(--slab);margin-top:4px;max-width:30ch}.sees{display:block;font-size:14px;max-width:72ch}
+
+/* ikalis.site layout fix. Paste at the very end of src/styles.css. */
+
+/* Home page: small title, and the place on its own line */
+.eyebrow { font-size: 15px; font-weight: 700; }
+.featq span { display: block; font-size: 15px; font-weight: 700; }
+
+/* Computer: all six books fit on the shelf */
+@media (min-width: 1024px) {
+  .slot { flex: 1 1 0; }
+}
+
+/* Open book, left page */
+.pgart { max-width: 230px; margin-bottom: 18px; }
+.pgart svg { display: block; width: 100%; height: auto; }
+.pg .pgh { margin: 24px 0 6px; }
+.who { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.who li { border: 1px solid var(--ctl); border-radius: 99px; padding: 3px 11px; font-size: 14px; }
+.facts { display: grid; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.facts li { border-top: 1px solid var(--line); padding-top: 12px; }
+.fsrc { display: block; margin-top: 2px; color: var(--soft); font-size: 14px; }
+
+/* Open book, right page: Arti's introduction no longer covers the next question */
+.obook .ch > li { padding-bottom: 14px; }
+.obook .ch li > button { height: auto; }
+.obook .ch li > button:not(.lnk) { padding-bottom: 4px; }
+.obook .ch li > .lnk { display: inline-block; width: auto; min-height: 44px; margin-left: 60px; padding: 8px 0; border: 0; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.pgact { margin-top: 20px; }
+
+/* Phone: shorter header, and Ask Arti sits at the end of the page until it is opened */
+@media (max-width: 700px) {
+  .top .in { flex-wrap: wrap; gap: 0 10px; padding-block: 6px; }
+  .brand { flex: 1 1 0; text-align: left; white-space: nowrap; font-size: clamp(16px, 4.8vw, 19px); }
+  .top nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; margin-inline: 0; }
+  .top nav button { padding-inline: 2px; }
+  .acct-panel { left: auto; right: 0; }
+  #artip:not(:has([aria-expanded="true"])) { position: static; align-items: center; padding: 0 16px 24px; }
+}

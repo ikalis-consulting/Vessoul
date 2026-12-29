@@ -5,7 +5,8 @@ import {groupOrder} from './ranking.js';
 import {createAssist} from './assist.js';
 import {createJoin,WHO_SEES} from './join.js';
 import {acceptCounts} from './accept';
-import {findRow,localPanel,draftForm,locate} from '../local/panel';
+import {findRow,localPanel,draftForm,locate,askArti} from '../local/panel';
+import {bearer} from './guide';
 let sessionState=null;let chain=Promise.resolve();
 export function mountAtlas(storage,sampleGuide,navigatePage,insight){
 let disposed=false;const events=new AbortController();
@@ -267,7 +268,7 @@ attachMapZoom(el,cameraKey,previousCamera);
 document.getElementById('leg').innerHTML=`<div class="leg">${RAMP.map((c,i)=>`<span><i style="background:${c}"></i>${i==0?'under '+L.f(B[0]):i==4?L.f(B[3])+'+':L.f(B[i-1])}</span>`).join('')}</div>`;
 /* Redrawing the box must not close "What the figures say" for the same county. */
 noteFig();const figOpen=!!sel&&infoFor==sel.f;if(sel)document.getElementById('info').dataset.f=sel.f;
-if(sel)document.getElementById('info').innerHTML=`<dl>${Object.entries(LAY).map(([a,l])=>`<dt>${l.s}</dt><dd>${sel[a]==null?'No figure':a=='pop'?sel[a].toLocaleString():l.f(sel[a])}</dd>`).join('')}</dl><h3>Questions in ${NAMES[sel.s]}</h3><ul>${Object.values(Q).filter(q=>q.s==sel.s).map(q=>`<li><button data-a="open" data-v="${q.id}">${q.n}. ${q.t} <span class="soft" style="font-weight:400">(${q.place})</span></button></li>`).join('')}${(mine[sel.f]||[]).map(u=>`<li><button data-a="open" data-v="u-${esc(u)}">${esc(getQ('u-'+u).q)}</button></li>`).join('')}</ul>${localPanel(sel.f,false)}<button class="b" style="margin-top:8px" data-a="here">Add a question for ${sel.n}</button><p class="soft" style="margin-top:12px;font-size:14px">Pins mark an example place for each statewide question.</p>`;if(figOpen){const d=document.querySelector('#info details');if(d)d.open=true}};
+if(sel)document.getElementById('info').innerHTML=`<dl>${Object.entries(LAY).map(([a,l])=>`<dt>${l.s}</dt><dd>${sel[a]==null?'No figure':a=='pop'?sel[a].toLocaleString():l.f(sel[a])}</dd>`).join('')}</dl><h3>Questions in ${NAMES[sel.s]}</h3><ul>${Object.values(Q).filter(q=>q.s==sel.s).map(q=>`<li><button data-a="open" data-v="${q.id}">${q.n}. ${q.t} <span class="soft" style="font-weight:400">(${q.place})</span></button></li>`).join('')}${(mine[sel.f]||[]).map(u=>`<li><button data-a="open" data-v="u-${esc(u)}">${esc(getQ('u-'+u).q)}</button></li>`).join('')}</ul>${localPanel(sel.f,storage.me()?.kind=='account')}<button class="b" style="margin-top:8px" data-a="here">Add a question for ${sel.n}</button><p class="soft" style="margin-top:12px;font-size:14px">Pins mark an example place for each statewide question.</p>`;if(figOpen){const d=document.querySelector('#info details');if(d)d.open=true}};
 
 /* ---------- drawing and events ---------- */
 const main=document.getElementById('main'),toast=document.getElementById('toast'),statusEl=document.getElementById('status');
@@ -325,6 +326,7 @@ del(v){const r=all('responses').find(x=>x.id==v);if(!r||!put('responses',v,null)
 async copy(){const t=report();try{await navigator.clipboard.writeText(t);say('Copied.')}catch{const o=document.getElementById('out');o.hidden=false;o.value=t;o.focus();o.select()}},
 zoom:v=>{S.zoom=v;if(v!='all'&&GEO?.c.find(c=>c.f==S.cty)?.s!=v)S.cty=GEO?.c.filter(c=>c.s==v).sort((a,b)=>b.pop-a.pop)[0]?.f;render()},cty:v=>{S.cty=v;render()},here(){S.form.f=S.cty;S.b='U';S.bo=true;go('shelf','open')},
 lquse(i){S.form=draftForm(S.cty,Number(i));S.b='U';S.bo=true;go('shelf','open')},
+async lqask(){const topic=document.getElementById('lq-t')?.value??'';let token='';try{token=await bearer()}catch{}await askArti(S.cty,topic,token,()=>render())},
 async lqfind(){const f=await locate(()=>render());if(!f)return;const c=GEO?.c.find(c=>c.f===f);if(c)S.zoom=c.s;S.cty=f;render()},
 ask:v=>ask(v),artireset(){if(asking)return;delete S.chat[S.q];S.ans='';S.ask='';render('arti')},
 rb:v=>{S.rb=v;S.exr=false;S.edit=false;hash('rank-'+v.toLowerCase());render()},rankbook:v=>{S.rb=v;S.edit=false;go('rank')},edit:()=>{S.edit=!S.edit;render()},exr:()=>{S.exr=!S.exr;render()},

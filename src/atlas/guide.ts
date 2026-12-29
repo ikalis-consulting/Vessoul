@@ -2,7 +2,7 @@ import {supabase} from '@/integrations/supabase/client';
 export type GuideTurn={role:'user'|'assistant';content:string;seal?:string};
 // The server ends each complete answer with this mark and a seal; the seal goes back with that answer on the next question.
 const MARK='\u001e';
-async function bearer(){const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error('Sign in to ask Arti.');return token}
+export async function bearer(){const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error('Sign in to ask Arti.');return token}
 export async function sampleGuide(conversation:{mode?:'guide'|'ask';context:string;messages:GuideTurn[]},options:{onText:(chunk:{text:string})=>void}){
  const token=await bearer();
  const response=await fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(conversation)});

@@ -1,4 +1,4 @@
-import { getCookie, setCookie, deleteCookie, getRequestIP } from '@tanstack/react-start/server';
+import { getCookie, setCookie, deleteCookie, getRequestIP, getRequestHeader } from '@tanstack/react-start/server';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { TOKEN, hashToken, visitorHash } from '@/atlas/tokens';
 
@@ -21,6 +21,7 @@ export function forget(): void { deleteCookie(RETURN_COOKIE, COOKIE); }
 
 /** Who is joining, for the speed limit only. Null (no limit) when the address or the key is unavailable. */
 export async function visitorKey(): Promise<string | null> {
-  const secret = process.env['ATLAS_VISITOR_KEY'], address = getRequestIP({ xForwardedFor: true });
+  // The hosting edge sets cf-connecting-ip from the real connection; a forwarded-for header a caller can type is only the fallback.
+  const secret = process.env['ATLAS_VISITOR_KEY'], address = getRequestHeader('cf-connecting-ip') || getRequestIP({ xForwardedFor: true });
   return secret && address ? visitorHash(secret, address) : null;
 }

@@ -1,6 +1,6 @@
 # Joining without an email: proposed database changes
 
-Nothing below has been applied. No existing entry is changed or removed.
+Applied in the draft "Anonymous Name-Based Joining" on December 29, 2026, with these differences from the text below: 20 joins (not 5) per link per network in 10 minutes, so a room of people on one network can join; at most 200 people per link; one ranking per participant; a person who writes their own question becomes its organizer; the saving function was rewritten without dynamic SQL. The SQL that ran is in drizzle/migrations 0006 and 0007.
 
 ## How joining would work
 

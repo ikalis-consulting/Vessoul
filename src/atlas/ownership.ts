@@ -44,7 +44,7 @@ export function saveRefusal(collection:Category,signedIn:boolean,existing:{owner
  // Someone who joined by invite link speaks for themselves, in their own group only.
  if(state.joined!==undefined){
   if((collection!=='ranks'&&collection!=='responses')||entryGroup(collection,next??existing?.data)!==state.joined)return 'You joined one group by invite link, so you can save only there.';
-  if(!existing&&next!==null&&state.already)return 'You have already ranked here. Remove your ranking first to rank again.';
+  if(next!==null&&state.already)return 'You have already ranked here. Remove your ranking first to rank again.';
  }
  if(collection!=='ranks'&&collection!=='responses')return null;
  if(existing&&existing.data!==null&&next!==null&&entryGroup(collection,existing.data)!==entryGroup(collection,next))return 'An entry cannot be moved to another group.';

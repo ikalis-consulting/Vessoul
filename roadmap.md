@@ -28,16 +28,20 @@
 - [x] Server: organizer actions (close, show or hide result, mark test, copy responses, link old entry).
 - [x] Page follows the new rules without a design change; tests for each rule; checked in the running app.
 - [ ] Name the first organizer of each group (waiting on the owner's answer). Until then nobody can show a result.
-- [ ] Earlier rounds lose their shown result when a new round starts (fixed by the next database change, waiting on approval).
 
-# Join without an email (waiting on approval of .lovable/reviews/atlas-join-database-changes.md and the speed-limit answer)
-- [ ] Organizer creates an invite link for a group (organizers still sign in).
-- [ ] Opening it: type a name or initials, optional role, start ranking.
-- [ ] Private return link: long, random, only a hash stored, replaceable.
-- [ ] One sentence before saving: who can see the name and answers.
-- [ ] Limit how quickly one visitor can create entries.
-- [ ] "Delete my answers" with a confirmation step.
-- [ ] Without joining: look around, "Join to save" where saving isn't possible.
+# Join without an email
+- [x] Database changes applied in this draft (they reach the app when the draft is accepted).
+- [x] Organizer creates and switches off invite links; organizers still sign in.
+- [x] Opening a link: name or initials, optional role, start ranking; one ranking each.
+- [x] Private return link: long, random, only a hash stored, replaceable.
+- [x] One sentence before saving: who can see the name and answers.
+- [x] Speed limit: joins per link per network, saves per person per minute.
+- [x] "Delete my answers" with a confirmation step.
+- [x] Without joining: look around, "Join to save" where saving isn't possible.
+- [x] Earlier rounds stay shown when a new round starts.
+- [x] Names in a shown group reach only people taking part in it (Arti's group reading included).
+- [ ] Organizers for built-in questions and ranking boards (waiting on the owner's answer; people who write their own question organize it).
+- [ ] A participant changes a ranking by removing it on Results and ranking again; no in-place edit in the Decision room.
 
 # DESIGN.md (owner's version alpha)
 - [x] Owner's DESIGN.md adopted as the reference; token-to-variable table and change log added.
@@ -45,7 +49,7 @@
 - [x] Wording: example label, "so far", out-of-date answer, errors with "Try again", loading message.
 - [x] Not a group result yet (three finished rankings, enforced on the server); Open conditions above the count.
 - [ ] Stand-in ranking: needs a decision on who may mark a ranking as a stand-in.
-- [ ] Join with a name: waiting on the database approval above.
+- [x] Join with a name.
 
 ## Left open after the polish pass (29 Dec)
 - [ ] See the "Saved before accounts existed" and "Saved by someone else" labels in the running app (needs a group whose result is shown; not done on live data)

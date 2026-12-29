@@ -5,14 +5,14 @@ import { recordSchemas } from '@/atlas/records';
 import { groupOrder } from '@/atlas/ranking.js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 
-export async function signedIn(request: Request): Promise<boolean> {
+export async function signedIn(request: Request): Promise<string | null> {
   const header = request.headers.get('authorization') ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   const url = process.env['SUPABASE_URL'], key = process.env['SUPABASE_PUBLISHABLE_KEY'];
-  if (token.split('.').length !== 3 || !url || !key) return false;
+  if (token.split('.').length !== 3 || !url || !key) return null;
   const client = createClient(url, key, { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } });
   const { data, error } = await client.auth.getClaims(token);
-  return !error && !!data?.claims.sub;
+  return !error && typeof data?.claims.sub === 'string' && data.claims.sub ? data.claims.sub : null;
 }
 
 const id = z.string().min(1).max(100);
@@ -65,7 +65,18 @@ export type InsightResult =
 
 export class InsightError extends Error { constructor(message: string, readonly status: number) { super(message); } }
 
-export async function buildInsight(req: InsightRequest): Promise<InsightResult> {
+/** Other people's answers reach only an organizer of the group or an account with a ranking of its own in it; Arti's reading follows the same rule. */
+async function takesPart(account: string, questionId: string): Promise<boolean> {
+  const [organizer, own] = await Promise.all([
+    supabaseAdmin.rpc('atlas_is_organizer', { p_group: `room:${questionId}`, p_user: account }),
+    supabaseAdmin.from('atlas_responses').select('id').eq('owner_id', account).eq('data->>q', questionId).not('data', 'is', null).limit(1),
+  ]);
+  if (organizer.error || own.error) throw new InsightError('Could not read the group’s answers.', 500);
+  return !!organizer.data || own.data.length > 0;
+}
+
+export async function buildInsight(req: InsightRequest, account: string): Promise<InsightResult> {
+  if (!(await takesPart(account, req.question.id))) throw new InsightError('Arti can read a group’s answers only for its organizers and the people who ranked in it.', 403);
   const ids = req.options.map((o) => o.id);
   if ([...ids].sort().join('|') !== req.set) throw new InsightError('The options changed. Reload the page and try again.', 400);
   // The answers come from the shared atlas itself, never from what the page sends.

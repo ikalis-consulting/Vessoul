@@ -88,7 +88,8 @@ describe('joining without an email',()=>{
  });
  it('gives a participant one ranking: a second is refused, their own can still be changed or removed',()=>{
   no(saveRefusal('ranks',true,null,rank,{...open,joined:'rank:PA',already:true}));
-  ok(saveRefusal('ranks',true,mine,{...rank,why:'changed'},{...open,joined:'rank:PA',already:true}));
+  ok(saveRefusal('ranks',true,mine,{...rank,why:'changed'},{...open,joined:'rank:PA',already:false}));
+  no(saveRefusal('ranks',true,{owner:'me',data:null},rank,{...open,joined:'rank:PA',already:true}));
   ok(saveRefusal('ranks',true,mine,null,{...open,joined:'rank:PA',already:true}));
  });
  it('still never lets a participant change someone else’s entry or Live-With answer',()=>{

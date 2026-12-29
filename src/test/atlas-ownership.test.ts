@@ -10,7 +10,7 @@ describe('who can change an entry',()=>{
  it('lets a signed-in person add an entry',()=>ok(saveRefusal('ranks',true,null,rank)));
  it('lets only the person who made a ranking edit or remove it',()=>{ok(saveRefusal('ranks',true,mine,{...rank,who:'A'}));ok(saveRefusal('ranks',true,mine,null));no(saveRefusal('ranks',true,theirs,{...rank,who:'B'}));no(saveRefusal('ranks',true,theirs,null))});
  it('keeps entries from before accounts locked',()=>{for(const c of ['ranks','responses','lists'] as const){no(saveRefusal(c,true,old,rank));no(saveRefusal(c,true,old,null))}});
- it('lets only the person who set up a board change its question and options',()=>{ok(saveRefusal('lists',true,mine,{q:'Updated'}));no(saveRefusal('lists',true,theirs,{q:'Updated'}));no(saveRefusal('lists',true,theirs,null))});
+ it('lets only an organizer of a board change its question and options, whoever saved them first',()=>{for(const was of [null,mine,theirs,old]){no(saveRefusal('lists',true,was,{q:'Updated'}));no(saveRefusal('lists',true,was,{q:'Updated'},{...open,member:true}));ok(saveRefusal('lists',true,was,{q:'Updated'},{...open,organizer:true}))}});
  it('does not let anyone else edit options or questions',()=>{for(const c of ['options','questions'] as const)no(saveRefusal(c,true,theirs,{q:'Updated'}))});
 });
 describe('Live-With answers',()=>{
@@ -97,7 +97,7 @@ describe('joining without an email',()=>{
   no(saveRefusal('responses',true,null,{q:'pa-2',set:'a|b|c',order:['a','b','c']},{...open,already:true}));
   ok(saveRefusal('ranks',true,mine,{...rank,why:'changed'},{...open,already:false}));
   ok(saveRefusal('ranks',true,mine,null,{...open,already:true}));
-  ok(saveRefusal('lists',true,null,{opts:['a','b','c']},{...open,already:true}));
+  ok(saveRefusal('lists',true,null,{opts:['a','b','c']},{...open,organizer:true,already:true}));
  });
  it('still never lets a participant change someone else’s entry or Live-With answer',()=>{
   no(saveRefusal('ranks',true,theirs,{...rank,live:{v:'yes'}},{...shown,joined:'rank:PA'}));

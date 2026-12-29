@@ -4,6 +4,8 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
+| 2026-12-29 | A question someone writes is invite only. Built-in questions stay open. | People should know who can read what they wrote. The owner decided. | Any signed-in person can join any group |
+| 2026-12-29 | An account that opens an invite link gets a row in `atlas_participants`, found by a hash of the account and the group | It needs no new table, and an invite works the same for everyone | A separate membership table |
 | 2026-12-29 | Keep the current look and improve what happens inside it | The illustrated atlas is already distinctive and follows [DESIGN.md](../DESIGN.md) | A redesign |
 | 2026-12-29 | In the challenge, the visitor takes the one empty chair and is counted there. Nothing leaves the page. | Four people are tied, so the visitor sees one ranking decide who leads. Real results stay separate (`SEC-08`). | Comparing the visitor with five made-up people, or a total of six |
 | 2026-12-29 | `/garage` asks about every plan and price, and keeps answers only in the open page | A plan nobody ranks first can still be the one most people could live with. Saving answers needs an approved data plan (`WORK-01`). | Asking only about the first choice, or saving to the shared atlas |

@@ -2,21 +2,23 @@
 // Visitors get totals only. The group order leaves the server only for a round the group has chosen to show.
 import { recordSchemas } from './records';
 import { groupOrder } from './ranking.js';
-import { entryGroup, entryRound } from './ownership';
+import { entryGroup, entryRound, inviteOnly } from './ownership';
 export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean;offered_to?:string|null};
 export type RawAtlas={responses:RawRow[];ranks:RawRow[];options:RawRow[];questions:RawRow[];lists:RawRow[]};
 export type GroupRow={id:string;closed_at:string|null;shown:string[]};
 export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean};
 export type LiveCounts={total:number;yes:number;but:number;no:number;unanswered:number};
-export type RoundSummary={count:number;order?:{id:string;place:number;avg:number}[];live?:LiveCounts};
-/** `member`: this reader organizes the group, joined it by invite, or has an entry of their own in it. */
+/** `full`: this reader is sent every entry in the round, not only totals. */
+export type RoundSummary={count:number;full?:boolean;order?:{id:string;place:number;avg:number}[];live?:LiveCounts};
+/** `member`: this reader takes part. They organize the group, joined it by invite or, where a group is open to everyone, finished a ranking in it. */
 export type GroupView={closed:boolean;shown:string[];organizer:boolean;member:boolean;rounds:Record<string,RoundSummary>};
 /** An old entry an organizer says this reader made. Only the name on it is sent until they confirm. */
 export type Offer={collection:'responses'|'ranks';id:string;who:string};
 export type AtlasView={signedIn:boolean;responses:Sent[];ranks:Sent[];options:Sent[];questions:Sent[];lists:Sent[];groups:Record<string,GroupView>;offers:Offer[]};
 type Ranked={order:string[];live:{v:'yes'|'but'|'no';for?:string|undefined}|null|undefined};
 
-function ranked(collection:'responses'|'ranks',data:unknown,round:string):Ranked|null {
+/** The finished ranking in an entry, or null when it does not rank every option in that round. */
+export function ranked(collection:'responses'|'ranks',data:unknown,round:string):Ranked|null {
  const ids=round.split('|');
  if(collection==='responses'){const p=recordSchemas.responses.safeParse(data);return p.success&&p.data.order.length===ids.length&&ids.every(i=>p.data.order.includes(i))?{order:p.data.order,live:p.data.live}:null}
  const p=recordSchemas.ranks.safeParse(data);if(!p.success||ids.length<3)return null;
@@ -34,15 +36,23 @@ function summary(collection:'responses'|'ranks',rows:Ranked[],round:string,shown
  for(const r of rows){if(r.live&&r.live.for===key)live[r.live.v]++;else live.unanswered++}
  return {count:rows.length,order:G.map(g=>({id:g.id,place:g.place,avg:g.avg})),live};
 }
-export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,organizerOf:ReadonlySet<string>,joined:string|null=null):AtlasView {
+export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,organizerOf:ReadonlySet<string>,joined:string|readonly string[]|null=null):AtlasView {
  const state=new Map(groups.map(g=>[g.id,g]));
  const send=(r:RawRow):Sent=>({id:r.id,data:r.data,mine:!!viewer&&r.owner_id===viewer,locked:!r.owner_id,test:!!r.is_test});
  const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{},offers:[]};
  for(const c of ['options','questions','lists'] as const)out[c]=raw[c].filter(r=>r.data!==null).map(send);
  // Other people's names and answers reach only those taking part in the same group.
- const member=new Set<string>();
- if(viewer){for(const id of organizerOf)member.add(id);if(joined)member.add(joined);
-  for(const c of ['responses','ranks'] as const)for(const r of raw[c])if(r.data!==null&&r.owner_id===viewer){const gid=entryGroup(c,r.data);if(gid)member.add(gid)}}
+ // Being invited covers the whole group. In a group open to everyone, a finished ranking covers its own round only:
+ // no ranking can be added to a round once its result shows, so nobody can get in afterwards to read it.
+ const invited=new Set<string>(),mineIn=new Set<string>(),member=new Set<string>();
+ if(viewer){for(const id of organizerOf)invited.add(id);for(const id of typeof joined==='string'?[joined]:joined??[])invited.add(id);
+  for(const c of ['responses','ranks'] as const)for(const r of raw[c]){
+   if(r.data===null||r.owner_id!==viewer||r.is_test)continue;
+   const gid=entryGroup(c,r.data),round=entryRound(c,r.data);
+   if(gid&&round!==null&&!inviteOnly(gid)&&ranked(c,r.data,round)){mineIn.add(`${gid}\n${round}`);member.add(gid)}
+  }
+  for(const id of invited)member.add(id)}
+ const reads=(g:GroupView,gid:string,round:string)=>g.organizer||(g.shown.includes(round)&&(invited.has(gid)||mineIn.has(`${gid}\n${round}`)));
  const group=(id:string):GroupView=>out.groups[id]??={closed:!!state.get(id)?.closed_at,shown:state.get(id)?.shown??[],organizer:!!viewer&&organizerOf.has(id),member:member.has(id),rounds:{}};
  for(const g of groups)group(g.id);
  for(const id of member)group(id);
@@ -51,12 +61,12 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
   if(r.data===null)continue;
   if(viewer&&!r.owner_id&&r.offered_to===viewer){const w=(r.data as {who?:unknown}).who;out.offers.push({collection:c,id:r.id,who:typeof w==='string'?w:''})}
   const gid=entryGroup(c,r.data),round=entryRound(c,r.data);if(!gid||round===null)continue;
-  const g=group(gid),shown=g.shown.includes(round),mine=!!viewer&&r.owner_id===viewer;
-  // Organizers see every entry in their group; anyone else sees their own, and other people's in a group they take part in once the result shows.
-  if(g.organizer||mine||(g.member&&shown&&!r.is_test))out[c].push(send(r));
+  const g=group(gid),mine=!!viewer&&r.owner_id===viewer;
+  // Organizers see every entry in their group; anyone else sees their own, and other people's in a round they take part in once its result shows.
+  if(g.organizer||mine||(reads(g,gid,round)&&!r.is_test))out[c].push(send(r));
   if(r.is_test)continue;
   const row=ranked(c,r.data,round);if(row)(counted[`${gid}\n${round}`]??={collection:c,rows:[]}).rows.push(row);
  }
- for(const [key,{collection,rows}] of Object.entries(counted)){const [gid='',round='']=key.split('\n');const g=group(gid);g.rounds[round]=summary(collection,rows,round,g.shown.includes(round))}
+ for(const [key,{collection,rows}] of Object.entries(counted)){const [gid='',round='']=key.split('\n');const g=group(gid);g.rounds[round]={...summary(collection,rows,round,g.shown.includes(round)),...(reads(g,gid,round)?{full:true}:{})}}
  return out;
 }

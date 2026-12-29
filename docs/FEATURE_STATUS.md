@@ -21,7 +21,7 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 7 | Ask Arti | Unverified | Server facts, limits and seals are tested. Real answers weren't tried here. | Improve |
 | 8 | VVorld | Missing | Joe's story world lives on vessoul.ai. | No. Link to it if Joe agrees. |
 | 9 | Interactive storytelling | Simulated | The 3-minute challenge has the visitor rank and answer among made-up people. There is also a 46-second video. | Test with people first |
-| 10 | Solution morphing | Unverified | Arti drafts three options and people edit them. Any signed-in person can also combine two by hand. | After a pilot |
+| 10 | Solution morphing | Unverified | Arti drafts three options and people edit them. Signed-in people taking part can also combine two by hand. | After a pilot |
 | 11 | Shared needs | Unverified | "Find common ground" sorts what people wrote and marks guesses as Arti's reading. | After a pilot |
 | 12 | Participant acceptance | Functional | Three answers. Silence is counted as silence. | Keep |
 | 13 | Unresolved objections | Partial | Listed above the counts. Nobody is asked to answer them. | **Yes, first** |

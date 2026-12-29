@@ -8,7 +8,6 @@ import { category, validatedRecord, type Category } from "@/atlas/records";
 
 const KINDS = ["responses", "ranks", "options", "questions", "lists"] as const;
 
-
 export class MemoryAtlas {
   raw: RawAtlas = { responses: [], ranks: [], options: [], questions: [], lists: [] };
   groups: GroupRow[] = [];
@@ -23,7 +22,13 @@ export class MemoryAtlas {
     set.add(group);
     this.organizers.set(personId, set);
   }
-  add(kind: Category, id: string, owner: string | null, data: unknown, at = this.raw[kind].length + 1) {
+  add(
+    kind: Category,
+    id: string,
+    owner: string | null,
+    data: unknown,
+    at = this.raw[kind].length + 1,
+  ) {
     const value = { ...(validatedRecord(kind, data) as object), at };
     this.raw[kind].push({ id, owner_id: owner, data: value });
   }
@@ -53,11 +58,17 @@ export class MemoryAtlas {
       const g = this.groups.find((x) => x.id === entryGroup(kind, value ?? row?.data));
       const own = this.raw[kind].filter((r) => r.owner_id === personId);
       const owner = row?.owner_id === personId ? "me" : row?.owner_id ? "other" : "none";
-      return saveRefusal(kind, !!personId, row && row.data !== null ? { owner, data: row.data } : null, value, {
-        closed: !!g?.closed_at,
-        shown: g?.shown ?? [],
-        already: alreadyRanked(kind, id, value, own),
-      });
+      return saveRefusal(
+        kind,
+        !!personId,
+        row && row.data !== null ? { owner, data: row.data } : null,
+        value,
+        {
+          closed: !!g?.closed_at,
+          shown: g?.shown ?? [],
+          already: alreadyRanked(kind, id, value, own),
+        },
+      );
     };
     const notUsed = () => Promise.reject(new Error("Not part of the test atlas"));
     return {
@@ -70,7 +81,14 @@ export class MemoryAtlas {
       account: () => !!personId,
       me: () => (personId ? { kind: "account" } : null),
       reload: () => this.changed(),
-      group: (id) => view.groups[id] ?? { closed: false, shown: [], organizer: false, member: false, rounds: {} },
+      group: (id) =>
+        view.groups[id] ?? {
+          closed: false,
+          shown: [],
+          organizer: false,
+          member: false,
+          rounds: {},
+        },
       groupIds: () => Object.keys(view.groups),
       round: (id, round) => {
         const g = view.groups[id];
@@ -131,7 +149,9 @@ export class MemoryAtlas {
             if (this.failLoads) return onError();
             view = this.view(personId);
             onData(
-              Object.fromEntries(KINDS.map((k) => [k, Object.fromEntries(view[k].map((r) => [r.id, r.data]))])),
+              Object.fromEntries(
+                KINDS.map((k) => [k, Object.fromEntries(view[k].map((r) => [r.id, r.data]))]),
+              ),
             );
           }, 0);
         this.listeners.add(send);

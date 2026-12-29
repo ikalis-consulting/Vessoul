@@ -25,7 +25,13 @@ describe("Rank page with more than ten people", () => {
   beforeEach(() => {
     // Ten people rank one way. Twelve more, who joined later, rank the opposite way.
     for (let i = 0; i < 22; i++)
-      atlas.add("ranks", `r${i}`, `p${i}`, { list: "ME", who: `P${i}`, n: places(i < 10 ? opts : reversed) }, i + 1);
+      atlas.add(
+        "ranks",
+        `r${i}`,
+        `p${i}`,
+        { list: "ME", who: `P${i}`, n: places(i < 10 ? opts : reversed) },
+        i + 1,
+      );
     atlas.group(BOARD).shown = [round];
   });
 
@@ -55,7 +61,8 @@ describe("Rank page after an option is removed from the board", () => {
     atlas.add("lists", "ME", "boss", { q: "", opts: kept, own: {} });
     atlas.add("ranks", "r1", "p1", { list: "ME", who: "Ana", n: places(opts) });
   });
-  const counted = () => atlas.view("p1").groups[BOARD]?.rounds[[...kept].sort().join("|")]?.count ?? 0;
+  const counted = () =>
+    atlas.view("p1").groups[BOARD]?.rounds[[...kept].sort().join("|")]?.count ?? 0;
 
   it("does not say an outdated ranking is done", async () => {
     await open(atlas, "p1", "/rank#rank-me");
@@ -91,8 +98,22 @@ describe("Saves that fail", () => {
 
   it("sends every failed change again, not only the last", async () => {
     await open(atlas, "p1", "/decision-room#me-1");
-    atlas.add("responses", "a1", "p1", { q: "me-1", set: "a|b|c", order: ["a", "b", "c"], who: "Ana", role: "", why: "" });
-    atlas.add("responses", "a2", "p1", { q: "me-2", set: "a|b|c", order: ["a", "b", "c"], who: "Ana", role: "", why: "" });
+    atlas.add("responses", "a1", "p1", {
+      q: "me-1",
+      set: "a|b|c",
+      order: ["a", "b", "c"],
+      who: "Ana",
+      role: "",
+      why: "",
+    });
+    atlas.add("responses", "a2", "p1", {
+      q: "me-2",
+      set: "a|b|c",
+      order: ["a", "b", "c"],
+      who: "Ana",
+      role: "",
+      why: "",
+    });
     await open(atlas, "p1", "/results");
     atlas.failNextWrites = 2;
     click('[data-a="del"][data-v="a1"]');
@@ -107,11 +128,13 @@ describe("Saves that fail", () => {
 });
 
 describe("Decision room", () => {
-  const cards = () => [...document.querySelectorAll<HTMLElement>(".op[data-a=pick]")].map((e) => e.dataset["v"]);
+  const cards = () =>
+    [...document.querySelectorAll<HTMLElement>(".op[data-a=pick]")].map((e) => e.dataset["v"]);
 
   it("keeps each person's option order after a reload (DR-10)", async () => {
     // A question with six options, so a fresh shuffle would almost never repeat by luck.
-    for (const l of ["D", "E", "F"]) atlas.add("options", `x${l}`, "boss", { q: "me-1", l, from: [] });
+    for (const l of ["D", "E", "F"])
+      atlas.add("options", `x${l}`, "boss", { q: "me-1", l, from: [] });
     await open(atlas, null, "/decision-room#me-1");
     const first = cards();
     expect(first).toHaveLength(6);
@@ -132,6 +155,29 @@ describe("Decision room", () => {
   });
 });
 
+describe("A shared device", () => {
+  it("leaves nothing of the last person for the next one after they sign out", async () => {
+    await open(atlas, "p1", "/decision-room#me-1");
+    for (const id of ["a", "b", "c"]) click(`.op[data-v="${id}"]`);
+    type("#who", "Ana");
+    click('[data-a="submit"]');
+    await settle();
+    expect(text("#rank")).toContain("Your ranking is in.");
+    await open(atlas, null, "/decision-room#me-1", { reload: false });
+    await open(atlas, "p2", "/decision-room#me-1", { reload: false });
+    expect(text("#rank")).not.toContain("Your ranking is in.");
+    expect(document.querySelectorAll(".op")).toHaveLength(3);
+    expect(document.querySelector<HTMLInputElement>("#who")!.value).toBe("");
+  });
+
+  it("keeps a visitor's picks when they sign in", async () => {
+    await open(atlas, null, "/decision-room#me-1");
+    click('.op[data-v="b"]');
+    await open(atlas, "p1", "/decision-room#me-1", { reload: false });
+    expect(document.querySelector('.op[data-v="b"]')!.getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
 describe("Option order", () => {
   it("puts each option first about equally often", () => {
     const ids = ["a", "b", "c", "d"];
@@ -149,5 +195,45 @@ describe("Results", () => {
     atlas.failLoads = true;
     await open(atlas, null, "/results");
     expect(text("#main")).toContain("could not be loaded");
+  });
+});
+
+describe("The 3-minute challenge", () => {
+  const next = () => click('[data-a="dm"].p');
+  const rank = (...ids: string[]) =>
+    ids.forEach((id) => click(`[data-a="dmp"][data-v="demo-${id}"]`));
+
+  it("lets a visitor rank before seeing anyone else, then asks what they can live with", async () => {
+    await open(atlas, null, "/example");
+    next();
+    expect(text("#demostep")).not.toContain("Person 1");
+    rank("a", "c", "b");
+    expect(text("#demostep")).toContain("Person 1");
+    next();
+    expect(text(".dmy")).toContain("You put the group’s first choice last.");
+    expect(text(".dmy")).toContain(
+      "“Free overnight street parking for residents” would lead instead.",
+    );
+    click('[data-a="dml"][data-v="no"]');
+    expect(text(".dmask")).toContain("You can’t live with it.");
+  });
+
+  it("never adds the visitor to the made-up people's counts, and saves nothing (SEC-08)", async () => {
+    await open(atlas, "p1", "/example");
+    next();
+    rank("a", "b", "c");
+    next();
+    const before = text("#demostep .tally");
+    click('[data-a="dml"][data-v="yes"]');
+    await settle();
+    expect(text("#demostep .tally")).toBe(before);
+    expect(before).toBe("3 of 5");
+    expect(Object.values(atlas.raw).flat()).toHaveLength(0);
+  });
+
+  it("can be read without answering", async () => {
+    await open(atlas, null, "/example");
+    for (let i = 0; i < 5; i++) next();
+    expect(text("#dsh")).toBe("6. Ask again");
   });
 });

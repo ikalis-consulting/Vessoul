@@ -17,7 +17,8 @@ globalThis.fetch = () => Promise.reject(new Error("No network in tests"));
 
 let dispose: (() => void) | undefined;
 export const settle = (ms = 320) => new Promise((r) => setTimeout(r, ms));
-export const text = (selector: string) => document.querySelector(selector)?.textContent?.replace(/\s+/g, " ") ?? "";
+export const text = (selector: string) =>
+  document.querySelector(selector)?.textContent?.replace(/\s+/g, " ") ?? "";
 export const click = (selector: string) => {
   const el = document.querySelector<HTMLElement>(selector);
   if (!el) throw new Error(`Nothing on the page matches ${selector}`);
@@ -34,10 +35,16 @@ export function unmount() {
   dispose = undefined;
   document.body.innerHTML = "";
 }
-/** Opens the atlas at a path, as one person (or as a visitor with null). Like a real page load, nothing is left over from before. */
-export async function open(atlas: MemoryAtlas, personId: string | null, path: string) {
+/** Opens the atlas at a path, as one person (or as a visitor with null). Like a real page load, nothing is left over from before.
+ * With `reload: false` the page stays open, as when someone signs in or out. */
+export async function open(
+  atlas: MemoryAtlas,
+  personId: string | null,
+  path: string,
+  { reload = true } = {},
+) {
   unmount();
-  vi.resetModules();
+  if (reload) vi.resetModules();
   const { mountAtlas } = await import("@/atlas/engine.js");
   history.replaceState(null, "", path);
   document.body.innerHTML = `<div id="atlas">${shell}</div>`;

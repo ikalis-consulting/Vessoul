@@ -1,0 +1,101 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { MemoryAtlas } from "../src/test/support/memory-atlas";
+import { expectAccessible } from "./axe";
+
+// One question, five fictional people and an organizer, from ranking to a new round. Nothing leaves the page's memory.
+type Harness = { atlas: MemoryAtlas; as: (person: string | null, path: string) => Promise<void> };
+const ROOM = "/decision-room#me-1";
+const as = (page: Page, person: string | null, path = ROOM) =>
+  page.evaluate(([p, to]) => (window as unknown as Harness).as(p!, to!), [person, path] as const);
+
+async function rank(page: Page, person: string, order: string[]) {
+  await as(page, person);
+  await expect(page.locator(".op")).toHaveCount(order.length);
+  for (const id of order) await page.locator(`.op[data-v="${id}"]`).click();
+  await page.locator("#who").fill(person);
+  await page.locator('[data-a="submit"]').click();
+  await expect(page.locator("#rank")).toContainText("Your ranking is in.");
+}
+
+test.beforeEach(async ({ context, page }) => {
+  await context.route(
+    (url) => url.hostname !== "127.0.0.1",
+    (route) => route.abort(),
+  );
+  await page.goto("/");
+  await page.waitForFunction(() => "as" in window);
+  await page.evaluate(() => (window as unknown as Harness).atlas.organize("room:me-1", "Olive"));
+});
+
+test("a group ranks, sees its order, answers, and starts again after a new option", async ({
+  page,
+}) => {
+  const people: [string, string[]][] = [
+    ["Ana", ["a", "b", "c"]],
+    ["Ben", ["b", "c", "a"]],
+    ["Cal", ["b", "a", "c"]],
+    ["Dee", ["c", "b", "a"]],
+    ["Eli", ["a", "c", "b"]],
+  ];
+  for (const [who, order] of people) await rank(page, who, order);
+
+  // Hidden until the organizer shows it (DR-03).
+  await as(page, null);
+  await expect(page.locator("#rank")).not.toContainText("average place");
+  await expect(page.locator("#result")).toHaveCount(0);
+  await as(page, "Olive");
+  await page.locator('[data-a="orgshow"]').click();
+  await expect(page.locator("#result .bars li")).toHaveCount(3);
+
+  // Nobody has answered yet, and nobody is counted as a yes (DR-01).
+  await expect(page.locator("#live .tally")).toHaveText("0 of 5");
+  const answer = async (who: string, v: string) => {
+    await as(page, who);
+    await page.locator(`#live [data-a="live"][data-v$=":${v}"]:not([disabled])`).click();
+  };
+  await answer("Ben", "yes");
+  await answer("Dee", "but");
+  await answer("Ana", "no");
+  await expect(page.locator("#live .tally")).toHaveText("2 of 5");
+  await expect(page.locator("#live .lsum")).toContainText("2 not answered");
+  await expect(page.locator("#live .cgl li")).toHaveCount(2);
+  await expectAccessible(page);
+
+  // A visitor gets totals and no names.
+  await as(page, null);
+  await expect(page.locator("#live .tally")).toHaveText("2 of 5");
+  await expect(page.locator("#main")).not.toContainText("Ana");
+
+  // A new option starts a new round. No answer carries over (DR-04).
+  await as(page, "Ben");
+  await page.locator("#mixn").fill("Shared docks by season");
+  await page.locator('[data-a="addopt"]').click();
+  await expect(page.locator(".op")).toHaveCount(4);
+  await expect(page.locator("#live")).toHaveCount(0);
+  await expect(page.locator("#main")).toContainText("Earlier rounds");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+  test("ranking works by touch, with buttons at least 44 px tall (A11Y-03)", async ({ page }) => {
+    await as(page, "Ana");
+    for (const id of ["a", "b", "c"]) await page.locator(`.op[data-v="${id}"]`).tap();
+    await page.locator('[data-a="mvup"][data-v="c"]').tap();
+    await expect(page.locator(".myord li").nth(1)).toContainText(
+      await page.locator('.op[data-v="c"] strong').innerText(),
+    );
+    const small = await page
+      .locator("#main button:visible")
+      .evaluateAll((all) =>
+        all.filter((b) => b.getBoundingClientRect().height < 43.5).map((b) => b.textContent),
+      );
+    expect(small).toEqual([]);
+    await expectAccessible(page);
+  });
+  test("the Rank page grid fits and passes the scan", async ({ page }) => {
+    await as(page, "Ana", "/rank#rank-me");
+    await expect(page.locator("#grid")).toBeVisible();
+    await expectAccessible(page);
+    await page.screenshot({ path: test.info().outputPath("rank-phone.png"), fullPage: true });
+  });
+});

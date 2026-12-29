@@ -1,4 +1,6 @@
 export interface AtlasStorage {
+  canEdit(category: string, id: string, facilitate?: boolean): boolean;
+  signedIn(): boolean;
   write(category: string, id: string, value: unknown): Promise<void>;
   subscribe(onData: (data: Record<string, Record<string, unknown>>) => void, onError: () => void): () => void;
 }

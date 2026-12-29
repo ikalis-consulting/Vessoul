@@ -18,15 +18,18 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          owner_id?: string | null
         }
         Relationships: []
       }
@@ -34,15 +37,18 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          owner_id?: string | null
         }
         Relationships: []
       }
@@ -50,15 +56,18 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          owner_id?: string | null
         }
         Relationships: []
       }
@@ -66,15 +75,18 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          owner_id?: string | null
         }
         Relationships: []
       }
@@ -82,15 +94,18 @@ export type Database = {
         Row: {
           data: Json | null
           id: string
+          owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           data?: Json | null
           id: string
+          owner_id?: string | null
         }
         Update: {
           data?: Json | null
           id?: string
+          owner_id?: string | null
         }
         Relationships: []
       }
@@ -99,7 +114,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_contributor_atlas: {
+        Args: {
+          p_collection: string
+          p_data: Json
+          p_id: string
+          p_user: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

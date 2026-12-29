@@ -305,3 +305,56 @@ describe("building an option", () => {
     expect(text("#mix")).toContain("Only people taking part in this question can add an option.");
   });
 });
+
+describe("Aliases (DR-06)", () => {
+  const ROOM = "room:me-1";
+  const people = ["Ana", "Ben", "Cal"];
+  beforeEach(() => {
+    people.forEach((who, i) => {
+      const live = { v: i ? "no" : "yes", for: "a>b>c", note: i ? `Condition ${i}` : "" };
+      atlas.add("responses", `r${i}`, who, {
+        q: "me-1",
+        set: "a|b|c",
+        order: ["a", "b", "c"],
+        who,
+        role: "",
+        why: "",
+        live,
+      });
+      atlas.add("ranks", `k${i}`, who, { list: "ME", who, n: places(opts) });
+    });
+    atlas.group(ROOM).shown = ["a|b|c"];
+    atlas.group(BOARD).shown = [round];
+    atlas.organize(ROOM, "Olive");
+  });
+
+  it("shows other people by alias on every page, and tells you yours", async () => {
+    for (const path of ["/decision-room#me-1", "/results", "/rank#rank-me"]) {
+      await open(atlas, "Ana", path);
+      const page = document.querySelector("#main")!;
+      const shown =
+        page.textContent + [...page.querySelectorAll("input")].map((i) => i.value).join();
+      expect(shown, path).toMatch(/Person \d/);
+      expect(shown, path).not.toMatch(/Ben|Cal\b/);
+      unmount();
+    }
+    await open(atlas, "Ana", "/decision-room#me-1");
+    expect(text("#result")).toContain("You");
+    expect(text("#result")).not.toContain("Ana");
+    expect(text("#live")).toMatch(/You \(others see “Person \d”\)/);
+    expect(text("#live")).toContain("the wording can still give someone away");
+  });
+
+  it("gives an organizer names only in the organizer list, away from the answers", async () => {
+    await open(atlas, "Olive", "/decision-room#me-1");
+    for (const who of people) expect(text("#org")).toContain(who);
+    expect(text("#org")).not.toContain("Condition");
+    expect(text("#live")).toContain("Condition 1");
+    expect(text("#live")).not.toMatch(/Ana|Ben|Cal\b/);
+    click('[data-a="orgcopy"]');
+    await settle();
+    const copy = document.querySelector<HTMLTextAreaElement>("#orgout")!.value;
+    expect(copy).toMatch(/Person \d/);
+    expect(copy).not.toMatch(/Ana|Ben|Cal\b/);
+  });
+});

@@ -49,7 +49,7 @@ export const atlasStorage:AtlasStorage={
   const key=category(collection);validatedRecord(key,value);
   if(!signedIn)throw new Error('Join or sign in to add or change entries.');
   await saveAtlasRecord({data:{collection:key,id,value}});
-  (stored[key]??={})[id]={mine:true,locked:false,test:stored[key]?.[id]?.test??false,data:value};
+  (stored[key]??={})[id]={...stored[key]?.[id],mine:true,locked:false,test:stored[key]?.[id]?.test??false,data:value};
   // Whoever writes a question organizes it. The page knows at once, before the atlas is read again.
   if(key==='questions'&&value!==null)groups[`room:u-${id}`]??={...EMPTY,organizer:true,member:true};
  },

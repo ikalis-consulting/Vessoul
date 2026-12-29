@@ -12,6 +12,18 @@ Notable changes to the app, the documentation and the rules. For every change, s
 - Adding an option needs someone taking part and an open question. The server now holds the six-option limit too.
 - Only an organizer of a ranking board changes its question and options. Until a board has one, its options stay as they are.
 
+## 2026-12-29: aliases in place of names
+
+### Changed
+
+- **People see each other under an alias.** Rankings, reasons, Live-With answers, Results and copied responses say "Person 3" (`DR-06`). Your own entry says "You" and shows the alias others see.
+- Only organizers see names, in one alphabetical list away from the answers.
+- The note on who sees your answers says all this, and warns that a role or wording can still give someone away in a small group.
+
+### Fixed
+
+- The "Where everyone stands" table can be scrolled by keyboard on a phone (`A11Y-01`).
+
 ## 2026-12-29: audit, fixes and tests
 
 ### Fixed

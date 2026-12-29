@@ -54,7 +54,8 @@ const allow=(c,id,d)=>{const m=storage.refusal(c,id,d);if(!m)return true;say(m);
 /* Changes that did not reach the server, one per entry. A newer save of the same entry replaces or clears the older one, so “Try again” can never undo it. */
 const failed=()=>Object.values(S.retry),slot=(c,id)=>c+':'+id;
 const put=(c,id,d)=>{if(!allow(c,id,d)){soon();return false}loc[c][id]=d;busy++;chain=chain.then(async()=>{try{await storage.write(c,id,d);delete S.retry[slot(c,id)];srv[c][id]=d;if(loc[c][id]===d)delete loc[c][id];mode='db';status();say('Saved to the shared atlas.');}catch(e){if(/locked|closed|showing|Only the person|another group|another question|does not exist|invite only|Only an organizer|Only people taking part|Six options|options changed|[Ss]ign in|Unauthorized|only there|already ranked|very quickly/.test(e?.message||'')){delete S.retry[slot(c,id)];if(loc[c][id]===d)delete loc[c][id];say(/Unauthorized/.test(e.message)?'That change was not allowed, so it was not saved.':/locked/.test(e.message)?OLD+', so it cannot be changed.':e.message)}else{mode='error';S.retry[slot(c,id)]=[c,id,d];status();}}busy--;soon()});return true};
-const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* Random, with no time in it: an id reaches other people, and the time would show who went first. */
+const uid=p=>p+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>(x%36).toString(36)).join('');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plain=o=>{const {id,...d}=o;return d};
 const getQ=id=>{if(Q[id])return Q[id];const u=srv.questions[id.slice(2)]||loc.questions[id.slice(2)];if(!u)return null;const c=GEO?.c.find(x=>x.f==u.f);return {id,s:'U',n:'',t:'Community question',q:u.q,place:c?`${c.n}, ${c.s}`:'',src:[],who:['Resident','Business owner','Local official','Community group'],o:(u.o||[]).map((l,i)=>({id:'abc'[i],l}))}};

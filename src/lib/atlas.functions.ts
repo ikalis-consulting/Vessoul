@@ -130,10 +130,11 @@ export const linkOldEntry = createServerFn({ method: 'POST' })
     // The answer is the same whether or not an account uses that address, so an organizer cannot use this to learn who has an account.
     // An organizer naming their own address learns nothing new, so that refusal stays.
     if (owner === context.userId) throw new Error('An organizer cannot link an entry to their own account.');
-    if (!owner) return { ok: true };
+    // The page refresh signal is sent either way, so it cannot be watched for the answer.
+    if (!owner) { await signalChange(ATLAS_CHANNEL); return { ok: true }; }
     // The person named must confirm the entry is theirs before it becomes theirs.
     const { error } = await supabaseAdmin.rpc('atlas_link_entry', { p_collection: data.collection, p_id: data.id, p_actor: context.userId, p_owner: owner });
-    if (error) { console.error('Entry link failed', error.code); return { ok: true }; }
+    if (error) console.error('Entry link failed', error.code);
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
   });

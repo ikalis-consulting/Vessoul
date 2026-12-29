@@ -79,3 +79,7 @@
 - [x] Motion only on choosing a book or turning a page, under 400 ms; cover loops stopped.
 - [ ] Second round (owner's plan): ranking cards with up and down buttons, and the Choose → Rank → Reveal → Live with it → Improve stepper. Not started; waits on the owner's go-ahead.
 - [ ] 21st.dev Bookshelf and Book Flip component prompts were not pasted, so the existing shelf and book were adapted instead.
+
+## Home video (29 Dec, 16:48)
+- [x] Video section after the bookshelf with cover picture, note, three steps, transcript and closing button; "Watch how it works · 46 sec" under the hero buttons. Checked at 390, 768 and 1440.
+- [x] Hero headline: owner confirmed the new one stays (16:50).

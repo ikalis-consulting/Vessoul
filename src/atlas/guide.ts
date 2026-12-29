@@ -1,8 +1,9 @@
 import {supabase} from '@/integrations/supabase/client';
-export async function sampleGuide(prompt:string,options:{onText:(chunk:{text:string})=>void}){
+export type GuideTurn={role:'user'|'assistant';content:string};
+export async function sampleGuide(conversation:{context:string;messages:GuideTurn[]},options:{onText:(chunk:{text:string})=>void}){
  const {data}=await supabase.auth.getSession();const token=data.session?.access_token;
  if(!token)throw new Error('Sign in to ask Arti.');
- const response=await fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({prompt})});
+ const response=await fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(conversation)});
  if(response.status===401)throw new Error('Sign in to ask Arti.');
  if(!response.ok||!response.body)throw new Error('Arti unavailable');
  const reader=response.body.getReader();const decoder=new TextDecoder();let text='';

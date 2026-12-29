@@ -4,6 +4,8 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
+| 2026-12-29 | Use the "Cyberpunk" theme from 21st.dev. This replaces "Keep the current look" below. Layout, words and behavior stay. | The owner chose it | The warm wooden bookshelf look |
+| 2026-12-29 | Dark text on the theme's pink, not its white | White reaches 3.45:1, and `A11Y-01` needs 4.5:1 | A darker pink with white text |
 | 2026-12-29 | A question someone writes is invite only. Built-in questions stay open. | People should know who can read what they wrote. The owner decided. | Any signed-in person can join any group |
 | 2026-12-29 | An account that opens an invite link gets a row in `atlas_participants`, found by a hash of the account and the group | It needs no new table, and an invite works the same for everyone | A separate membership table |
 | 2026-12-29 | Keep the current look and improve what happens inside it | The illustrated atlas is already distinctive and follows [DESIGN.md](../DESIGN.md) | A redesign |

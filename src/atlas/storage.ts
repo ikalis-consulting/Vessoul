@@ -1,11 +1,12 @@
 import { supabase } from '@/integrations/supabase/client';
 import { category, validatedRecord, recordSchemas } from './records';
 import type { AtlasStorage } from './engine';
+import { saveAtlasRecord } from '@/lib/atlas.functions';
 const tables={responses:'atlas_responses',options:'atlas_options',questions:'atlas_questions',lists:'atlas_lists',ranks:'atlas_ranks'} as const;
 export const atlasStorage:AtlasStorage={
  async write(collection,id,value){
-  const key=category(collection);const data=validatedRecord(key,value);
-  const {error}=await supabase.from(tables[key]).upsert({id,data});if(error)throw error;
+  const key=category(collection);validatedRecord(key,value);
+  await saveAtlasRecord({data:{collection:key,id,value}});
  },
  subscribe(onData,onError){
   let disposed=false;let timer:ReturnType<typeof setTimeout>|undefined;

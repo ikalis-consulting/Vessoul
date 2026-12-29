@@ -8,6 +8,13 @@
       "when": 1798400683863,
       "tag": "0000_atlas_shared_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798541639318,
+      "tag": "0001_atlas_server_checked_writes",
+      "breakpoints": true
     }
   ]
 }

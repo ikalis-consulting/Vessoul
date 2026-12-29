@@ -33,3 +33,4 @@ use the editor.
 - Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.
 - Keep Arti calls server-side through the AI Gateway, preserving Claude as the source provider.
+- Atlas writes go through the saveAtlasRecord server function (src/lib/atlas.functions.ts), which validates records; visitors only have read access to the atlas tables, so the board stays shared without letting anyone write malformed data directly.

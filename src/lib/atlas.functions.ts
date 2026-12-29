@@ -3,8 +3,8 @@ import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { recordSchemas, validatedRecord } from '@/atlas/records';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { saveRefusal, wordsLocked, entryGroup, alreadyRanked } from '@/atlas/ownership';
-import { TOKEN, newToken, hashToken } from '@/atlas/tokens';
+import { saveRefusal, entryGroup, alreadyRanked, wordsLocked, governs, inviteOnly, realRound } from '@/atlas/ownership';
+import { TOKEN, newToken, hashToken, accountHash } from '@/atlas/tokens';
 import { buildView, MIN_RESULT } from '@/atlas/view';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -21,10 +21,10 @@ export const loadAtlas = createServerFn({ method: 'GET' }).handler(async () => {
   const { whoIs, readAtlas } = await import('./atlas.server');
   setResponseHeader('Cache-Control', 'private, no-store');
   const who = await whoIs(getRequest());
-  const { raw, groups, organizerOf } = await readAtlas(who?.kind === 'account' ? who.id : null);
+  const { raw, groups, organizerOf, invitedTo } = await readAtlas(who?.kind === 'account' ? who.id : null);
   const me = !who ? null : who.kind === 'account' ? { kind: 'account' as const } : { kind: 'participant' as const, name: who.name, role: who.role, group: who.group };
-  const view = buildView(raw, groups, who?.id ?? null, organizerOf, who?.kind === 'participant' ? who.group : null);
-  return { ...view, me } as unknown as { signedIn: boolean; offers: { collection: 'responses' | 'ranks'; id: string; who: string }[]; me: { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null; groups: Record<string, { closed: boolean; shown: string[]; organizer: boolean; member: boolean; rounds: Record<string, { count: number; order?: { id: string; place: number; avg: number }[]; live?: { total: number; yes: number; but: number; no: number; unanswered: number } }> }> } & Record<'responses' | 'ranks' | 'options' | 'questions' | 'lists', { id: string; data: Json; mine: boolean; locked: boolean; test: boolean; alias?: number; name?: string }[]>;
+  const view = buildView(raw, groups, who?.id ?? null, organizerOf, who?.kind === 'participant' ? who.group : invitedTo);
+  return { ...view, me } as unknown as { signedIn: boolean; offers: { collection: 'responses' | 'ranks'; id: string; who: string }[]; me: { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null; groups: Record<string, { closed: boolean; shown: string[]; organizer: boolean; member: boolean; rounds: Record<string, { count: number; full?: boolean; order?: { id: string; place: number; avg: number }[]; live?: { total: number; yes: number; but: number; no: number; unanswered: number } }> }> } & Record<'responses' | 'ranks' | 'options' | 'questions' | 'lists', { id: string; data: Json; mine: boolean; locked: boolean; test: boolean }[]>;
 });
 
 // Saving is open to a signed-in account or to a participant who joined by invite link. The page's word is never taken for who that is.
@@ -35,7 +35,7 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { ATLAS_TABLES, groupState, signalChange, refusal, whoIs, maySave, rankedByOthers } = await import('./atlas.server');
+    const { ATLAS_TABLES, groupState, signalChange, refusal, whoIs, maySave, rankedByOthers, standing, rankedIn, addedOptions } = await import('./atlas.server');
     const who = await whoIs(getRequest());
     if (!who) throw new Error('Join or sign in to add or change entries.');
     const joined = who.kind === 'participant';
@@ -47,9 +47,10 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
     // A participant's entries carry the name they joined with, so one person cannot post under several names.
     let value = data.value;
     if (joined && value && (data.collection === 'ranks' || data.collection === 'responses')) value = validatedRecord(data.collection, { ...value, who: who.name });
-    const state = await groupState(entryGroup(data.collection, value ?? existing?.data));
+    const group = governs(data.collection, data.id, value ?? existing?.data);
+    const state = await groupState(group);
     // One ranking each, whoever is saving: an account that picks a new entry id each time must not count twice in a group result.
-    let limits: { joined?: string; already?: boolean } = joined ? { joined: who.group } : {};
+    let limits: { joined?: string; already?: boolean; organizer?: boolean; member?: boolean; added?: number } = joined ? { joined: who.group } : {};
     if (value && (data.collection === 'ranks' || data.collection === 'responses')) {
       const field = data.collection === 'ranks' ? 'data->>list' : 'data->>q';
       const inGroup = (value as Record<string, unknown>)[data.collection === 'ranks' ? 'list' : 'q'];
@@ -57,8 +58,17 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
       if (ownError) throw new Error('Could not check your earlier entries.');
       limits = { ...limits, already: alreadyRanked(data.collection, data.id, value, own) };
     }
+    const isOption = data.collection === 'options';
+    if (!joined && group && (isOption || data.collection === 'lists' || inviteOnly(group))) {
+      const { organizer, invited } = await standing(who.id, group);
+      limits = { ...limits, organizer, member: organizer || invited || (isOption && (await rankedIn(who.id, group))) };
+    }
+    const added = isOption || data.collection === 'responses' ? await addedOptions(group) : [];
+    if (isOption) limits = { ...limits, added: added.filter((x) => x !== data.id).length };
     const why = saveRefusal(data.collection, true, existing ? { owner: existing.owner_id === who.id ? 'me' : existing.owner_id ? 'other' : 'none', data: existing.data } : null, value, { ...state, ...limits });
     if (why) throw new Error(why);
+    // A ranking must be of options the question really has, so a made-up round cannot stand in for taking part.
+    if (data.collection === 'responses' && value && (value as { set?: unknown }).set !== (existing?.data as { set?: unknown } | null | undefined)?.set && !realRound(value, added)) throw new Error('The options changed. Reload the page, then rank again.');
     // Once someone else has ranked these words, an answer to them must keep meaning what it meant.
     const reworded = wordsLocked(data.collection, data.id, existing?.data ?? null, value, await rankedByOthers(data.collection, data.id, who.id));
     if (reworded) throw new Error(reworded);
@@ -224,6 +234,27 @@ export const joinGroup = createServerFn({ method: 'POST' })
     await signalChange(ATLAS_CHANNEL);
     // The return link is sent once, to the person it belongs to.
     return { returnToken: key, group: person?.group_id ?? '' };
+  });
+
+/** A signed-in account opens an invite link. Their entries stay under their account, so there is no return link to keep. */
+export const joinWithAccount = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ token }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { refusal, signalChange, standing } = await import('./atlas.server');
+    const { visitorKey } = await import('./atlas-join.server');
+    const { data: invite, error: readError } = await supabaseAdmin.from('atlas_invites').select('group_id,revoked_at').eq('token_hash', await hashToken(data.token)).maybeSingle();
+    if (readError) throw new Error('Could not check that invite link.');
+    if (!invite || invite.revoked_at) throw new Error('This invite link is not active.');
+    const group = invite.group_id, now = await standing(context.userId, group);
+    if (now.organizer || now.invited) return { group };
+    const visitor = await visitorKey();
+    const { error } = await supabaseAdmin.rpc('atlas_join', { p_token_hash: await hashToken(data.token), p_name: 'Signed-in person', p_role: '', p_return_hash: await accountHash(context.userId, group), p_visitor: visitor as string });
+    // Two taps at once: the second finds the first one's row already there.
+    if (error && error.code !== '23505') throw refusal(error, 'Could not join. Try again.');
+    await signalChange(ATLAS_CHANNEL);
+    return { group };
   });
 
 export const openReturnLink = createServerFn({ method: 'POST' })

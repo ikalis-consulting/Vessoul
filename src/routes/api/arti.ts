@@ -50,8 +50,8 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const asked=turns[turns.length-1]?.content??'';
   try{
    const {readAtlas}=await import('@/lib/atlas.server');
-   const {raw,groups,organizerOf}=await readAtlas(a.viewer);
-   const view=buildView(raw,groups,a.viewer,organizerOf,a.joined);
+   const {raw,groups,organizerOf,invitedTo}=await readAtlas(a.viewer);
+   const view=buildView(raw,groups,a.viewer,organizerOf,a.joined??invitedTo);
    const hidden=hiddenReply(view,at,asked);
    if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});

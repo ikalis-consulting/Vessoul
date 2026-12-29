@@ -2,17 +2,15 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
 
-## 2026-12-29: aliases in place of names
+## 2026-12-29: invite-only groups
 
 ### Changed
 
-- **People see each other under an alias.** Rankings, reasons, Live-With answers, Results and copied responses say "Person 3" (`DR-06`). Your own entry says "You" and shows the alias others see.
-- Only organizers see names, in one alphabetical list away from the answers.
-- The note on who sees your answers says all this, and warns that a role or wording can still give someone away in a small group.
-
-### Fixed
-
-- The "Where everyone stands" table can be scrolled by keyboard on a phone (`A11Y-01`).
+- A question someone writes themselves is invite only. Its organizer and the people they invite take part. Built-in questions stay open to anyone signed in.
+- Signed-in people can open an invite link and join with their account.
+- On an open question, people see other people's answers only in the rounds they finished ranking.
+- Adding an option needs someone taking part and an open question. The server now holds the six-option limit too.
+- Only an organizer of a ranking board changes its question and options. Until a board has one, its options stay as they are.
 
 ## 2026-12-29: audit, fixes and tests
 
@@ -36,6 +34,7 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 ### Added
 
+- **[Garage prices](https://ikalis.site/garage).** Three or more people share a device, rank real plans for Biddeford's garage, say which plans and prices they could live with, and make one page for the City Council. The map links to it. Nothing is saved or sent.
 - Engine tests, browser tests and a workflow that runs them on every pull request. See [Testing](TESTING.md).
 - [Project context](docs/PROJECT_CONTEXT.md), [Feature status](docs/FEATURE_STATUS.md), [Known issues](docs/KNOWN_ISSUES.md), [Decision log](docs/DECISION_LOG.md), [Research](docs/RESEARCH.md), [Prompt library](docs/PROMPT_LIBRARY.md) and `CLAUDE.md`.
 

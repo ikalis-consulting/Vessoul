@@ -54,6 +54,7 @@ Three ideas shape the code:
 | [`src/lib/atlas.functions.ts`](../src/lib/atlas.functions.ts) | Server functions the page can call |
 | [`src/lib/atlas-join.server.ts`](../src/lib/atlas-join.server.ts) | Joining by link, without an account |
 | [`src/routes`](../src/routes) | Page addresses, and the API routes under `api/` |
+| [`src/garage`](../src/garage) | The garage prices decision at `/garage`: facts, counting rules, page and styles. Answers stay in the page. |
 | [`src/local`](../src/local) | County figures and local question ideas |
 | [`drizzle/migrations`](../drizzle/migrations) | Database history. Lovable manages it, so don't edit it by hand. |
 
@@ -134,7 +135,7 @@ The app has three AI routes today:
 |---|---|---|---|
 | `/api/arti` | Answers questions | Signed in or invited | `ARTI_AI` |
 | `/api/arti-questions` | Drafts local questions | Signed in | `ANTHROPIC_API_KEY` |
-| `/api/arti-insight` | Common ground, Morph drafts | Signed in, and an organizer or ranked in that group | Lovable's AI gateway |
+| `/api/arti-insight` | Common ground, Morph drafts | Signed in, and an organizer, invited, or ranked that round of an open question | Lovable's AI gateway |
 
 `SEC-01` names one secret. See [question 5](CONFORMANCE.md#questions-to-settle).
 
@@ -155,10 +156,12 @@ erDiagram
 | `atlas_responses`, `atlas_ranks` | Rankings and Live-With answers, from the Decision room and the Rank page |
 | `atlas_options`, `atlas_questions`, `atlas_lists` | Added options, community questions and board settings |
 | `atlas_groups`, `atlas_group_organizers`, `atlas_shown_rounds` | Closed state, who organizes, and which results are showing |
-| `atlas_invites`, `atlas_participants` | Invite links, and people who joined by link |
+| `atlas_invites`, `atlas_participants` | Invite links, and people who joined by link, with or without an account |
 | `atlas_rate`, `arti_usage` | Counters for limits |
 
 Visitors and signed-in people have no direct access to these tables. Only the server reads and writes them. Invite and return links are stored as SHA-256 hashes, so a link can't be read back out.
+
+A question someone wrote (`room:u-…`) is invite only. Built-in questions and boards are open to anyone signed in. See `inviteOnly` in [`ownership.ts`](../src/atlas/ownership.ts).
 
 ## Limits
 

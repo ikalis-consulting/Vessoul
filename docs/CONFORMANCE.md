@@ -35,7 +35,7 @@ These are the ones to look at first.
 | `DR-04` | An answer belongs to an exact version | The Decision room ties an answer to the full order. The Rank page ties it only to the first choice, so an answer stands when the places below change. |
 | `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
 | `ROLE-01` | Guests can ask Arti | Guests are asked to sign in. This was a deliberate security fix. See [question 1](#questions-to-settle). |
-| `ROLE-03` | Participants can propose a plan | People who joined by link can't add options. Signed-in people can. |
+| `ROLE-03` | Participants can propose a plan | People who joined by link without an account can't add options. Signed-in people taking part can. |
 | `CON-02` | A "last checked" date on every public fact | Facts have source links. One date in the footer covers all of them. |
 
 Details that could help someone misuse the site aren't written here. They go to the owner directly.
@@ -66,8 +66,8 @@ Details that could help someone misuse the site aren't written here. They go to 
 | Rule | Status | What the code does | Where |
 |---|---|---|---|
 | `ROLE-01` | ❌ Differs | Guests can browse and try ranking. They can't ask Arti. | [`api/arti.ts`](../src/routes/api/arti.ts) |
-| `ROLE-02` | ✅ Met | Saving needs a sign-in or an invite link. Tested. | [`ownership.ts`](../src/atlas/ownership.ts) |
-| `ROLE-03` | 🟡 Partly | Signed-in people can add options. People who joined by link can't. | [`ownership.ts`](../src/atlas/ownership.ts) |
+| `ROLE-02` | ✅ Met | Saving needs a sign-in or an invite link. A question someone wrote needs its invite link. Tested. | [`ownership.ts`](../src/atlas/ownership.ts) |
+| `ROLE-03` | 🟡 Partly | Signed-in people taking part can add options. People who joined by link without an account can't. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `ROLE-04` | ✅ Met | The database checks that the person organizes the group. | [`atlas.functions.ts`](../src/lib/atlas.functions.ts) |
 | `ROLE-05` | ✅ Met | The server works out who is asking. The page's word is never used. | [`atlas.server.ts`](../src/lib/atlas.server.ts) |
 

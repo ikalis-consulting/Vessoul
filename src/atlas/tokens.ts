@@ -15,3 +15,9 @@ export async function visitorHash(secret:string,address:string):Promise<string> 
  const e=new TextEncoder(),key=await crypto.subtle.importKey('raw',e.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  return hex(await crypto.subtle.sign('HMAC',key,e.encode(address)));
 }
+/** A signed-in account that opened an invite link is a row beside the people who joined without one. It has no return link:
+ *  the hash is made from the account and the group, so it can be found again but no key opens it. All of one account's rows start alike. */
+export async function accountPrefix(account:string):Promise<string> {return (await hashToken(`account:${account}`)).slice(0,32)}
+export async function accountHash(account:string,group:string):Promise<string> {
+ return await accountPrefix(account)+(await hashToken(`account:${account}:${group}`)).slice(0,32);
+}

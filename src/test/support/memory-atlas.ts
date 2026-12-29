@@ -3,7 +3,7 @@
 // (buildView and saveRefusal), so a test here exercises the real rules without a database.
 import type { AtlasStorage } from "@/atlas/engine";
 import { buildView, type AtlasView, type GroupRow, type RawAtlas, type RawRow } from "@/atlas/view";
-import { alreadyRanked, entryGroup, saveRefusal } from "@/atlas/ownership";
+import { alreadyRanked, governs, saveRefusal } from "@/atlas/ownership";
 import { category, validatedRecord, type Category } from "@/atlas/records";
 
 const KINDS = ["responses", "ranks", "options", "questions", "lists"] as const;
@@ -12,6 +12,8 @@ export class MemoryAtlas {
   raw: RawAtlas = { responses: [], ranks: [], options: [], questions: [], lists: [] };
   groups: GroupRow[] = [];
   organizers = new Map<string, Set<string>>();
+  /** Groups each person's account was invited to. */
+  invited = new Map<string, string[]>();
   /** Set to make the next saves fail the way a dropped connection does. */
   failNextWrites = 0;
   failLoads = false;
@@ -21,6 +23,9 @@ export class MemoryAtlas {
     const set = this.organizers.get(personId) ?? new Set<string>();
     set.add(group);
     this.organizers.set(personId, set);
+  }
+  invite(group: string, personId: string) {
+    this.invited.set(personId, [...(this.invited.get(personId) ?? []), group]);
   }
   add(
     kind: Category,
@@ -45,7 +50,13 @@ export class MemoryAtlas {
   }
   view(personId: string | null): AtlasView {
     const organizes = (personId && this.organizers.get(personId)) || new Set<string>();
-    return buildView(this.raw, this.groups, personId, organizes);
+    return buildView(
+      this.raw,
+      this.groups,
+      personId,
+      organizes,
+      personId ? this.invited.get(personId) : null,
+    );
   }
 
   /** The storage one person's page would use. Pass null for a visitor. */
@@ -55,7 +66,12 @@ export class MemoryAtlas {
     const refusal = (c: string, id: string, value: unknown) => {
       const kind = category(c);
       const row = this.row(kind, id);
-      const g = this.groups.find((x) => x.id === entryGroup(kind, value ?? row?.data));
+      const group = governs(kind, id, value ?? row?.data);
+      const g = this.groups.find((x) => x.id === group);
+      const place = group ? this.view(personId).groups[group] : undefined;
+      const added = this.raw.options.filter(
+        (r) => kind === "options" && r.id !== id && governs("options", r.id, r.data) === group,
+      ).length;
       const own = this.raw[kind].filter((r) => r.owner_id === personId);
       const owner = row?.owner_id === personId ? "me" : row?.owner_id ? "other" : "none";
       return saveRefusal(
@@ -67,12 +83,17 @@ export class MemoryAtlas {
           closed: !!g?.closed_at,
           shown: g?.shown ?? [],
           already: alreadyRanked(kind, id, value, own),
+          organizer: !!place?.organizer,
+          member: !!place?.member,
+          added,
         },
       );
     };
     const notUsed = () => Promise.reject(new Error("Not part of the test atlas"));
     return {
-      canEdit: (c, id) => !!personId && (known(c, id)?.mine ?? true),
+      canEdit: (c, id) =>
+        !!personId &&
+        (c === "lists" ? !!view.groups[`rank:${id}`]?.organizer : (known(c, id)?.mine ?? true)),
       canSave: (c, id, v) => refusal(c, id, v) === null,
       refusal: (c, id, v) => refusal(c, id, v) ?? "",
       locked: (c, id) => !!known(c, id)?.locked,
@@ -102,6 +123,7 @@ export class MemoryAtlas {
           shown: !!g?.shown.includes(round),
           closed: !!g?.closed,
           organizer: !!g?.organizer,
+          full: !!s?.full,
         };
       },
       write: async (c, id, value) => {
@@ -116,7 +138,11 @@ export class MemoryAtlas {
         const row = this.row(kind, id);
         if (clean === null) this.raw[kind] = this.raw[kind].filter((r) => r.id !== id);
         else if (row) row.data = clean;
-        else this.raw[kind].push({ id, owner_id: personId, data: clean });
+        else {
+          this.raw[kind].push({ id, owner_id: personId, data: clean });
+          // The database makes whoever writes a question its organizer.
+          if (kind === "questions" && personId) this.organize(`room:u-${id}`, personId);
+        }
         this.changed();
       },
       showResult: async (group, round, shown) => {
@@ -141,6 +167,7 @@ export class MemoryAtlas {
       revokeInvite: notUsed,
       inviteGroup: async () => null,
       join: notUsed,
+      joinAccount: notUsed,
       openReturn: notUsed,
       replaceReturn: notUsed,
       deleteMine: notUsed,

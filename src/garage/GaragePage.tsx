@@ -291,7 +291,7 @@ function Question(props: {
           <h2>Why not</h2>
           <p>
             One city councilor said it could burden people with nowhere else to park. A business
-            owner nearby worries that customers will avoid the garage and use the lot meant for her
+            owner nearby worries that customers will avoid the garage and use the lot meant for
             staff.
           </p>
         </section>

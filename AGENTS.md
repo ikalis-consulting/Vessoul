@@ -29,6 +29,11 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+## Product rules
+- Read docs/RULES.md before any change. It says how the product must behave; it is not a list of work to start. Cite rules by number, such as DR-04.
+- If a request conflicts with a rule marked MUST, stop and ask. If the code already differs from a rule, report it and do not fix it unasked. Known differences and open questions are in docs/CONFORMANCE.md.
+- Follow the working rules in CONTRIBUTING.md. For a change to data, permissions, ranking or AI, show a short plan and wait for approval.
+
 ## Atlas architecture
 - Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.

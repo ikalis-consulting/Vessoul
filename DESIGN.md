@@ -262,10 +262,10 @@ Books have a spine and page edges, stand at slightly different heights, thicknes
 | Live-With check | Exists | Yes; Yes, with a concern; No. Answers belong to one exact version of the order. |
 | Build an option | Exists | Starts a new round. Earlier rounds stay visible. (Open issue: since December 29 an earlier round shows only its count once a new round starts.) |
 | Ask Arti | Exists | Explains, and never recommends an option. From 700px up it is a button in the corner. Below 700px there is no floating button: Ask Arti is in the Menu and the panel opens in the page under the top bar, so it never covers text or buttons. |
-| Join with a name | Exists | An organizer's invite link opens a form: name or initials, optional role, one sentence on who sees the answers. No email address. The person gets a private return link, shown once. A strip under the top bar names them and holds New return link, Delete my answers (with a confirmation step) and Leave on this device. Where a visitor cannot save, the control reads "Join to save". |
+| Join with a name | Exists | An organizer's invite link opens a form: name or initials, optional role, a short note on who sees the name and the answers. No email address. The person gets a private return link, shown once. A strip under the top bar names them and holds New return link, Delete my answers (with a confirmation step) and Leave on this device. Where a visitor cannot save, the control reads "Join to save". |
 | Organizer tools | Exists | Seen only by a group's organizers: show or hide the result, close the question, mark a test entry, copy responses, link an old entry. |
 | Not a group result yet | Exists | Shown until three people finish. The server works out and sends no group order before then. |
-| Open conditions | Exists | Lists every "No" and every concern above the summary count, in the person's own words and without a name. Visitors see only how many there are. |
+| Open conditions | Exists | Lists every "No" and every concern above the summary count, in the person's own words and without a name, with a reminder that wording can give someone away in a small group. Below it, other people are "Person 3" and the reader is "You". Visitors see only how many there are. |
 | Stand-in ranking | Proposed | Labels a proxy's ranking, and never counts it as an acceptance. |
 
 ### States every interactive component needs

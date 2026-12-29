@@ -153,3 +153,30 @@ describe('the words of something people have ranked',()=>{
  });
  it('leaves rankings and answers to their own rules',()=>ok(wordsLocked('responses','r1',{a:1},{a:2},by)));
 });
+describe('aliases in place of names',()=>{
+ const resp=(who:string,set='a|b|c')=>({q:'pa-2',set,order:set.split('|'),who,role:'Renter',why:''});
+ const people=['Alice','Bob','Cora','Dev'],raw={options:[],questions:[],lists:[],responses:people.map((w,i)=>({id:`r${i}`,owner_id:w.toLowerCase(),data:resp(w),is_test:false})),
+  ranks:people.map((w,i)=>({id:`k${i}`,owner_id:w.toLowerCase(),data:{list:'PA',n:{a:1,b:2,c:3},who:w,change:'Six months notice'},is_test:false}))};
+ const shown=['a|b|c'],groups=[{id:'room:pa-2',closed_at:null,shown},{id:'rank:PA',closed_at:null,shown}];
+ const who=(rows:{id:string;data:unknown}[])=>Object.fromEntries(rows.map(r=>[r.id,(r.data as {who:string}).who]));
+ it('sends people taking part an alias for everyone else, and never the name (DR-06)',()=>{
+  const v=buildView(raw,groups,'alice',new Set());
+  for(const rows of [v.responses,v.ranks]){expect(rows).toHaveLength(4);for(const r of rows)if(!r.mine)expect((r.data as {who:string}).who).toBe(`Person ${r.alias}`)}
+  for(const name of ['Bob','Cora','Dev'])expect(JSON.stringify(v)).not.toContain(name);
+  expect(who(v.responses)['r0']).toBe('Alice');
+ });
+ it('gives each person a different alias, the same one for every reader and in every round',()=>{
+  const two={...raw,responses:[...raw.responses,{id:'r9',owner_id:'bob',data:resp('Bob','a|b|c|d'),is_test:false}]};
+  const g=[{id:'room:pa-2',closed_at:null,shown:['a|b|c','a|b|c|d']}],alias=(viewer:string)=>Object.fromEntries(buildView(two,g,viewer,new Set()).responses.map(r=>[r.id,r.alias]));
+  const a=alias('alice');expect(alias('dev')).toEqual(a);expect(a['r9']).toBe(a['r1']);expect(['r0','r1','r2','r3'].map(i=>a[i]).sort()).toEqual([1,2,3,4]);
+ });
+ it('does not number people in the order they arrived',()=>{
+  const orders=new Set(Array.from({length:12},(_,n)=>{const rows=['x','y','z','w'].map((w,i)=>({id:`${w}${n}`,owner_id:`${w}${n}`,data:resp(w),is_test:false}));return buildView({...raw,responses:rows},groups,`x${n}`,new Set()).responses.map(r=>r.alias).join()}));
+  expect(orders.size).toBeGreaterThan(4);
+ });
+ it('sends an organizer the real name apart from the answer, and nobody else',()=>{
+  const v=buildView(raw,groups,'olga',new Set(['room:pa-2']));
+  expect(v.responses.map(r=>r.name)).toEqual(people);expect(v.responses.every(r=>/^Person \d$/.test((r.data as {who:string}).who))).toBe(true);
+  expect(buildView(raw,groups,'alice',new Set()).responses.some(r=>'name' in r)).toBe(false);
+ });
+});

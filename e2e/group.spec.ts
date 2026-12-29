@@ -61,6 +61,16 @@ test("a group ranks, sees its order, answers, and starts again after a new optio
   await expect(page.locator("#live .cgl li")).toHaveCount(2);
   await expectAccessible(page);
 
+  // Other people go by an alias, and the reader's own entry says so (DR-06).
+  await expect(page.locator("#live .ppl")).toContainText("You (others see “Person");
+  await expect(page.locator("#live .ppl strong", { hasText: /^Person \d$/ })).toHaveCount(4);
+  await expect(page.locator("#main")).not.toContainText(/Ben|Cal\b|Dee|Eli\b/);
+  await page.screenshot({ path: test.info().outputPath("aliases.png"), fullPage: true });
+  await as(page, "Olive");
+  await expect(page.locator("#org")).toContainText("Ben");
+  await expect(page.locator("#live")).not.toContainText("Ben");
+  await page.screenshot({ path: test.info().outputPath("aliases-organizer.png"), fullPage: true });
+
   // A visitor gets totals and no names.
   await as(page, null);
   await expect(page.locator("#live .tally")).toHaveText("2 of 5");
@@ -91,6 +101,27 @@ test.describe("on a phone", () => {
       );
     expect(small).toEqual([]);
     await expectAccessible(page);
+  });
+  test("aliases fit in the list of answers", async ({ page }) => {
+    await page.evaluate(() => {
+      const { atlas } = window as unknown as Harness;
+      for (const [i, who] of ["Ana", "Ben", "Cal"].entries()) {
+        const live = { v: i ? "no" : "yes", for: "a>b>c", note: i ? "Six months of notice" : "" };
+        const order = ["a", "b", "c"];
+        const ranking = { q: "me-1", set: "a|b|c", order, who, role: "Fisher", why: "", live };
+        atlas.add("responses", `r${i}`, who, ranking);
+      }
+      atlas.group("room:me-1").shown = ["a|b|c"];
+    });
+    for (const [path, name] of [
+      [ROOM, "room"],
+      ["/results", "results"],
+    ] as const) {
+      await as(page, "Ana", path);
+      await expect(page.locator("#main")).toContainText("You (others see “Person");
+      await expectAccessible(page);
+      await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
+    }
   });
   test("the Rank page grid fits and passes the scan", async ({ page }) => {
     await as(page, "Ana", "/rank#rank-me");

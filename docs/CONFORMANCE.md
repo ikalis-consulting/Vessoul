@@ -2,7 +2,7 @@
 
 How the code compares with the [product rules](RULES.md), and what's still undecided.
 
-**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-10`, `A11Y-03`, `ARTI-03`, `CON-04` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
+**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-06`, `DR-10`, `A11Y-03`, `ARTI-03`, `CON-04` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
 
 **On this page:** [Summary](#summary) · [Where the code differs](#where-the-code-differs) · [Every required rule](#every-required-rule) · [Questions to settle](#questions-to-settle)
 
@@ -21,7 +21,7 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 15 | 10 | 3 | 1 | 5 |
+| 34 | 16 | 10 | 2 | 1 | 5 |
 
 The strongest part is protecting answers: who can change one, and when a result can be seen. The weakest is what happens after a "No".
 
@@ -31,7 +31,6 @@ These are the ones to look at first.
 
 | Rule | The rule says | The code does |
 |---|---|---|
-| `DR-06` | Show conditions without names | The "Open conditions" list has no names. The list right below it, and the Results page, show each name beside that person's answer and condition. Only people taking part see this. No warning appears for small groups. |
 | `DR-10` | A random order that stays the same for each person | The Decision room now does this. The Rank page still shows everyone the same order. |
 | `DR-04` | An answer belongs to an exact version | The Decision room ties an answer to the full order. The Rank page ties it only to the first choice, so an answer stands when the places below change. |
 | `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
@@ -53,7 +52,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | `DR-03` | 🟡 Partly | Nobody is sent the order before it's shown. Tested. Organizers can read each entry earlier. See [question 3](#questions-to-settle). | [`view.ts`](../src/atlas/view.ts) |
 | `DR-04` | 🟡 Partly | Works in the Decision room, but not fully on the Rank page. Once someone else has ranked an option, its words can't change. Tested. Earlier rounds show only a count in the Decision room. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `DR-05` | ✅ Met | Refused on the page, the server and the database. Tested. An organizer can mark an entry as a test, which leaves it out of the counts. | [`ownership.ts`](../src/atlas/ownership.ts) |
-| `DR-06` | ❌ Differs | Names appear beside conditions for people taking part. | [`engine.js`](../src/atlas/engine.js) |
+| `DR-06` | ✅ Met | People see each other under an alias. The page warns that wording can give someone away. Tested. | [`view.ts`](../src/atlas/view.ts) |
 | `DR-07` | 🟡 Partly | Counts people who ranked but haven't answered. Can't show people who were invited and never came, because no invite list is kept. | [`accept.ts`](../src/atlas/accept.ts) |
 | `DR-08` | ✅ Met | The three answers look the same. A reason is optional. There are no streaks or countdowns. | [`engine.js`](../src/atlas/engine.js) |
 | `DR-09` | ✅ Met | One function, used by the page and the server. Tested. | [`ranking.js`](../src/atlas/ranking.js) |
@@ -119,12 +118,12 @@ Details that could help someone misuse the site aren't written here. They go to 
 
 ## Questions to settle
 
-Each has a suggested answer. None has been decided.
+Each open question has a suggested answer.
 
 | | Question | Suggestion | Who decides |
 |---|---|---|---|
 | **1** | May guests ask Arti? The rules say yes. The code says no, to protect the owner's AI costs. | Keep it closed and change `ROLE-01`. Guests can still try the example. | IK |
-| **2** | Should people in a group see whose answer is whose? | Keep names beside rankings. Remove them from Live-With answers and conditions. | IK |
+| **2** | Should people in a group see whose answer is whose? | **Decided December 29, 2026:** no. They see an alias. | IK |
 | **3** | Should an organizer see single answers before the reveal? They could work out the result early. | Show organizers only who has finished. | IK |
 | **4** | What does "the first choice lost" mean when the final plan is new? | Record which original option it follows. If none fits, the measure is "Not available". | IK |
 | **5** | Which key and route should every AI call use? `SEC-01` names one secret, and [AGENTS.md](../AGENTS.md) asks for Lovable's gateway. | Pick one route, then correct the other document. | IK |

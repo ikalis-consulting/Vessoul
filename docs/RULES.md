@@ -130,8 +130,8 @@ In the uneven version, the name praises the option and the cost is missing. Peop
 
 | Rule | |
 |---|---|
-| `DES-01` | The look is a warm illustrated atlas on a bookshelf: Zilla Slab headings, Public Sans body, golden-yellow bar, wooden shelf, cream panels. |
-| `DES-02` | Book colors: Maine `#1d4a7c`, Pennsylvania `#a63e25`, Massachusetts `#8b2144`, Washington, D.C. `#2b3946`, New Jersey `#17707a`, Your community `#f1e6cf`. |
+| `DES-01` | The look is an illustrated atlas on a bookshelf in the "Cyberpunk" theme: Outfit throughout, hot pink for the main action, lavender panels by day and navy by night. |
+| `DES-02` | Book colors: Maine `#00e5ff`, Pennsylvania `#ff3d00`, Massachusetts `#ff00c8`, Washington, D.C. `#9000ff`, New Jersey `#00ffcc`, Your community `#ffe600`. |
 | `DES-03` | Reuse existing theme tokens and components. Support light and dark themes. |
 | `DES-04` | Avoid glass effects, gradient text, particles, glowing backgrounds and generic dashboard cards. |
 | `DES-05` | One main action per screen. "Can you live with this?" is the key moment, so give it space. |

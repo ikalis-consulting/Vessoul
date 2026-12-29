@@ -7,8 +7,8 @@
 .lq ul{margin:0 0 12px;padding-left:20px}
 .lq ul li{border:0;padding:2px 0;list-style:disc}
 .lq-ask{display:grid;gap:8px;margin:12px 0}
-.lq-ask input{width:100%;box-sizing:border-box;min-height:44px;font:inherit;padding:8px 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--panel);color:var(--ink)}
+.lq-ask input{width:100%;box-sizing:border-box;min-height:44px;font:inherit;padding:8px 12px;border:1px solid var(--ctl);border-radius:var(--radius);background:var(--panel);color:var(--ink)}
 .lq summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lq-find{margin:10px 0 16px}
 .lq-find p{margin:6px 0 0}
-.lq li button.b{display:inline-block;width:auto;border:1.5px solid var(--ink);border-radius:8px;padding:10px 18px;min-height:44px;margin:0}
+.lq li button.b{display:inline-block;width:auto;border:1.5px solid var(--ink);border-radius:var(--radius);padding:10px 18px;min-height:44px;margin:0}

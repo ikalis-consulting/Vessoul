@@ -46,7 +46,7 @@ export function createAssist(d){
    if(kind=='common')slot[r.key]={st:'ok',data:out,conf:{}};
    else{const by=Object.fromEntries(r.o.map(x=>[x.id,x.l]));const list=out.morphs.map(m=>({...m,l:m.title.slice(0,80),d:m.description.slice(0,700),fromNames:m.from.map(x=>by[x]).filter(Boolean)}));slot[r.key]={st:'ok',list,order:list.map((_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}}
    d.say(kind=='common'?'Arti has sorted what people wrote.':'Arti has drafted three Morphs.')}
-  catch(e){slot[r.key]={st:'err',msg:/sign in/i.test(e?.message||'')?SIGN:/^(This needs|The options changed|Could not read)/.test(e?.message||'')?e.message:'Arti couldn’t do that just now. Nothing was changed. Try again.'}}
+  catch(e){slot[r.key]={st:'err',msg:/sign in/i.test(e?.message||'')?SIGN:/^(This needs|The options changed|Could not read|You’ve used today|Arti has reached)/.test(e?.message||'')?e.message:'Arti couldn’t do that just now. Nothing was changed. Try again.'}}
   finally{busy[kind]=false;d.soon()}};
 
  /* ---------- Ask Arti panel ---------- */

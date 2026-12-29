@@ -8,6 +8,10 @@ export const ARTI_LIMITS = {
   guestTotal: 200,
   /** Questions a day for each signed-in or invited person. */
   memberPerPerson: 30,
+  /** Find common ground and Create a Morph, together: how many a day for each signed-in person. */
+  insightPerPerson: 10,
+  /** The same two tools, a day across everyone. */
+  insightTotal: 200,
   /** Longest question, in characters. */
   questionChars: 500,
   /** Longest answer, in tokens. */
@@ -29,6 +33,8 @@ export const ARTI_TEXT = {
   personal: "You've used today's free questions. Sign in to keep going.",
   busy: 'Arti is busy today. Please try again tomorrow, or sign in.',
   member: 'You’ve used today’s questions. They start again at midnight Eastern time.',
+  insightPersonal: 'You’ve used today’s common ground and Morph requests. They start again at midnight Eastern time.',
+  insightBusy: 'Arti has reached today’s limit for common ground and Morphs. Please try again tomorrow.',
   hidden: "The organizer hasn't shown that result yet.",
   signin: 'Sign in at the top of the page, or open your invite link, to ask Arti.',
 } as const;

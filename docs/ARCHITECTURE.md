@@ -159,13 +159,17 @@ Visitors and signed-in people have no direct access to these tables. Only the se
 | Limit | Value | Set in |
 |---|---|---|
 | Arti questions, per person per day | 30, resets at midnight Eastern | [`arti-limits.ts`](../src/atlas/arti-limits.ts) |
+| Common ground and Morphs together, per person per day | 10, resets at midnight Eastern | [`arti-limits.ts`](../src/atlas/arti-limits.ts) |
+| The same two tools, everyone per day | 200, resets at midnight Eastern | [`arti-limits.ts`](../src/atlas/arti-limits.ts) |
 | Question length | 500 characters | [`arti-limits.ts`](../src/atlas/arti-limits.ts) |
 | Answer length | 300 tokens | [`arti-limits.ts`](../src/atlas/arti-limits.ts) |
 | Local question drafts, per account per day | 10, resets at midnight UTC | [`api/arti-questions.ts`](../src/routes/api/arti-questions.ts) |
-| Saves per minute | 120 signed in, 40 joined by link | [`atlas.functions.ts`](../src/lib/atlas.functions.ts) |
+| Saves per minute | 120 signed in, 40 joined by link | [`atlas.server.ts`](../src/lib/atlas.server.ts) |
 | People per invite link | 200 | [`0006_atlas_join_without_email.sql`](../drizzle/migrations/0006_atlas_join_without_email.sql) |
 | Smallest group result | 3 people | [`view.ts`](../src/atlas/view.ts) |
 | Options in a Decision room | 6 | [`engine.js`](../src/atlas/engine.js) |
+
+If a daily AI counter or the save counter can't be read, the request is refused.
 
 `arti-limits.ts` also holds guest limits. They're unused, because guests can't ask Arti today.
 

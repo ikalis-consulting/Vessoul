@@ -53,7 +53,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | `DR-01` | ✅ Met | Counts only an explicit answer. Missing answers have their own count. Tested. | [`accept.ts`](../src/atlas/accept.ts) |
 | `DR-02` | ⬜ Not built | Open conditions are listed above the counts, but nobody is asked to answer them. | [`engine.js`](../src/atlas/engine.js) |
 | `DR-03` | 🟡 Partly | Nobody is sent the order before it's shown. Tested. Organizers can read each entry earlier. See [question 3](#questions-to-settle). | [`view.ts`](../src/atlas/view.ts) |
-| `DR-04` | 🟡 Partly | Works in the Decision room, but not fully on the Rank page. Earlier rounds show only a count in the Decision room. | [`engine.js`](../src/atlas/engine.js) |
+| `DR-04` | 🟡 Partly | Works in the Decision room, but not fully on the Rank page. Once someone else has ranked an option, its words can't change. Tested. Earlier rounds show only a count in the Decision room. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `DR-05` | ✅ Met | Refused on the page, the server and the database. Tested. An organizer can mark an entry as a test, which leaves it out of the counts. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `DR-06` | ❌ Differs | Names appear beside conditions for people taking part. | [`engine.js`](../src/atlas/engine.js) |
 | `DR-07` | 🟡 Partly | Counts people who ranked but haven't answered. Can't show people who were invited and never came, because no invite list is kept. | [`accept.ts`](../src/atlas/accept.ts) |
@@ -100,7 +100,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | `SEC-02` | ❔ Not checked | This happens in Lovable, outside the code. | |
 | `SEC-03` | 🟡 Partly | Same gap as `ARTI-02`. | [`arti-insight.server.ts`](../src/lib/arti-insight.server.ts) |
 | `SEC-04` | ✅ Met | Guest questions are refused before anything is loaded. | [`api/arti.ts`](../src/routes/api/arti.ts) |
-| `SEC-05` | 🟡 Partly | Arti's question counter refuses when it can't be read. Limits are set in several files. | [Limits](ARCHITECTURE.md#limits) |
+| `SEC-05` | 🟡 Partly | Every AI tool has a daily limit. AI and save counters refuse when they can't be read. Limits are still set in several files. | [Limits](ARCHITECTURE.md#limits) |
 | `SEC-06` | ✅ Met | Logs hold error types only. Chats aren't saved. | [`api/arti.ts`](../src/routes/api/arti.ts) |
 | `SEC-07` | ✅ Met | Joining by link asks for a name or initials and an optional role. No email. | [`join.js`](../src/atlas/join.js) |
 | `SEC-08` | ✅ Met | The example has its own data and is never saved. Tested. | [`demo-data.ts`](../src/atlas/demo-data.ts) |

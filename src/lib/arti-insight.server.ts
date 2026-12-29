@@ -4,6 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import { recordSchemas } from '@/atlas/records';
 import { groupOrder } from '@/atlas/ranking.js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
+import { ARTI_TEXT, artiDay } from '@/atlas/arti-limits';
+import { giveBackInsight, reserveInsight } from './arti-access.server';
 
 export async function signedIn(request: Request): Promise<string | null> {
   const header = request.headers.get('authorization') ?? '';
@@ -106,9 +108,20 @@ Leading option${top.length > 1 ? 's, tied' : ''}: ${top.join(' and ')}
 What each person wrote:
 ${said.join('\n')}
 </group_record>`;
-  const result = await streamMessage({ model: 'anthropic/claude-sonnet-5-6', max_tokens: 3000, system: req.kind === 'common' ? COMMON : MORPH, messages: [{ role: 'user', content: record }] });
+  // Counted here, after every free check and right before the paid call. If the counter cannot be read, nothing is sent.
+  const day = artiDay();
+  let state;
+  try { state = await reserveInsight(account, day); } catch { console.error('Arti insight counter unavailable'); throw new InsightError('Arti is unavailable. Try again later.', 503); }
+  if (state !== 'ok') throw new InsightError(state === 'personal' ? ARTI_TEXT.insightPersonal : ARTI_TEXT.insightBusy, 429);
   let text = '';
-  for await (const event of result) { if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') text += event.delta.text; }
+  try {
+    const result = await streamMessage({ model: 'anthropic/claude-sonnet-5-6', max_tokens: 3000, system: req.kind === 'common' ? COMMON : MORPH, messages: [{ role: 'user', content: record }] });
+    for await (const event of result) { if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') text += event.delta.text; }
+  } catch (error) {
+    // An answer that started has been paid for, so it stays counted even if it broke off or cannot be read.
+    if (!text) await giveBackInsight(account, day);
+    throw error;
+  }
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
   let json: unknown;
   try { json = JSON.parse(text.slice(a, b + 1)); } catch { throw new InsightError('Arti’s answer could not be read. Try again.', 502); }

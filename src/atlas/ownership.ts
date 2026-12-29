@@ -60,3 +60,21 @@ export function saveRefusal(collection:Category,signedIn:boolean,existing:{owner
  if(record(l)&&canonical(l)!==canonical(live(existing?.data)))return 'A Live-With answer can be given once the group result is showing.';
  return null;
 }
+
+const WORDS='Someone has already ranked this, so its words cannot be changed or removed. Add a new option instead. That starts a new round, and everyone is asked again.';
+/** Why a rewording is refused, or null when it is allowed. `others`: rankings by other people that use this entry.
+ *  Answers are tied to option ids, so the words behind an id must not change once someone else has ranked them. */
+export function wordsLocked(collection:Category,id:string,before:unknown,next:unknown,others:readonly unknown[]):string|null {
+ const words=(v:unknown)=>{const r=record(v);if(!r)return canonical(null);const {at:_at,...rest}=r;return canonical(rest)};
+ if(collection==='options'||collection==='questions'){
+  const uses=others.some(o=>{const r=record(o);if(!r)return false;return collection==='questions'?r['q']===`u-${id}`:Array.isArray(r['order'])&&r['order'].includes(id)});
+  return uses&&words(before)!==words(next)?WORDS:null;
+ }
+ // A board may gain, drop or reorder options. Only the wording of one that someone ranked is fixed.
+ if(collection==='lists'){
+  const own=(v:unknown)=>record(record(v)?.['own'])??{},was=own(before),will=own(next);
+  const ranked=new Set(others.flatMap(o=>{const r=record(o);return r&&r['list']===id?Object.keys(record(r['n'])??{}):[]}));
+  return [...ranked].some(k=>was[k]!==will[k])?WORDS:null;
+ }
+ return null;
+}

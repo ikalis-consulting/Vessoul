@@ -6,7 +6,8 @@ import { entryGroup, entryRound, inviteOnly } from './ownership';
 export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean;offered_to?:string|null};
 export type RawAtlas={responses:RawRow[];ranks:RawRow[];options:RawRow[];questions:RawRow[];lists:RawRow[]};
 export type GroupRow={id:string;closed_at:string|null;shown:string[]};
-export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean};
+/** `alias`: this person's number in the group, on entries whose round is shown. `name`: the real name, for the group's organizers only. */
+export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean;alias?:number;name?:string};
 export type LiveCounts={total:number;yes:number;but:number;no:number;unanswered:number};
 /** `full`: this reader is sent every entry in the round, not only totals. */
 export type RoundSummary={count:number;full?:boolean;order?:{id:string;place:number;avg:number}[];live?:LiveCounts};
@@ -56,6 +57,7 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
  const group=(id:string):GroupView=>out.groups[id]??={closed:!!state.get(id)?.closed_at,shown:state.get(id)?.shown??[],organizer:!!viewer&&organizerOf.has(id),member:member.has(id),rounds:{}};
  for(const g of groups)group(g.id);
  for(const id of member)group(id);
+ const alias=aliases(raw,state);
  const counted:Record<string,{collection:'responses'|'ranks';rows:Ranked[]}>={};
  for(const c of ['responses','ranks'] as const)for(const r of raw[c]){
   if(r.data===null)continue;

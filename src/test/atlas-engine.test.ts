@@ -1,0 +1,252 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryAtlas } from "./support/memory-atlas";
+import { click, open, settle, text, type, unmount } from "./support/mount";
+import { CAT, START } from "@/atlas/catalog.js";
+import { optionOrder } from "@/atlas/option-order";
+
+const BOARD = "rank:ME";
+const opts = START["ME"]!;
+const round = [...opts].sort().join("|");
+/** One person's places on the Maine board, first to last. */
+const places = (order: string[]) => Object.fromEntries(order.map((id, i) => [id, i + 1]));
+const reversed = [...opts].reverse();
+
+let atlas: MemoryAtlas;
+beforeEach(() => {
+  atlas = new MemoryAtlas();
+  sessionStorage.clear();
+});
+afterEach(() => {
+  unmount();
+  vi.restoreAllMocks();
+});
+
+describe("Rank page with more than ten people", () => {
+  beforeEach(() => {
+    // Ten people rank one way. Twelve more, who joined later, rank the opposite way.
+    for (let i = 0; i < 22; i++)
+      atlas.add(
+        "ranks",
+        `r${i}`,
+        `p${i}`,
+        { list: "ME", who: `P${i}`, n: places(i < 10 ? opts : reversed) },
+        i + 1,
+      );
+    atlas.group(BOARD).shown = [round];
+  });
+
+  it("works out the group's first choice from everyone, as the server does", async () => {
+    const server = atlas.view("p0").groups[BOARD]!.rounds[round]!;
+    expect(server.count).toBe(22);
+    expect(server.order![0]!.id).toBe(reversed[0]);
+    await open(atlas, "p0", "/rank#rank-me");
+    expect(text("#standing")).toContain("22 people have finished");
+    expect(text("#standing .tally")).toBe(CAT[reversed[0]!]!.t);
+    expect(text("#main")).toContain("Showing 10 of 22 people. The result counts everyone.");
+  });
+
+  it("shows a late joiner their own column and counts their Live-With answer", async () => {
+    await open(atlas, "p21", "/rank#rank-me");
+    const box = '[data-w="r21:live"]';
+    expect(document.querySelector<HTMLSelectElement>(box)?.disabled).toBe(false);
+    type(box, "yes", "change");
+    await settle();
+    expect(atlas.view("p21").groups[BOARD]!.rounds[round]!.live!.yes).toBe(1);
+  });
+});
+
+describe("Rank page after an option is removed from the board", () => {
+  const kept = opts.slice(0, 3);
+  beforeEach(() => {
+    atlas.add("lists", "ME", "boss", { q: "", opts: kept, own: {} });
+    atlas.add("ranks", "r1", "p1", { list: "ME", who: "Ana", n: places(opts) });
+  });
+  const counted = () =>
+    atlas.view("p1").groups[BOARD]?.rounds[[...kept].sort().join("|")]?.count ?? 0;
+
+  it("does not say an outdated ranking is done", async () => {
+    await open(atlas, "p1", "/rank#rank-me");
+    expect(counted()).toBe(0);
+    expect(text('[data-st="r1"]')).not.toBe("Done");
+  });
+
+  it("counts the person again once they rank the new set", async () => {
+    await open(atlas, "p1", "/rank#rank-me");
+    for (const [i, id] of kept.entries()) type(`[data-n1="r1:${id}"]`, String(i + 1));
+    await settle();
+    expect(counted()).toBe(1);
+  });
+});
+
+describe("Saves that fail", () => {
+  const why = '[data-w="r1:why"]';
+  beforeEach(() => atlas.add("ranks", "r1", "p1", { list: "ME", who: "Ana", n: places(opts) }));
+  const saved = () => atlas.row("ranks", "r1")!.data as { why?: string; who?: string };
+
+  it("never replaces a newer answer when Try again is pressed", async () => {
+    await open(atlas, "p1", "/rank#rank-me");
+    atlas.failNextWrites = 1;
+    type(why, "first try", "change");
+    await settle();
+    type(why, "newer answer", "change");
+    await settle();
+    expect(saved().why).toBe("newer answer");
+    document.querySelector<HTMLElement>('#status [data-a="retry"]')?.click();
+    await settle();
+    expect(saved().why).toBe("newer answer");
+  });
+
+  it("sends every failed change again, not only the last", async () => {
+    await open(atlas, "p1", "/decision-room#me-1");
+    atlas.add("responses", "a1", "p1", {
+      q: "me-1",
+      set: "a|b|c",
+      order: ["a", "b", "c"],
+      who: "Ana",
+      role: "",
+      why: "",
+    });
+    atlas.add("responses", "a2", "p1", {
+      q: "me-2",
+      set: "a|b|c",
+      order: ["a", "b", "c"],
+      who: "Ana",
+      role: "",
+      why: "",
+    });
+    await open(atlas, "p1", "/results");
+    atlas.failNextWrites = 2;
+    click('[data-a="del"][data-v="a1"]');
+    click('[data-a="del"][data-v="a2"]');
+    await settle();
+    expect(atlas.raw.responses).toHaveLength(2);
+    click('#status [data-a="retry"]');
+    await settle();
+    expect(atlas.raw.responses).toHaveLength(0);
+    expect(text("#status")).toBe("");
+  });
+});
+
+describe("Decision room", () => {
+  const cards = () =>
+    [...document.querySelectorAll<HTMLElement>(".op[data-a=pick]")].map((e) => e.dataset["v"]);
+
+  it("keeps each person's option order after a reload (DR-10)", async () => {
+    // A question with six options, so a fresh shuffle would almost never repeat by luck.
+    for (const l of ["D", "E", "F"])
+      atlas.add("options", `x${l}`, "boss", { q: "me-1", l, from: [] });
+    await open(atlas, null, "/decision-room#me-1");
+    const first = cards();
+    expect(first).toHaveLength(6);
+    for (let i = 0; i < 3; i++) {
+      await open(atlas, null, "/decision-room#me-1");
+      expect(cards()).toEqual(first);
+    }
+  });
+
+  it("gives different people different orders", async () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      sessionStorage.clear();
+      await open(atlas, null, "/decision-room#me-1");
+      seen.add(cards().join());
+    }
+    expect(seen.size).toBeGreaterThan(1);
+  });
+});
+
+describe("A shared device", () => {
+  it("leaves nothing of the last person for the next one after they sign out", async () => {
+    await open(atlas, "p1", "/decision-room#me-1");
+    for (const id of ["a", "b", "c"]) click(`.op[data-v="${id}"]`);
+    type("#who", "Ana");
+    click('[data-a="submit"]');
+    await settle();
+    expect(text("#rank")).toContain("Your ranking is in.");
+    await open(atlas, null, "/decision-room#me-1", { reload: false });
+    await open(atlas, "p2", "/decision-room#me-1", { reload: false });
+    expect(text("#rank")).not.toContain("Your ranking is in.");
+    expect(document.querySelectorAll(".op")).toHaveLength(3);
+    expect(document.querySelector<HTMLInputElement>("#who")!.value).toBe("");
+  });
+
+  it("keeps a visitor's picks when they sign in", async () => {
+    await open(atlas, null, "/decision-room#me-1");
+    click('.op[data-v="b"]');
+    await open(atlas, "p1", "/decision-room#me-1", { reload: false });
+    expect(document.querySelector('.op[data-v="b"]')!.getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+describe("Option order", () => {
+  it("puts each option first about equally often", () => {
+    const ids = ["a", "b", "c", "d"];
+    const first: Record<string, number> = {};
+    for (let i = 0; i < 4000; i++) {
+      const top = optionOrder("me-1", ids, `person-${i}`)[0]!;
+      first[top] = (first[top] ?? 0) + 1;
+    }
+    for (const id of ids) expect(Math.abs(first[id]! - 1000)).toBeLessThan(150);
+  });
+});
+
+describe("Results", () => {
+  it("says so when saved answers could not be loaded", async () => {
+    atlas.failLoads = true;
+    await open(atlas, null, "/results");
+    expect(text("#main")).toContain("could not be loaded");
+  });
+});
+
+describe("The 3-minute challenge", () => {
+  const next = () => click('#demostep + .row [data-a="dm"]:last-child');
+  const rank = (...ids: string[]) =>
+    ids.forEach((id) => click(`[data-a="dmpick"][data-v="demo-${id}"]`));
+
+  it("keeps the others sealed until the visitor ranks, then shows whose ranking broke the tie", async () => {
+    await open(atlas, null, "/example");
+    next();
+    expect(text("#demostep")).toContain("Ranking sealed");
+    expect(text("#demostep")).not.toContain("I work late");
+    rank("a", "c", "b");
+    click('[data-a="dmseal"][data-v="mine"]');
+    expect(text(".turn")).toContain("You broke a tie");
+    expect(text(".turn")).toContain("“Free overnight parking” in front");
+    next();
+    expect(text("#demostep")).not.toContain("The whole table");
+    click('[data-a="dmlive"][data-v="no"]');
+    expect(text(".turn")).toContain("You ranked this plan first");
+    expect(text("#demostep .tally")).toBe("3 of 5");
+  });
+
+  it("counts the visitor only inside the example, and saves nothing (SEC-08)", async () => {
+    await open(atlas, "p1", "/example");
+    next();
+    rank("a", "b", "c");
+    click('[data-a="dmseal"][data-v="mine"]');
+    next();
+    click('[data-a="dmlive"][data-v="yes"]');
+    await settle();
+    expect(text("#demostep .tally")).toBe("4 of 5");
+    expect(Object.values(atlas.raw).flat()).toHaveLength(0);
+  });
+
+  it("never counts a visitor who would rather not say as a yes (DR-01)", async () => {
+    await open(atlas, null, "/example");
+    next();
+    rank("b", "a", "c");
+    click('[data-a="dmseal"][data-v="mine"]');
+    next();
+    click('[data-a="dmlive"][data-v="skip"]');
+    expect(text("#demostep .tally")).toBe("3 of 5");
+    expect(text("#demostep .lsum")).toContain("1 not answered");
+  });
+
+  it("can be read without answering", async () => {
+    await open(atlas, null, "/example");
+    next();
+    click('[data-a="dmseal"][data-v="watch"]');
+    for (let i = 0; i < 4; i++) next();
+    expect(text("#dsh")).toBe("7. Ask again");
+  });
+});

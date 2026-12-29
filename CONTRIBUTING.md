@@ -48,14 +48,14 @@ flowchart LR
 
 Merging doesn't change the live site. Lovable [syncs the code but never publishes it](https://docs.lovable.dev/integrations/git-sync-overview), so you always get to look first.
 
-Every pull request runs the unit tests, the type check and a full build. A red mark means don't merge yet.
+Every pull request runs the unit tests, the browser tests, the type check and a full build. See [Testing](TESTING.md). A red mark means don't merge yet.
 
 ## Reporting a change
 
 The pull request form asks for the `WORK-05` report. A good one looks like this:
 
 > **Changed:** The Decision room keeps each person's option order after a reload (`DR-10`).
-> **Files:** `src/atlas/engine.js`, `src/atlas/steady.ts`
+> **Files:** `src/atlas/engine.js`, `src/atlas/option-order.ts`
 > **Passed:** Unit tests. Signed out at 390 and 1440 px, both themes.
 > **Untested:** As an organizer. I had no organizer account.
 > **Open question:** Should the Rank page shuffle too?

@@ -2,7 +2,7 @@
 // from what they do. Nothing is saved: the state lives in memory and is gone when the page closes.
 import { DEMO } from "./demo-data";
 import { IDS, SEAT, common, everyRanking, play, surprise, without } from "./demo-play";
-import { orderSeed, steadyOrder } from "./steady";
+import { optionOrder } from "./option-order";
 
 const STEPS = [
   "The disagreement",
@@ -37,8 +37,6 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
   const dm = () => {
     const s = S();
     s.dm ??= blank();
-    // Each visitor sees the cards in their own order, and it stays the same for them.
-    s.dmOrder ??= steadyOrder(IDS, "demo", orderSeed());
     return s.dm;
   };
   const state = (m) => ({
@@ -72,7 +70,12 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
 
   const disagreement = (m) =>
     `<p>A town centre has too few parking spaces in the evening. There are three plans, and each one costs somebody something.</p>
-    <div class="ops" style="margin-top:16px">${(S().dmOrder || IDS).map((id) => `<div class="op still"><strong style="grid-column:1/-1">${esc(label[id])}</strong>${optionFacts(byId[id])}</div>`).join("")}</div>
+    <div class="ops" style="margin-top:16px">${optionOrder("demo", IDS)
+      .map(
+        (id) =>
+          `<div class="op still"><strong style="grid-column:1/-1">${esc(label[id])}</strong>${optionFacts(byId[id])}</div>`,
+      )
+      .join("")}</div>
     <h3 style="margin-top:24px">Five chairs, one empty</h3>
     <p style="margin-top:6px">Four people have ranked the plans. The future tenant’s chair is empty. Picture yourself moving into one of the new homes, then take it.</p>${table(m)}`;
 
@@ -90,7 +93,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       left = IDS.length - n;
     return `<h3>${n === 0 ? "Tap your first choice" : left ? `Now your ${["", "second", "third"][n]} choice` : "That’s your order"}</h3>
       <p class="soft" style="margin-top:6px">Tap a plan again to take it back. The other four rankings stay sealed until yours is in, so nobody sways you.</p>
-      <div class="ops">${(S().dmOrder || IDS)
+      <div class="ops">${optionOrder("demo", IDS)
         .map((id) => {
           const i = m.pick.indexOf(id);
           return `<button class="op" data-a="dmpick" data-v="${id}" aria-pressed="${i >= 0}" aria-label="${esc(label[id])}${i >= 0 ? `, ranked ${i + 1}` : ", not ranked"}"><b>${i >= 0 ? i + 1 : ""}</b><strong>${esc(label[id])}</strong>${optionFacts(byId[id])}</button>`;

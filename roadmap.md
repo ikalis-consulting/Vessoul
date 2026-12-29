@@ -53,7 +53,7 @@
 
 ## Left open after the polish pass (29 Dec)
 - [ ] See the "Saved before accounts existed" and "Saved by someone else" labels in the running app (needs a group whose result is shown; not done on live data)
-- [ ] Several failed saves in a row: only the last one is retried by "Try again"
+- [x] Several failed saves in a row: "Try again" now sends every one of them (audit, 29 Dec)
 - [ ] Phone home page: the shelf still starts below the first screen
 
 ## Requests of 29 Dec, 16:16
@@ -112,3 +112,25 @@
 - [x] Arti answers only signed-in or invited people; visitors are told how to sign in.
 - [x] Ranking or answering first no longer makes anyone an organizer.
 - [x] Linking an old entry gives the same answer whether or not the email has an account.
+
+# Next, proposed by the audit of Dec 29
+None of these has started. The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and ideas are in docs/RESEARCH.md.
+
+**Owner first.** These need a decision, not code.
+- [ ] Settle questions 1 to 3 in docs/CONFORMANCE.md: guests and Arti, names beside answers, organizers seeing entries early.
+- [ ] Run one real, low-stakes decision with 4 to 6 people, using docs/PILOT.md. What happens there should reorder everything below.
+
+**Then build, in this order.** Effort: S is under a day, M a few days, L longer.
+
+| | Work | Why now | Where | Effort | Waits for |
+|---|---|---|---|---|---|
+| 1 | Send conditions without names (`DR-06`) | People soften a "No" when their name is on it | `view.ts`, `engine.js` | S | Question 2 |
+| 2 | Finish the security items sent to the owner | They come before inviting real people | Sent privately | S | Owner's yes |
+| 3 | A decision owner who answers each condition in writing (`DR-02`) | The biggest gap between the promise and the app | `records.ts`, `ownership.ts`, `engine.js`, database | M | Database change in Lovable |
+| 4 | Test the database's copy of the saving rules | They exist three times, and one copy has no tests | `drizzle/`, `ownership.ts` | M | A separate test database |
+| 5 | Let people rank again after a board's options change | Someone can be locked out of the new round | `ownership.ts`, database | M | Database change in Lovable |
+| 6 | Show what earlier rounds decided, and a one-page record | Results vanish into a count | `engine.js`, `view.ts` | M | Item 3 |
+| 7 | Load one group at a time | One save makes every open page reload everything | `atlas.server.ts`, `storage.ts` | M | Before large groups |
+| 8 | Move pages out of `engine.js` one at a time | Every page is in one hard-to-read file | `engine.js` | L | Each page's next real change |
+
+**Not now:** VVorld, collective memory, a survey studio and more analytics. Each needs finished decisions first.

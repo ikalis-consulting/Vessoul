@@ -1,20 +1,31 @@
 # Changelog
 
-The main changes to the app, the documentation and the rules. For every code change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
+Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
 
-## 2026-12-29: a playable example
+## 2026-12-29: audit, fixes and tests
 
-### Added
+### Fixed
 
-- **Take the empty chair.** The [example](https://ikalis.site/example) used to be a slideshow. Now you rank the plans yourself, break a real tie, say whether you can live with the result, and choose a change to the plan. Every number comes from the app's own ranking and counting functions.
-- **Automatic app checks.** Each pull request runs the unit tests, the type check and a full build.
+- The Rank page works out results from everyone, not only the first ten people.
+- A ranking made before an option was removed no longer says "Done", and counts again once the person re-ranks.
+- "Try again" never replaces a newer answer, and sends every change that failed.
+- Signing out clears the last person's picks, name and Arti chat from the page.
+- Option cards keep their order for each person after a reload (`DR-10`).
+- Results says when saved answers couldn't be loaded, and is kept out of search engines (`PAGE-01`).
+- The bars in the fictional example are visible again.
 
 ### Changed
 
-- Cards in the Decision room keep their random order when you reload (`DR-10`).
-- Real questions no longer show made-up people. The button opens the example instead (`CON-04`).
-- `/results` is kept out of search engines and the sitemap (`PAGE-01`).
+- **Take the empty chair.** The [3-minute challenge](https://ikalis.site/example) used to be a slideshow. Now you rank three plans, break a real tie, say whether you can live with the result, and put a changed plan to the group. Nothing is saved.
+- Real questions no longer show made-up people. The button opens the challenge instead (`CON-04`).
 - Arti's drafts are labeled "Draft by Arti" (`ARTI-03`).
+- The home page's opening words arrive with the first HTML, before any script runs.
+- County data loads only when needed. The atlas script is 41% smaller on the home page.
+
+### Added
+
+- Engine tests, browser tests and a workflow that runs them on every pull request. See [Testing](TESTING.md).
+- [Project context](docs/PROJECT_CONTEXT.md), [Feature status](docs/FEATURE_STATUS.md), [Known issues](docs/KNOWN_ISSUES.md), [Decision log](docs/DECISION_LOG.md), [Research](docs/RESEARCH.md), [Prompt library](docs/PROMPT_LIBRARY.md) and `CLAUDE.md`.
 
 ## 2026-12-29: documentation set
 

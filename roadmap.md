@@ -73,3 +73,9 @@
 - [x] Prompt 1: county finder, ready-made questions, "Edit and use", closed-book fix; six checks pass in the preview.
 - [x] Prompt 2: Arti drafts three county questions on the owner's own Anthropic key; signed-in accounts only, 10 a day; checked in the preview.
 - [x] Removed the "VESSOUL Community Atlas" line above the home page headline (owner's request, 16:39).
+
+## Home hero and bookshelf (29 Dec, 16:41)
+- [x] New hero: headline, sentence, two buttons, open book with the Maine waterfront question; books start on the first desktop screen.
+- [x] Motion only on choosing a book or turning a page, under 400 ms; cover loops stopped.
+- [ ] Second round (owner's plan): ranking cards with up and down buttons, and the Choose → Rank → Reveal → Live with it → Improve stepper. Not started; waits on the owner's go-ahead.
+- [ ] 21st.dev Bookshelf and Book Flip component prompts were not pasted, so the existing shelf and book were adapted instead.

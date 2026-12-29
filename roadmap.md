@@ -71,4 +71,5 @@
 
 ## Local questions on the map (29 Dec, 16:28)
 - [x] Prompt 1: county finder, ready-made questions, "Edit and use", closed-book fix; six checks pass in the preview.
-- [ ] Prompt 2: Arti drafts for a county. Waiting on the owner (key, and whether to use their own Claude key or the built-in route the project uses for Arti).
+- [x] Prompt 2: Arti drafts three county questions on the owner's own Anthropic key; signed-in accounts only, 10 a day; checked in the preview.
+- [x] Removed the "VESSOUL Community Atlas" line above the home page headline (owner's request, 16:39).

@@ -40,4 +40,5 @@ use the editor.
 - A saver is a signed-in account or a participant who joined by invite link; whoIs (src/lib/atlas.server.ts) decides which, and the page's word is never taken for it. A participant is a row in atlas_participants, proved by a return-link key kept in an HttpOnly, SameSite=None, Partitioned cookie (src/lib/atlas-join.server.ts); Supabase anonymous sign-in stays off.
 - Invite and return links are random keys stored only as SHA-256 hashes (src/atlas/tokens.ts) and travel in the URL fragment, so they never reach server logs.
 - New atlas interface code lives beside the engine (src/atlas/assist.js) and receives the engine's helpers through createAssist, so the imported engine stays small to patch.
+- County facts and ready-made local questions live in src/local, supplied by the owner and copied in unchanged; the Map page calls them from the engine, and a visitor's location is used only in the browser, never sent, saved or logged.
 - DESIGN.md at the project root is the token and component reference; new styles use its CSS variables only.

@@ -68,3 +68,7 @@
 - [x] Database: measured; no database credits recorded in 14 days, 12 MB, all queries under 1 ms on average. Nothing changed.
 - [ ] Guide: "Documentation" menu item opens the Guide (answered); still needs the src/guide folder.
 - [x] Sitemap added at /sitemap.xml and named in robots.txt (reaches the live site on the next publish).
+
+## Local questions on the map (29 Dec, 16:28)
+- [x] Prompt 1: county finder, ready-made questions, "Edit and use", closed-book fix; six checks pass in the preview.
+- [ ] Prompt 2: Arti drafts for a county. Waiting on the owner (key, and whether to use their own Claude key or the built-in route the project uses for Arti).

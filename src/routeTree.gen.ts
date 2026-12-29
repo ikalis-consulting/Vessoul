@@ -21,6 +21,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiArtiRouteImport } from './routes/api/arti'
 import { Route as ApiArtiInsightRouteImport } from './routes/api/arti-insight'
 import { Route as ApiArtiQuestionsRouteImport } from './routes/api/arti-questions'
+import { Route as ApiPublicArtiCleanupRouteImport } from './routes/api/public/arti-cleanup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const ApiArtiQuestionsRoute = ApiArtiQuestionsRouteImport.update({
   path: '/api/arti-questions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicArtiCleanupRoute = ApiPublicArtiCleanupRouteImport.update({
+  id: '/api/public/arti-cleanup',
+  path: '/api/public/arti-cleanup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
+  '/api/public/arti-cleanup': typeof ApiPublicArtiCleanupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
+  '/api/public/arti-cleanup': typeof ApiPublicArtiCleanupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
+  '/api/public/arti-cleanup': typeof ApiPublicArtiCleanupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/api/arti'
     | '/api/arti-insight'
     | '/api/arti-questions'
+    | '/api/public/arti-cleanup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/arti'
     | '/api/arti-insight'
     | '/api/arti-questions'
+    | '/api/public/arti-cleanup'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/arti'
     | '/api/arti-insight'
     | '/api/arti-questions'
+    | '/api/public/arti-cleanup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   ApiArtiRoute: typeof ApiArtiRoute
   ApiArtiInsightRoute: typeof ApiArtiInsightRoute
   ApiArtiQuestionsRoute: typeof ApiArtiQuestionsRoute
+  ApiPublicArtiCleanupRoute: typeof ApiPublicArtiCleanupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiArtiQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/arti-cleanup': {
+      id: '/api/public/arti-cleanup'
+      path: '/api/public/arti-cleanup'
+      fullPath: '/api/public/arti-cleanup'
+      preLoaderRoute: typeof ApiPublicArtiCleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiArtiRoute: ApiArtiRoute,
   ApiArtiInsightRoute: ApiArtiInsightRoute,
   ApiArtiQuestionsRoute: ApiArtiQuestionsRoute,
+  ApiPublicArtiCleanupRoute: ApiPublicArtiCleanupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

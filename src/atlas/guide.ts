@@ -1,23 +1,61 @@
 import {supabase} from '@/integrations/supabase/client';
+import {ARTI_LIMITS,ARTI_TEXT} from './arti-limits';
 export type GuideTurn={role:'user'|'assistant';content:string;seal?:string};
+export type ArtiPlace={page:string;book?:string;q?:string;board?:string;example?:boolean};
 // The server ends each complete answer with this mark and a seal; the seal goes back with that answer on the next question.
 const MARK='\u001e';
-export async function bearer(){const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error('Sign in to ask Arti.');return token}
-export async function sampleGuide(conversation:{mode?:'guide'|'ask';context:string;messages:GuideTurn[]},options:{onText:(chunk:{text:string})=>void}){
- const token=await bearer();
- const response=await fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(conversation)});
- if(response.status===401)throw new Error('Sign in to ask Arti.');
- if(response.status===409)throw new Error('Start over');
- if(!response.ok||!response.body)throw new Error('Arti unavailable');
+/** For the tools that still need an account: common ground, Morphs and county drafts. */
+export async function bearer(){const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error('Sign in to use this.');return token}
+const auth=async():Promise<Record<string,string>>=>{try{return{Authorization:`Bearer ${await bearer()}`}}catch{return{}}};
+export class ArtiError extends Error{constructor(public code:string){super(code)}}
+
+/* Questions left today, as the server last reported it. */
+export const artiQuota:{left:number|null;limit:number|null}={left:null,limit:null};
+const leftLine=()=>artiQuota.left===null?'':`${artiQuota.left} of ${artiQuota.limit} questions left today.`;
+const paint=()=>{if(typeof document!=='undefined')document.querySelectorAll('[data-artileft]').forEach(e=>{e.textContent=leftLine()})};
+export const artiNote=()=>`<p class="soft artinote">${ARTI_TEXT.near} <span data-artileft>${leftLine()}</span></p>`;
+export const ARTI_MAX=ARTI_LIMITS.questionChars;
+export async function artiStatus(){
+ try{const r=await fetch('/api/arti',{headers:await auth()});if(!r.ok)return;const b=await r.json() as {left?:unknown;limit?:unknown};if(typeof b.left==='number'&&typeof b.limit==='number'){artiQuota.left=b.left;artiQuota.limit=b.limit;paint()}}catch{/* the hint is optional */}
+}
+/** What to tell the asker when a question fails. Their typed question always stays in the box. */
+export function artiMessage(error:unknown):string{
+ const code=error instanceof ArtiError?error.code:'';
+ return code==='personal'?ARTI_TEXT.personal:code==='busy'?ARTI_TEXT.busy:code==='member'?ARTI_TEXT.member
+  :code==='restart'?'This conversation can’t be continued. Start over to keep going.'
+  :code==='long'?`Keep your question under ${ARTI_MAX} characters.`
+  :code==='human'?'We couldn’t confirm you’re not a bot. Please try again.'
+  :'Arti couldn’t answer that. Your question is still in the box, so you can send it again.';
+}
+
+// Bot protection: Cloudflare Turnstile, which shows nothing unless the visit looks suspicious.
+type Turnstile={render:(el:HTMLElement,o:Record<string,unknown>)=>string;remove:(id:string)=>void};
+let loading:Promise<Turnstile>|null=null;
+const turnstile=()=>loading??=new Promise<Turnstile>((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{const t=(window as unknown as {turnstile?:Turnstile}).turnstile;if(t)ok(t);else no(new ArtiError('human'))};s.onerror=()=>{loading=null;no(new ArtiError('human'))};document.head.appendChild(s)});
+async function humanToken(siteKey:string):Promise<string>{
+ const t=await turnstile(),box=document.createElement('div');box.className='artihuman';document.body.appendChild(box);
+ return new Promise<string>((ok,no)=>{let id='';const end=()=>{clearTimeout(timer);try{t.remove(id)}catch{/* already gone */}box.remove()};const timer=setTimeout(()=>{end();no(new ArtiError('human'))},90_000);
+  id=t.render(box,{sitekey:siteKey,appearance:'interaction-only',callback:(token:string)=>{end();ok(token)},'error-callback':()=>{end();no(new ArtiError('human'))}})});
+}
+
+export async function sampleGuide(conversation:{mode?:'guide'|'ask';at:ArtiPlace;messages:GuideTurn[]},options:{onText:(chunk:{text:string})=>void}){
+ const send=async(human?:string)=>fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',...await auth()},body:JSON.stringify(human?{...conversation,human}:conversation)});
+ let response=await send();
+ if(response.status===403){const b=await response.json().catch(()=>null) as {siteKey?:unknown}|null;if(typeof b?.siteKey!=='string')throw new ArtiError('human');response=await send(await humanToken(b.siteKey))}
+ if(!response.ok){const b=await response.json().catch(()=>null) as {code?:unknown;left?:unknown}|null;if(typeof b?.left==='number'){artiQuota.left=b.left;paint()}throw new ArtiError(typeof b?.code==='string'?b.code:'off')}
+ if(!response.body)throw new ArtiError('off');
+ const left=Number(response.headers.get('X-Arti-Left'));
  const reader=response.body.getReader();const decoder=new TextDecoder();let text='';
  for(;;){const {done,value}=await reader.read();if(done)break;text+=decoder.decode(value,{stream:true});options.onText({text:text.split(MARK)[0]??''})}text+=decoder.decode();
- const [answer='',seal='']=text.split(MARK);if(!seal)throw new Error('Arti unavailable');return{text:answer,seal};
+ const [answer='',seal='']=text.split(MARK);if(!seal){void artiStatus();throw new ArtiError('off')}
+ if(Number.isFinite(left)){artiQuota.left=left;paint()}
+ return{text:answer,seal};
 }
 // Common ground and Morph drafts: the server reads the stored answers itself; the page sends only which decision and options.
 export async function artiInsight(request:unknown):Promise<unknown>{
  const token=await bearer();
  const response=await fetch('/api/arti-insight',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(request)});
- if(response.status===401)throw new Error('Sign in to ask Arti.');
+ if(response.status===401)throw new Error('Sign in to use this.');
  const body:unknown=await response.json().catch(()=>null);
  if(!response.ok){const message=body&&typeof body==='object'&&'error' in body&&typeof body.error==='string'?body.error:'Arti unavailable';throw new Error(message)}
  return body;

@@ -357,3 +357,9 @@ footer{padding-bottom:72px}
   .acct-panel { left: auto; right: 0; }
   #artip:not(:has([aria-expanded="true"])) { position: static; align-items: center; padding: 0 16px 24px; }
 }
+
+/* Ranking order with move buttons, and the note beside Arti's question box. Tokens only. */
+.myord{margin-top:18px}.myord h3{font:700 18px/1.2 var(--slab)}.myord ol{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.myord li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1.5px solid var(--ctl);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.myord li>b{font:700 20px/1 var(--slab);min-width:1.4em;text-align:center}.myord .mv{display:flex;gap:8px}.myord .mv .b{min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}
+.artinote{font-size:14px;margin:8px 0 0}.artihuman{position:fixed;right:12px;bottom:12px;z-index:60}

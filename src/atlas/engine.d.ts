@@ -8,7 +8,7 @@ export interface AtlasStorage {
   isTest(category: string, id: string): boolean;
   /** True for a signed-in account and for a participant who joined by invite link. */
   signedIn(): boolean;
-  /** True only for a signed-in account. Arti and organizer tools need one. */
+  /** True only for a signed-in account. Organizer tools, common ground and Morphs need one; asking Arti does not. */
   account(): boolean;
   me(): { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null;
   /** Loads the atlas again, after a failed load. */
@@ -35,4 +35,4 @@ export interface AtlasStorage {
   answerOffer(category: string, id: string, accept: boolean): Promise<void>;
   subscribe(onData: (data: Record<string, Record<string, unknown>>) => void, onError: () => void): () => void;
 }
-export function mountAtlas(storage: AtlasStorage, guide: (conversation: { mode?: 'guide' | 'ask'; context: string; messages: { role: 'user' | 'assistant'; content: string }[] }, options: { onText: (chunk: {text: string}) => void }) => Promise<{text: string}>, navigatePage: (path: string, hash: string) => void, insight: (request: unknown) => Promise<unknown>): () => void;
+export function mountAtlas(storage: AtlasStorage, guide: (conversation: { mode?: 'guide' | 'ask'; at: { page: string; book?: string; q?: string; board?: string; example?: boolean }; messages: { role: 'user' | 'assistant'; content: string }[] }, options: { onText: (chunk: {text: string}) => void }) => Promise<{text: string}>, navigatePage: (path: string, hash: string) => void, insight: (request: unknown) => Promise<unknown>): () => void;

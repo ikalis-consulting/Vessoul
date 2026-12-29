@@ -6,7 +6,7 @@ export const Route = createFileRoute('/api/arti-insight')({staticData:{sitemap:f
   const { signedIn, insightRequest, buildInsight, InsightError } = await import('@/lib/arti-insight.server');
   // Each answer costs money, so only signed-in contributors may ask.
   const account = await signedIn(request);
-  if (!account) return json({ error: 'Sign in to ask Arti.' }, 401);
+  if (!account) return json({ error: 'Sign in to use this.' }, 401);
   const parsed = insightRequest.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: 'Invalid request.' }, 400);
   try { return json(await buildInsight(parsed.data, account)); }

@@ -1,0 +1,73 @@
+// Who is asking Arti, and how many questions they have left today. Everything here is decided on the server.
+import { supabaseAdmin } from '@/integrations/supabase/client.server';
+import { ARTI_LIMITS, artiDay } from '@/atlas/arti-limits';
+import { TOKEN, newToken, hashToken, visitorHash } from '@/atlas/tokens';
+import { viewerId } from './atlas.server';
+import { participantByToken } from './atlas-join.server';
+
+const GUEST_COOKIE = 'arti-guest', HUMAN_COOKIE = 'arti-human';
+// The preview runs in a frame, so these cookies must be None + Partitioned to survive there. Page scripts cannot read them.
+const cookieLine = (name: string, value: string, days: number) => `${name}=${value}; Path=/; Max-Age=${days * 86400}; HttpOnly; Secure; SameSite=None; Partitioned`;
+const cookie = (request: Request, name: string): string | undefined => {
+  for (const part of (request.headers.get('cookie') ?? '').split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim(); }
+  return undefined;
+};
+export class CounterError extends Error {}
+export type Asker =
+  | { kind: 'member'; id: string; viewer: string; joined: string | null; sealId: string; keys: string[]; max: number[]; cookies: string[] }
+  | { kind: 'guest'; session: string; address: string; sealId: string; keys: string[]; max: number[]; cookies: string[] };
+
+/** A signed-in account, a participant who joined by invite link, or a guest with an anonymous session. The page's word is never taken for it. */
+export async function whoAsks(request: Request): Promise<Asker> {
+  const account = await viewerId(request);
+  if (account) return { kind: 'member', id: account, viewer: account, joined: null, sealId: account, keys: [`u:${account}`], max: [ARTI_LIMITS.memberPerPerson], cookies: [] };
+  const p = await participantByToken(cookie(request, 'atlas-return'));
+  if (p) return { kind: 'member', id: p.id, viewer: p.id, joined: p.group, sealId: p.id, keys: [`u:${p.id}`], max: [ARTI_LIMITS.memberPerPerson], cookies: [] };
+  const secret = process.env['ATLAS_VISITOR_KEY'];
+  if (!secret) throw new CounterError('visitor key missing');
+  const had = cookie(request, GUEST_COOKIE), token = had && TOKEN.test(had) ? had : newToken();
+  // The hosting edge sets cf-connecting-ip from the real connection. Guests with no visible address share one counter.
+  const from = request.headers.get('cf-connecting-ip') || (request.headers.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || 'unknown';
+  const session = (await hashToken(token)).slice(0, 40), address = (await visitorHash(secret, from)).slice(0, 40);
+  return { kind: 'guest', session, address, sealId: `guest:${session}`, keys: [`g:${session}`, `ip:${address}`, 'all'], max: [ARTI_LIMITS.guestPerSession, ARTI_LIMITS.guestPerAddress, ARTI_LIMITS.guestTotal], cookies: token === had ? [] : [cookieLine(GUEST_COOKIE, token, 2)] };
+}
+/** Questions left today. Throws when the counter cannot be read, so the caller refuses. */
+export async function questionsLeft(a: Asker): Promise<{ left: number; limit: number }> {
+  const { data, error } = await supabaseAdmin.from('arti_usage').select('key,hits').eq('day', artiDay()).in('key', a.keys);
+  if (error || !data) throw new CounterError('read');
+  const used = new Map(data.map((r) => [r.key, r.hits]));
+  return { left: Math.max(0, Math.min(...a.keys.map((k, i) => (a.max[i] ?? 0) - (used.get(k) ?? 0)))), limit: a.max[0] ?? 0 };
+}
+/** Takes one question from today's allowance. 'ok', or which limit is used up. Throws when the counter cannot be read. */
+export async function reserve(a: Asker): Promise<'ok' | 'personal' | 'busy' | 'member'> {
+  const { data, error } = await supabaseAdmin.rpc('arti_reserve', { p_day: artiDay(), p_keys: a.keys, p_max: a.max });
+  if (error || typeof data !== 'number') throw new CounterError('reserve');
+  return data === 0 ? 'ok' : a.kind === 'member' ? 'member' : data === 1 ? 'personal' : 'busy';
+}
+/** Gives the question back when Arti did not answer, so only answered questions count. */
+export async function giveBack(a: Asker): Promise<void> {
+  const { error } = await supabaseAdmin.rpc('arti_refund', { p_day: artiDay(), p_keys: a.keys });
+  if (error) console.error('Arti refund failed', error.code);
+}
+
+/** Bot protection (Cloudflare Turnstile), for guests only. Off until both keys are saved. */
+export const siteKey = (): string | null => (process.env['TURNSTILE_SECRET_KEY'] && process.env['TURNSTILE_SITE_KEY']) || null;
+const humanMark = (secret: string, session: string) => visitorHash(secret, `human:${session}:${artiDay()}`);
+export async function isHuman(request: Request, a: Asker, token: string | undefined): Promise<boolean> {
+  const key = siteKey();
+  if (a.kind !== 'guest' || !key) return true;
+  const seal = process.env['ARTI_SEAL_KEY'] ?? '';
+  if (!seal) return false;
+  const mark = await humanMark(seal, a.session);
+  if (cookie(request, HUMAN_COOKIE) === mark) return true;
+  if (!token) return false;
+  try {
+    const body = new URLSearchParams({ secret: process.env['TURNSTILE_SECRET_KEY'] ?? '', response: token });
+    const ip = request.headers.get('cf-connecting-ip'); if (ip) body.set('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const out: unknown = await r.json();
+    if (!out || typeof out !== 'object' || !('success' in out) || out.success !== true) return false;
+  } catch { console.error('Bot check unavailable'); return false; }
+  a.cookies.push(cookieLine(HUMAN_COOKIE, mark, 1));
+  return true;
+}

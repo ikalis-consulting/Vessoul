@@ -19,7 +19,7 @@ async function signedIn(request: Request): Promise<string | null> {
 export const Route = createFileRoute('/api/arti-questions')({ staticData: { sitemap: false }, server: { handlers: { POST: async ({ request }) => {
   // Each draft costs money on the owner's own Anthropic key, so only signed-in accounts may ask.
   const who = await signedIn(request);
-  if (!who) return say(401, 'Sign in to ask Arti.');
+  if (!who) return say(401, 'Sign in to draft questions with Arti.');
   const parsed = z.object({ fips: z.string().max(5), topic: z.string().max(200).default('') }).safeParse(await request.json().catch(() => null));
   if (!parsed.success || !isCounty(parsed.data.fips)) return say(400, 'Choose a county on the map first.');
   // The key stays on the server: it is read here and never returned.

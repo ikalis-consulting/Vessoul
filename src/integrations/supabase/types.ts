@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      arti_usage: {
+        Row: {
+          created_at: string
+          day: string
+          hits: number
+          key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          hits?: number
+          key: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          hits?: number
+          key?: string
+        }
+        Relationships: []
+      }
       atlas_group_organizers: {
         Row: {
           added_by: string | null
@@ -302,6 +324,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      arti_purge: { Args: Record<PropertyKey, never>; Returns: number }
+      arti_refund: {
+        Args: { p_day: string; p_keys: string[] }
+        Returns: undefined
+      }
+      arti_reserve: {
+        Args: { p_day: string; p_keys: string[]; p_max: number[] }
+        Returns: number
+      }
       atlas_answer_offer: {
         Args: {
           p_accept: boolean

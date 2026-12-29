@@ -1,0 +1,10 @@
+export type CatalogQuestion={id:string;s:string;n:string;t:string;q:string;place:string;fig:string;fact:string;src:[string,string][];who:string[];o:{id:string;l:string;h:string;c:string}[]};
+export const Q:Record<string,CatalogQuestion>;
+export const CAT:Record<string,{id:string;b:string;t:string;place:string;d:string;ask:string;status:string;src:string;url:string}>;
+export const NAMES:Record<string,string>;
+export const BOOK:Record<string,string>;
+export const BOOKS:string[];
+export const BOOKS6:string[];
+export const START:Record<string,string[]>;
+export const RAW:unknown[];
+export const DEC:unknown[];

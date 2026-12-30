@@ -1,6 +1,19 @@
 # Changelog
 
-Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
+Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
+
+## 2026-12-30: a clearer README
+
+### Changed
+
+- The README now says what the Atlas is, who it's for and what to try on the first screen. It's less than half as long.
+- The eight experiments moved to [The laboratory](docs/LAB.md), each with a small test and a reason to drop it. The nine-week plan and the workshop moved to [The program](docs/PROGRAM.md).
+
+### Fixed
+
+- The example matches the site again: who the five people are, the fourth plan's permit hours, and how many people whose first choice lost can live with the result.
+- The feature list matches [Feature status](docs/FEATURE_STATUS.md).
+- The address to copy the code from uses the repository's new name.
 
 ## 2026-12-30: council meetings on the map
 

@@ -2,6 +2,12 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2026-12-30: a shorter README
+
+- The three flowcharts are now drawn pictures, each with a phone version. On a phone their words had shrunk to about 6 pixels.
+- The text is about a third shorter. The full experiments, nine weeks and workshop are in `docs/LAB.md` and `docs/PROGRAM.md`.
+- The sections that had been cut off are back: evidence, status, getting started and governance.
+
 ## 2026-12-30: layout, buttons and the map
 
 ### Changed

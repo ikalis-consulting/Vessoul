@@ -85,7 +85,7 @@ for (const size of SIZES)
       await page.goto("/");
       await expect(page.locator("#h05")).toBeVisible();
       // The opening is a headline and two buttons, and the first books show without scrolling (computers) or right after it (phones).
-      await expect(page.locator(".hero")).not.toContainText("Main Street");
+      await expect(page.locator(".hero")).not.toContainText("Simulated example");
       expect(
         await page.evaluate(() => document.querySelector("#shelf")!.getBoundingClientRect().top),
       ).toBeLessThan(size.height);
@@ -137,16 +137,20 @@ for (const width of [360, 768, 1440, 1600])
       await expect(page.locator("#status")).not.toBeEmpty();
       const shown = page.locator(".artim:visible, #apbtn:visible");
       await expect(shown).toHaveCount(1);
-      const button = (await shown.boundingBox())!;
-      const content = (await page.locator("#main .in").first().boundingBox())!;
-      const top = (await page.locator("#main").boundingBox())!.y;
-      const edge = await page
-        .locator("#main .in")
-        .first()
-        .evaluate((e) => parseFloat(getComputedStyle(e).paddingRight));
-      expect(button.y + button.height <= top || button.x >= content.x + content.width - edge).toBe(
-        true,
-      );
+      // Measured in one go: the page is drawn again when loading ends, so separate measurements can miss.
+      const clear = await page.evaluate(() => {
+        const button = [...document.querySelectorAll(".artim, #apbtn")]
+          .find((e) => e.checkVisibility())!
+          .getBoundingClientRect();
+        const main = document.querySelector("#main")!;
+        const content = main.querySelector(".in")!;
+        const edge = parseFloat(getComputedStyle(content).paddingRight);
+        return (
+          button.bottom <= main.getBoundingClientRect().top ||
+          button.left >= content.getBoundingClientRect().right - edge
+        );
+      });
+      expect(clear, path).toBe(true);
     }
     const shown = page.locator(".artim:visible, #apbtn:visible");
     await shown.click();
@@ -256,7 +260,7 @@ for (const size of SIZES)
             : undefined;
 
         await page.goto("/garage");
-        const brand = page.getByRole("link", { name: "VESSOUL Community Atlas" });
+        const brand = page.getByRole("link", { name: "Vessoul", exact: true });
         expect(await brand.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
         for (const [i, answer] of ["No", "Yes", "Yes, with a concern"].entries()) {
           await page.getByRole("radio", { name: /24\/7, any space/ }).check();

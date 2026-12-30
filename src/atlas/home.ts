@@ -26,19 +26,19 @@ const LINKS = {
 /** What people in the example said would have to change. Shown without a name or role, as DR-06 asks. */
 const CONDITIONS = [
   {
-    say: "A van has to unload before the shops open.",
-    does: "Deliveries until 10 am",
-    costs: "Mornings still have traffic",
+    say: "I work until six. It’s always shut when I get there.",
+    does: "Open until 9 pm twice a week",
+    costs: "Two evening shifts to pay",
   },
   {
-    say: "I can’t walk far. Someone has to drop me near the door.",
-    does: "A drop-off spot at each end",
-    costs: "A few parking spaces go",
+    say: "I can’t pay for four kids to swim every week.",
+    does: "Free swimming on Fridays",
+    costs: "Less money from tickets",
   },
   {
-    say: "One day a week isn’t worth setting out tables for.",
-    does: "Saturdays as well as Sundays",
-    costs: "Drivers detour twice as often",
+    say: "Eight weeks a year isn’t worth the money.",
+    does: "A longer season, May to September",
+    costs: "A bigger heating bill",
   },
 ];
 
@@ -48,11 +48,11 @@ const times = (n: number, a: string, b = `${a}s`) => `${n} ${n === 1 ? a : b}`;
 /** The new plan in words, from the conditions a visitor chose to answer. */
 export function draft(add: number[]) {
   const extra = [
-    add.includes(0) ? "morning deliveries" : "",
-    add.includes(1) ? "a drop-off spot" : "",
+    add.includes(0) ? "late evenings" : "",
+    add.includes(1) ? "free Fridays" : "",
   ].filter(Boolean);
   return (
-    (add.includes(2) ? "Car-free weekends" : "Car-free Sundays") +
+    (add.includes(2) ? "Repair the pool for a longer season" : "Repair the pool") +
     (extra.length ? `, with ${extra.join(" and ")}` : "")
   );
 }
@@ -104,7 +104,7 @@ const misses = (s: HomeState) => {
         .join(
           "",
         )}</ol><p>A vote reads 5 of the 15 places on these rankings. The other 10 are never counted.</p>`;
-  return `<section class="hs alt" aria-labelledby="h03"><div class="in">${heading(3, "Discover what voting misses", "h03")}<div class="hsub"><p>Should Main Street go car-free? Five people ranked three plans. Count the same rankings two ways.</p><div class="row" role="group" aria-label="How to count">${(
+  return `<section class="hs alt" aria-labelledby="h03"><div class="in">${heading(3, "Discover what voting misses", "h03")}<div class="hsub"><p>The town pool is leaking. What now? Five people ranked three plans. Count the same rankings two ways.</p><div class="row" role="group" aria-label="How to count">${(
     [
       ["vote", "First choices only"],
       ["rank", "Whole rankings"],
@@ -122,7 +122,7 @@ const misses = (s: HomeState) => {
 const build = (s: HomeState) => {
   const top = fourth(s.order);
   const picked = CONDITIONS.filter((_, i) => s.add.includes(i));
-  return `<section class="hs" id="hfour" aria-labelledby="h04"><div class="in">${heading(4, "Build a fourth option", "h04")}<div class="hsub"><p>With three plans, the leader is always somebody’s favorite. To reach a plan that is nobody’s first choice, a group has to write it. Start from “Car-free Sundays” and answer what people said.</p></div>
+  return `<section class="hs" id="hfour" aria-labelledby="h04"><div class="in">${heading(4, "Build a fourth option", "h04")}<div class="hsub"><p>With three plans, the leader is always somebody’s favorite. To reach a plan that is nobody’s first choice, a group has to write it. Start from “Repair the pool” and answer what people said.</p></div>
 <div class="hbuild"><div>${TAG}<h3>What would have to change?</h3><ul class="hcon">${CONDITIONS.map((c, i) => `<li><button data-a="hadd" data-v="${i}" aria-pressed="${s.add.includes(i)}"><i aria-hidden="true">${s.add.includes(i) ? "✓" : "+"}</i><span>“${c.say}”<small>${s.add.includes(i) ? "Added: " : "Add: "}${c.does}</small></span></button></li>`).join("")}</ul></div>
 <div class="hnew" id="hnew"><p class="lplace">Option 4, a draft</p><h3>${s.add.length ? draft(s.add) : "Not written yet"}</h3>${picked.length ? `<dl><dt>Adds</dt>${picked.map((c) => `<dd>${c.does}</dd>`).join("")}<dt>Costs</dt>${picked.map((c) => `<dd>${c.costs}</dd>`).join("")}</dl>` : "<p>Choose at least one thing to change.</p>"}<button class="b" data-a="hask" ${s.add.length && !s.asked ? "" : "disabled"}>${s.asked ? "New round started" : "Ask everyone again"}</button>${
     s.asked

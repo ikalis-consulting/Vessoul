@@ -186,7 +186,7 @@ export function GaragePage() {
       <header className="top">
         <div className="in">
           <a className="brand" href="/">
-            VESSOUL Community Atlas
+            Vessoul
           </a>
           <a className="b gp-map" href="/map" aria-label="Back to the map">
             <span aria-hidden="true">←</span> Map

@@ -35,7 +35,7 @@ function NotFoundHeader() {
       }}
     >
       <div className="in">
-        <Link className="brand" to="/">VESSOUL Community Atlas</Link>
+        <Link className="brand" to="/">Vessoul</Link>
         <button
           type="button"
           className="b menub"

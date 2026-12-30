@@ -5,6 +5,7 @@ import { artiProtocol, artiAskProtocol } from '@/atlas/arti-protocol';
 import { artiPlace, artiFacts, hiddenReply } from '@/atlas/arti-facts';
 import { ARTI_LIMITS, ARTI_TEXT } from '@/atlas/arti-limits';
 import { buildView } from '@/atlas/view';
+import { crossSite } from '@/lib/same-site';
 import { checkedSeal, sealReply, SEAL_MARK } from '@/lib/arti-seal.server';
 
 type Turn={role:'user'|'assistant';content:string};
@@ -29,6 +30,8 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   catch{return reply(503,{error:OFF})}
  },
  POST:async({request})=>{
+  // Another website can never ask in someone's name: the browser itself says where a request came from.
+  if(crossSite(request))return reply(403,{error:'Ask Arti from the atlas itself.',code:'origin'});
   const {whoAsks,questionsLeft,reserve,giveBack}=await import('@/lib/arti-access.server');
   const parsed=body.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return reply(400,{error:'Invalid question',code:'invalid'});
@@ -38,7 +41,7 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const secret=process.env['ARTI_SEAL_KEY']??'',apiKey=process.env['ARTI_AI']??'';
   if(!secret||!apiKey){console.error('Arti key missing');return reply(503,{error:OFF})}
   let a;try{a=await whoAsks(request)}catch{console.error('Arti asker unknown');return reply(503,{error:OFF})}
-  // Arti is paid for by the owner, so only a signed-in account or a participant who joined by invite link may ask. Nothing is sent to Claude for anyone else.
+  // Arti is paid for by the owner, so only a signed-in account may ask, proved by the sign-in key the page sends and never by a cookie. Nothing is sent to Claude for anyone else.
   if(a.kind==='guest')return reply(401,{error:ARTI_TEXT.signin,code:'signin'});
   const cookies=a.cookies;
   // The page may only write the asker's turns. Every earlier Arti turn must carry the seal this server gave it, so nobody can put words in Arti's mouth.

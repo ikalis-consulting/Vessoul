@@ -34,7 +34,7 @@ These are the ones to look at first.
 | `DR-10` | A random order that stays the same for each person | The Decision room now does this. The Rank page still shows everyone the same order. |
 | `DR-04` | An answer belongs to an exact version | The Decision room ties an answer to the full order. The Rank page ties it only to the first choice, so an answer stands when the places below change. |
 | `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
-| `ROLE-01` | Guests can ask Arti | Guests are asked to sign in. This was a deliberate security fix. See [question 1](#questions-to-settle). |
+| `ROLE-01` | Guests and participants can ask Arti | Only signed-in accounts can. Guests and people who joined by link without an account are asked to sign in. These were deliberate security fixes. See [question 1](#questions-to-settle). |
 | `ROLE-03` | Participants can propose a plan | People who joined by link without an account can't add options. Signed-in people taking part can. |
 | `CON-02` | A "last checked" date on every public fact | Facts have source links. One date in the footer covers all of them. |
 
@@ -65,7 +65,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 
 | Rule | Status | What the code does | Where |
 |---|---|---|---|
-| `ROLE-01` | ❌ Differs | Guests can browse and try ranking. They can't ask Arti. | [`api/arti.ts`](../src/routes/api/arti.ts) |
+| `ROLE-01` | ❌ Differs | Guests can browse and try ranking. Guests and people who joined by link without an account can't ask Arti. | [`api/arti.ts`](../src/routes/api/arti.ts) |
 | `ROLE-02` | ✅ Met | Saving needs a sign-in or an invite link. A question someone wrote needs its invite link. Tested. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `ROLE-03` | 🟡 Partly | Signed-in people taking part can add options. People who joined by link without an account can't. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `ROLE-04` | ✅ Met | The database checks that the person organizes the group. | [`atlas.functions.ts`](../src/lib/atlas.functions.ts) |
@@ -122,7 +122,7 @@ Each open question has a suggested answer.
 
 | | Question | Suggestion | Who decides |
 |---|---|---|---|
-| **1** | May guests ask Arti? The rules say yes. The code says no, to protect the owner's AI costs. | Keep it closed and change `ROLE-01`. Guests can still try the example. | IK |
+| **1** | May guests, and people who joined by link without an account, ask Arti? The rules say yes. The code says no, to protect the owner's AI costs. | Keep it closed and change `ROLE-01`. Guests can still try the example. | IK |
 | **2** | Should people in a group see whose answer is whose? | **Decided December 29, 2026:** no. They see an alias. | IK |
 | **3** | Should an organizer see single answers before the reveal? They could work out the result early. | Show organizers only who has finished. | IK |
 | **4** | What does "the first choice lost" mean when the final plan is new? | Record which original option it follows. If none fits, the measure is "Not available". | IK |

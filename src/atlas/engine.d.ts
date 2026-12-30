@@ -22,7 +22,7 @@ export interface AtlasStorage {
   round(group: string, round: string): Round;
   write(category: string, id: string, value: unknown): Promise<void>;
   showResult(group: string, round: string, shown: boolean): Promise<void>;
-  createInvite(group: string): Promise<string>;
+  createInvite(group: string, count?: number): Promise<string[]>;
   invites(group: string): Promise<{ id: string; createdAt: string; active: boolean; joined: number }[]>;
   revokeInvite(id: string): Promise<void>;
   inviteGroup(token: string): Promise<string | null>;

@@ -14,7 +14,7 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 |---|---|---|---|---|
 | 1 | Community Atlas | Functional | Six pages. Saving to the real database wasn't tested here. | Keep |
 | 2 | 3D bookshelf | Functional | Six books that open and turn, drawn with CSS. Arrow keys work and reduced motion is respected. | Keep |
-| 3 | Community questions on the map | Functional | County figures, ready-made questions and "Find my county". | Keep |
+| 3 | Community questions on the map | Functional | County figures, HUD's 2027 rents by town or area, ready-made questions and "Find my county". | Keep |
 | 4 | Individual ranking | Functional | Tap, keyboard and arrow buttons. One ranking each. | Keep |
 | 5 | Collective ranking | Functional | One function, used by the page and the server. Needs three people. | Joe decides |
 | 6 | Decision rooms | Functional | Rank, reveal, answer, new round. | Improve |

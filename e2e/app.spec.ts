@@ -54,6 +54,27 @@ test("the map draws its counties and offers local questions", async ({ page }) =
   await expect(page.locator("#f-c")).not.toHaveValue("");
 });
 
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`the map shows a town's rent, ${size.width}px, ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/map");
+      const biddeford = page.locator("#lqr-t");
+      // A map pin covers the middle of the county, so the click is sent to the county itself.
+      await page.locator('#svg .cty[data-v="23031"]').dispatchEvent("click");
+      await expect(page.locator(".lq-rent h3")).toContainText("York County");
+      await biddeford.focus();
+      await biddeford.selectOption("Biddeford");
+      await expect(page.locator(".lq-rent")).toContainText("$1,792 a month for 2 bedrooms");
+      await expect(biddeford).toBeFocused();
+      await expectAccessible(page);
+      if (process.env["SHOTS"])
+        await page
+          .locator(".lq-rent")
+          .screenshot({ path: `${process.env["SHOTS"]}/rent-${size.width}-${colorScheme}.png` });
+    });
+
 test("the home page does not download the county data", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => asked.push(r.url()));
@@ -185,6 +206,33 @@ test("a plan can be dragged by its number", async ({ page }) => {
   await page.mouse.up();
   expect(await names()).toEqual([b, c, a]);
 });
+
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`the map shows council meetings, ${size.width}px, ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
+      await page.goto("/map");
+      const show = (fips: string) =>
+        page.locator(`#svg .cty[data-v="${fips}"]`).dispatchEvent("click");
+      const box = page.locator(".lq-meet");
+      for (const [fips, text] of [
+        ["42101", "Thursday, January 14, 2027"],
+        ["25009", "Friday, January 22, 2027"],
+        ["23031", "first and third Tuesday"],
+      ] as const) {
+        await show(fips);
+        await expect(box).toContainText(text);
+        await expectAccessible(page);
+        if (process.env["SHOTS"])
+          await box.screenshot({
+            path: `${process.env["SHOTS"]}/meet-${size.width}-${colorScheme}-${fips}.png`,
+          });
+      }
+      await show("23001");
+      await expect(box).toHaveCount(0);
+    });
 
 test("the map links to the garage page, which stays out of search engines", async ({
   page,

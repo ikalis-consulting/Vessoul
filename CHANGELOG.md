@@ -2,6 +2,18 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2026-12-30: a new home page
+
+### Added
+
+- The home page opens with "What happens when nobody gets their first choice?" and a made-up example. Visitors move one person's ranking and see the group's order change.
+- Five sections below it: the bookshelf, three real questions, a vote beside a full ranking, building a fourth option, and what this research is.
+- Links to the documentation, the code and the discussions.
+
+### Removed
+
+- The open book beside the headline, the link to the video near the top, and the video's three steps and closing button. The video itself stays, after the last section.
+
 ## 2026-12-30: a clearer README
 
 ### Changed

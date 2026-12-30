@@ -38,7 +38,7 @@ use the editor.
 - Rank page results come from `everyone(b)`, never from `cols(b)`, which is only the columns the grid draws. A ranking whose option set differs from the board's is not finished; the server uses the same test.
 - Failed saves wait in `S.retry`, one per entry. `handOver` clears everything personal from the page when someone signs out.
 - `src/atlas/option-order.ts` keeps one random number per browser tab for card order. No participant content goes in browser storage.
-- `src/atlas/first-view.js` holds the home page's opening words, used by both the server and the engine. County data loads only when needed, through `loadPlaces`.
+- `src/atlas/home-example.ts` holds the home page's opening and its made-up example, used by both the server and the engine, so keep the catalog out of it. Sections 02 to 05 are in `src/atlas/home.ts`. County data loads only when needed, through `loadPlaces`.
 - Tests: see TESTING.md. Reproduce a page bug in `src/test/atlas-engine.test.ts` before fixing it.
 - Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.

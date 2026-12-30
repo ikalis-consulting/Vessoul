@@ -14,7 +14,7 @@
 
 </div>
 
-[![The Atlas home page: the headline "A vote tells you who won. Find out who can't live with it.", an open book about Maine's waterfront, and a shelf of six books](docs/images/home.jpg)](https://ikalis.site)
+[![The Atlas home page: the headline "What happens when nobody gets their first choice?", a made-up example with five people and three plans, and the top of the bookshelf](docs/images/home.jpg)](https://ikalis.site)
 
 ## What it is
 

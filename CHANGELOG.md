@@ -2,6 +2,26 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2026-12-30: layout, buttons and the map
+
+### Changed
+
+- The Main Street example is no longer in the home page opening. The headline and two buttons lead straight to the bookshelf. Sections 03 and 04 still use the example.
+- In an open book, Arti's guide moved to the right page, so the two pages are about the same length and the challenges come sooner on a phone.
+- On a computer, the map stays in view while you read the county panel.
+- In the 3-minute challenge on a phone, the seven steps are one row of numbers.
+
+### Fixed
+
+- Ask Arti appears once on each screen. It used to appear twice on phones, and on tablets it covered part of the page.
+- "Join to save" opens the sign-in choices. It used to show only a short message.
+- In a Decision room, visitors who finish an order are told that it isn't saved and how to save one.
+- On phones, swiping over the map scrolls the page instead of getting stuck, the blank band above the map is gone, and pins no longer hide the names of places.
+- Other people's "Can you live with it?" answers are shown as words. They used to look like buttons that did nothing.
+- "Project documentation" on the home page opens the documentation folder. Its old link pointed at a README heading that no longer exists.
+- Six links in the README pointed at sections that are not in it. They now open the matching document.
+- Rows that left one card or chip alone on a second line, a wide gap under each challenge question, and a squeezed Send button.
+
 ## 2026-12-30: a simpler opening
 
 ### Changed

@@ -1,4 +1,4 @@
-// The made-up example on the home page, and the opening that shows it. The server sends the opening in the first HTML,
+// The home page's opening, and the made-up example that sections 03 and 04 share. The server sends the opening in the first HTML,
 // so this file must stay small: the book catalog and sections 02 to 05 are in home.ts, which loads with the engine.
 // The five people and three plans are made up. They live in memory, and nothing here is saved, sent or counted (SEC-08).
 // The group order always comes from groupOrder, the same function real decisions use (DR-09).
@@ -7,7 +7,7 @@ import { groupOrder } from "./ranking.js";
 export type Plan = "cars" | "sundays" | "summer";
 export type Ballot = { id: string; who: string; order: string[] };
 export type HomeState = {
-  /** The baker's ranking, the one a visitor can move. */
+  /** The baker's ranking. The other four never change. */
   order: Plan[];
   /** Section 03: count whole rankings, or first choices only. */
   full: boolean;
@@ -87,26 +87,5 @@ export const piece = (id: string) =>
 /* ---------- the opening ---------- */
 export const TAG = '<p class="exb">Simulated example. Made-up people.</p>';
 
-/* Every plan keeps the same height wherever the pieces stand, so nothing moves under a thumb (DES-07). */
-const yard = (s: HomeState) => {
-  const { people, group } = collective(s.order);
-  return `<ul class="yard" aria-label="The three plans, and who has each one first">${PLAN_IDS.map(
-    (id) => {
-      const g = group.find((x) => x.id === id)!;
-      const here = people.filter((p) => p.order[0] === id);
-      return `<li${g.place === 1 ? ' class="on"' : ""}><h3>${label(id).replace("Car-free", '<span class="nw">Car-free</span>')}</h3><p class="yp">${g.place === 1 ? "Leads" : ["", "", "2nd", "3rd"][g.place]}</p><ul class="stood" aria-label="${here.length ? "First choice of" : "Nobody’s first choice"}">${here.map((p) => `<li data-pc="${p.id}">${piece(p.id)}<span>${p.who}</span></li>`).join("")}</ul></li>`;
-    },
-  ).join("")}</ul>`;
-};
-
-const ballot = (s: HomeState) =>
-  `<div class="hrank" role="group" aria-labelledby="hrankh"><h3 id="hrankh">${piece(BAKER)}Move the baker’s ranking</h3><ol>${s.order
-    .map(
-      (id, i) =>
-        `<li data-hr="${id}"><span class="grip" aria-hidden="true" title="Drag to move">${i + 1}</span><span>${label(id)}</span><span class="mv"><button class="b" data-a="hup" data-v="${id}" aria-label="Move ${label(id)} up, from place ${i + 1} of 3" ${i ? "" : "disabled"}>↑</button><button class="b" data-a="hdown" data-v="${id}" aria-label="Move ${label(id)} down, from place ${i + 1} of 3" ${i < 2 ? "" : "disabled"}>↓</button></span></li>`,
-    )
-    .join("")}</ol></div>`;
-
-export const hero = (s: HomeState = newHome()) =>
-  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>
-<section class="hx" aria-labelledby="hxh">${TAG}<h2 id="hxh">Should Main Street go car-free?</h2>${yard(s)}${ballot(s)}<p class="hout"><span><b>${collective(s.order).without} of 5</b> didn’t get their first choice.</span> <button class="lnk" data-a="hfour">Could it be all 5?</button></p></section>`;
+export const hero = () =>
+  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>`;

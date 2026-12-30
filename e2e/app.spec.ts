@@ -77,50 +77,30 @@ for (const size of SIZES)
 
 for (const size of SIZES)
   for (const colorScheme of ["light", "dark"] as const)
-    test(`the home page example can be worked through, ${size.width}px, ${colorScheme}`, async ({
+    test(`the home page sections can be worked through, ${size.width}px, ${colorScheme}`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
       await expect(page.locator("#h05")).toBeVisible();
-      const out = page.locator(".hout");
-      // The whole example fits on one screen, and the headline comes before Ask Arti.
-      const at = await page.evaluate(() => {
-        const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
-        return { example: box(".hx").height, top: box(".hx").top, arti: box("#apbtn").top };
-      });
-      expect(at.example).toBeLessThan(size.height - 60);
-      if (size.width < 700) expect(at.arti).toBeGreaterThan(at.top);
-      // Wherever the pieces stand, the arrows stay put under a thumb.
-      const top = () =>
-        page.evaluate(() => {
-          const y = (q: string) => document.querySelector(q)!.getBoundingClientRect().top;
-          return Math.round(y(".hrank ol") - y(".hx"));
-        });
-      const before = await top();
-      await expect(out).toContainText("4 of 5");
-      const up = page.locator('[data-a="hup"][data-v="summer"]');
-      await up.focus();
-      await page.keyboard.press("Enter");
-      await expect(up).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect(page.locator(".yard .on")).toContainText("Car-free all summer");
-      expect(await top()).toBe(before);
-      await expect(out).toContainText("2 of 5");
-      await expect(page.locator("#hlive")).toContainText("Car-free all summer leads");
+      // The opening is a headline and two buttons, and the first books show without scrolling (computers) or right after it (phones).
+      await expect(page.locator(".hero")).not.toContainText("Main Street");
+      expect(
+        await page.evaluate(() => document.querySelector("#shelf")!.getBoundingClientRect().top),
+      ).toBeLessThan(size.height);
       await page.getByRole("button", { name: "Whole rankings" }).click();
       await expect(page.locator(".hbal")).not.toContainText("Not counted");
       await page.locator('[data-a="hadd"][data-v="0"]').click();
       await page.getByRole("button", { name: "Ask everyone again" }).click();
       await expect(page.locator("#hnew")).toContainText("nobody gets their first choice");
       await expectAccessible(page);
-      for (const b of await page.locator(".hx button, .hs button").all())
+      for (const b of await page.locator(".hero button, .hs button").all())
         expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       // Nothing about the example is kept in the browser.
       expect(
         await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
-      ).not.toContain("summer");
+      ).not.toContain("order");
     });
 
 test("buttons pressed before the page has finished loading still work", async ({ page }) => {
@@ -129,18 +109,15 @@ test("buttons pressed before the page has finished loading still work", async ({
     await route.continue();
   });
   await page.goto("/", { waitUntil: "commit" });
-  const up = page.locator('[data-a="hup"][data-v="summer"]');
-  await up.click();
-  await up.click();
-  await expect(page.locator("#h05")).toHaveCount(0);
-  await expect(page.locator("#h05")).toBeVisible();
-  await expect(page.locator(".yard .on")).toContainText("Car-free all summer");
+  await page.getByRole("button", { name: "Try a 3-minute experiment" }).click();
+  await expect(page.locator("#demostep")).toHaveCount(0);
+  await expect(page.locator("#demostep")).toBeVisible();
 });
 
 test("at tablet widths the top bar stays on one row and nothing scrolls sideways", async ({
   page,
 }) => {
-  for (const width of [700, 768, 859, 860, 1024]) {
+  for (const width of [700, 768, 860, 939, 940, 1024, 1041]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await expect(page.locator("#h05")).toBeVisible();
@@ -150,30 +127,79 @@ test("at tablet widths the top bar stays on one row and nothing scrolls sideways
   }
 });
 
-test("on a phone, Ask Arti opens from the Menu and closes again", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.locator("#h05")).toBeVisible();
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.locator(".artim").click();
-  await expect(page.locator("#appanel")).toBeInViewport();
-  await expectAccessible(page);
-  await page.locator("#appanel .aphead button").click();
-  await expect(page.locator("#appanel")).toHaveCount(0);
-});
+for (const width of [360, 768, 1440, 1600])
+  test(`one Ask Arti button shows at ${width}px, off the page's own content, and it opens and closes`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/", "/map", "/rank", "/decision-room", "/example"]) {
+      await page.goto(path);
+      await expect(page.locator("#status")).not.toBeEmpty();
+      const shown = page.locator(".artim:visible, #apbtn:visible");
+      await expect(shown).toHaveCount(1);
+      const button = (await shown.boundingBox())!;
+      const content = (await page.locator("#main .in").first().boundingBox())!;
+      const top = (await page.locator("#main").boundingBox())!.y;
+      const edge = await page
+        .locator("#main .in")
+        .first()
+        .evaluate((e) => parseFloat(getComputedStyle(e).paddingRight));
+      expect(button.y + button.height <= top || button.x >= content.x + content.width - edge).toBe(
+        true,
+      );
+    }
+    const shown = page.locator(".artim:visible, #apbtn:visible");
+    await shown.click();
+    await expect(page.locator("#appanel")).toBeInViewport();
+    await expect(page.getByRole("button", { name: /^Close/ })).toHaveCount(1);
+    await expectAccessible(page);
+    await page.locator("#appanel .aphead button").click();
+    await expect(page.locator("#appanel")).toHaveCount(0);
+    await expect(shown).toBeFocused();
+  });
 
-test("a plan in the home page example can be dragged by its number", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#h05")).toBeVisible();
-  const grips = page.locator(".hrank .grip");
-  const from = (await grips.nth(2).boundingBox())!;
-  const to = (await grips.nth(0).boundingBox())!;
-  await page.mouse.move(from.x + 20, from.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(to.x + 20, to.y + 20, { steps: 8 });
-  await page.mouse.up();
-  await expect(page.locator(".hrank li").first()).toContainText("Car-free all summer");
+for (const width of [390, 1440])
+  test(`"Join to save" opens the sign-in choices, ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/rank", "/decision-room"]) {
+      await page.goto(path);
+      await expect(page.locator("#status")).not.toBeEmpty();
+      await page.locator('[data-a="joinsave"]').click();
+      await expect(page.locator("#acct-panel button").first()).toBeFocused();
+      await expect(page.locator("#acct-panel")).toBeInViewport();
+      await expect(page.locator("#acct-panel")).toContainText("invite link");
+    }
+  });
+
+test("on a phone the map fits its picture, shows every place name, and lets the page scroll", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/map");
+  await expect(page.locator("#svg .cty")).not.toHaveCount(0);
+  const svg = page.locator("#svg");
+  expect((await svg.boundingBox())!.height).toBeLessThan(300);
+  await expect(svg).toHaveCSS("touch-action", "pan-y");
+  const covered = await page.evaluate(() => {
+    const box = (e: Element) => e.getBoundingClientRect();
+    const pins = [...document.querySelectorAll("#svg .pin circle")].map(box);
+    return [...document.querySelectorAll("#svg text")]
+      .filter((t) => !t.closest(".pin"))
+      .filter((t) => {
+        const r = box(t);
+        const hit = pins.some((p) => {
+          const x = Math.max(r.left, Math.min(p.x + p.width / 2, r.right));
+          const y = Math.max(r.top + 4, Math.min(p.y + p.height / 2, r.bottom - 4));
+          return Math.hypot(x - p.x - p.width / 2, y - p.y - p.height / 2) < p.width / 2 - 1;
+        });
+        return hit || r.left < 0 || r.right > innerWidth;
+      })
+      .map((t) => t.textContent);
+  });
+  expect(covered).toEqual([]);
+  // Zoomed in, one finger moves the map instead.
+  await page.locator('[data-a="mapin"]').click();
+  await expect(svg).toHaveCSS("touch-action", "none");
 });
 
 test("the home page does not download the county data", async ({ page }) => {

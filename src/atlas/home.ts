@@ -13,12 +13,11 @@ import {
   piece,
   vote,
   type HomeState,
-  type Plan,
 } from "./home-example";
 
 const LINKS = {
   repo: "https://github.com/ikalisi/Vessoul",
-  docs: "https://github.com/ikalisi/Vessoul#find-what-you-need",
+  docs: "https://github.com/ikalisi/Vessoul/tree/main/docs",
   talk: "https://github.com/ikalisi/Vessoul/discussions",
   method:
     "https://github.com/ikalisi/Vessoul/blob/main/docs/METHOD.md#four-things-an-average-can-hide",
@@ -105,7 +104,7 @@ const misses = (s: HomeState) => {
         .join(
           "",
         )}</ol><p>A vote reads 5 of the 15 places on these rankings. The other 10 are never counted.</p>`;
-  return `<section class="hs alt" aria-labelledby="h03"><div class="in">${heading(3, "Discover what voting misses", "h03")}<div class="hsub"><p>Same five people, same opinions. Count them two ways.</p><div class="row" role="group" aria-label="How to count">${(
+  return `<section class="hs alt" aria-labelledby="h03"><div class="in">${heading(3, "Discover what voting misses", "h03")}<div class="hsub"><p>Should Main Street go car-free? Five people ranked three plans. Count the same rankings two ways.</p><div class="row" role="group" aria-label="How to count">${(
     [
       ["vote", "First choices only"],
       ["rank", "Whole rankings"],
@@ -145,94 +144,18 @@ export const below = (s: HomeState) => disagreement(s) + misses(s) + build(s) + 
 type Deps = {
   S: () => { hm?: HomeState };
   render: () => void;
-  on: (type: string, fn: (e: PointerEvent) => void) => void;
 };
-export function createHome({ S, render, on }: Deps) {
+export function createHome({ S, render }: Deps) {
   const st = () => (S().hm ??= newHome());
   /* Read out, not shown: the change is already on screen beside the button. It sits outside <main>, which is drawn again each time. */
   const say = (text: string) => {
     const e = document.getElementById("hlive");
     if (e) e.textContent = text;
   };
-  const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const pieces = () => document.querySelectorAll<HTMLElement>(".yard [data-pc]");
-  /* The page is drawn again after each change, so a piece that moved slides from where it was. */
-  const redraw = () => {
-    const was = new Map([...pieces()].map((e) => [e.dataset["pc"], e.getBoundingClientRect()]));
-    render();
-    if (calm()) return;
-    for (const e of pieces()) {
-      const a = was.get(e.dataset["pc"]),
-        b = e.getBoundingClientRect();
-      if (a && (Math.abs(a.x - b.x) > 1 || Math.abs(a.y - b.y) > 1))
-        e.animate?.([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` }, {}], {
-          duration: 320,
-          easing: "cubic-bezier(.2,.7,.2,1)",
-        });
-    }
-  };
-  const place = (id: Plan, to: number) => {
-    const o = st().order,
-      from = o.indexOf(id);
-    if (from < 0 || to < 0 || to > 2 || to === from) return false;
-    o.splice(to, 0, o.splice(from, 1)[0]!);
-    redraw();
-    return true;
-  };
-  const tell = () => {
-    const c = collective(st().order);
-    say(`${label(c.leader.id)} leads. ${c.without} of 5 didn’t get their first choice.`);
-  };
-  const step = (id: string, by: -1 | 1) => {
-    const plan = id as Plan;
-    if (!place(plan, st().order.indexOf(plan) + by)) return;
-    /* Focus stays on the plan that moved, even when its button has just run out of room. */
-    const at = (a: string) =>
-        document.querySelector<HTMLButtonElement>(`[data-a="${a}"][data-v="${plan}"]`),
-      want = at(by < 0 ? "hup" : "hdown");
-    (want && !want.disabled ? want : at(by < 0 ? "hdown" : "hup"))?.focus({ preventScroll: true });
-    tell();
-  };
-  const jump = (id: string, focus: string) => {
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
-    const e = document.getElementById(focus);
-    e?.setAttribute("tabindex", "-1");
-    e?.focus({ preventScroll: true });
-  };
-
-  let held: Plan | null = null,
-    moved = false;
-  on("pointerdown", (e) => {
-    const row = (e.target as Element).closest?.<HTMLElement>(".hrank .grip")?.closest("li");
-    if (!row || e.button) return;
-    held = row.dataset["hr"] as Plan;
-    e.preventDefault();
-  });
-  on("pointermove", (e) => {
-    if (!held) return;
-    const rows = [...document.querySelectorAll<HTMLElement>(".hrank li")];
-    const to = rows.findIndex((r) => e.clientY < r.getBoundingClientRect().bottom);
-    if (place(held, to < 0 ? 2 : to)) moved = true;
-    document.querySelector(`[data-hr="${held}"]`)?.classList.add("held");
-  });
-  for (const t of ["pointerup", "pointercancel"])
-    on(t, () => {
-      if (!held) return;
-      document.querySelector(".hrank .held")?.classList.remove("held");
-      held = null;
-      if (moved) tell();
-      moved = false;
-    });
-
   return {
-    hero: () => hero(st()),
+    hero,
     below: () => below(st()),
     actions: {
-      hup: (v: string) => step(v, -1),
-      hdown: (v: string) => step(v, 1),
-      hfour: () => jump("hfour", "h04"),
       hmore() {
         st().page++;
         render();

@@ -77,7 +77,7 @@ export function createAssist(d){
   moadd(v){const r=room(),st=r&&S().mo[r.key],m=st?.list?.[+v];if(!m)return;const l=m.l.trim(),t=m.d.trim();if(!l||!t)return d.say('Give the Morph a title and a proposal first.');if(r.o.length>5)return d.say('Six options is the limit for one question.');if(!d.signed())return;
    if(!d.put('options',d.uid('x'),{q:r.q.id,l,d:t,from:m.from.slice(0,8),origin:'arti',kind:m.kind,draft:{l:m.title.slice(0,80),d:m.description.slice(0,700)},at:Date.now()}))return;
    d.fresh();d.say('Morph added. Everyone ranks again; earlier answers are not carried over.');d.render('rank')},
-  ap(){const s=S();s.ap.open=!s.ap.open;panel();if(s.ap.open)artiStatus();(s.ap.open?document.getElementById('apq'):document.getElementById('apbtn')||document.querySelector('[data-a="apbook"]'))?.focus()},
+  ap(){const s=S();s.ap.open=!s.ap.open;panel();if(s.ap.open)artiStatus();(s.ap.open?document.getElementById('apq'):[...document.querySelectorAll('#apbtn,.artim')].find(b=>b.getClientRects().length)||document.getElementById('apbtn'))?.focus()},
   apbook(v){const s=S();if(!s.ap.open){s.ap.open=true;panel();artiStatus()}document.getElementById('apq')?.focus();let p=PROMPTS[v];if(v.startsWith('intro:')){const q=d.getQ(v.slice(6));if(q)p=['Introduce: '+q.t,`Introduce this challenge in three or four plain sentences, using only the details you were given: “${q.q}” Say who it affects and why people may disagree. Do not favor any option.`]}if(p)ask(p[1],p[0],p[2])},
   apq(v){const p=PROMPTS[v];if(p)ask(p[1],p[0],p[2])},
   apgo(v){const s=S(),r=room();s.ap.open=false;panel();d.render(v);document.querySelector(`#${v} [data-a]`)?.focus();if(r&&!(v=='common'?s.cg:s.mo)[r.key])actions[v=='common'?'cg':'mo']()},

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {createPortal} from 'react-dom';
+import {createPortal,flushSync} from 'react-dom';
 import {LovableMark} from '@lovable.dev/cloud-auth-js/react';
 import {supabase} from '@/integrations/supabase/client';
 import {lovable} from '@/integrations/lovable';
@@ -28,6 +28,13 @@ export function AccountBar(){
   read();window.addEventListener('atlas-auth',read);
   return()=>window.removeEventListener('atlas-auth',read);
  },[]);
+ // "Join to save" on the page opens this panel. Preventing the event tells the engine that it did.
+ useEffect(()=>{
+  if(who!==null||!slot)return;
+  const ask=(e:Event)=>{e.preventDefault();flushSync(()=>setOpen(true));document.querySelector<HTMLElement>('#acct-panel button')?.focus()};
+  window.addEventListener('atlas-signin',ask);
+  return()=>window.removeEventListener('atlas-signin',ask);
+ },[who,slot]);
  const signIn=async(provider:'google'|'lovable')=>{
   setBusy(true);setError('');sessionStorage.setItem(RETURN_KEY,location.pathname+location.hash);
   const result=await lovable.auth.signInWithOAuth(provider,{redirect_uri:window.location.origin});
@@ -41,7 +48,7 @@ export function AccountBar(){
   <div className="acct-in"><span className="acct-who" title={who}>Signed in as {who}</span><button type="button" className="b acct-b" disabled={busy} onClick={()=>void signOut()}>Sign out</button></div>:
   <div className="acct-in"><button type="button" className="b acct-b" aria-expanded={open} aria-controls="acct-panel" onClick={()=>setOpen(!open)}>Sign in</button>
    {open&&<div id="acct-panel" className="acct-panel" role="group" aria-label="Sign in to contribute">
-    <p>Sign in to add entries. You can change or remove only the ones you add.</p>
+    <p>Sign in to add entries. You can change or remove only the ones you add. If your organizer sent you an invite link, open that instead. It needs no account.</p>
     <button type="button" className="gbtn" disabled={busy} onClick={()=>void signIn('google')}><GoogleLogo/>Continue with Google</button>
     <button type="button" className="b" disabled={busy} onClick={()=>void signIn('lovable')}><LovableMark/>Continue with Lovable</button>
     {error&&<p role="alert">{error}</p>}

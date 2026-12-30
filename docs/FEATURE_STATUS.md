@@ -33,6 +33,6 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 19 | Survey Studio | Missing | It was part of another VESSOUL site. | No. It repeats the Live-With question. |
 | 20 | Onboarding | Partial | A clear headline, the challenge and a join form. No help for a first-time organizer. | Yes, small |
 | 21 | Garage prices decision | Functional | `/garage`: one real decision, for a group sharing one device. Nothing is saved or sent. Not tried with a real group. | Try it with three people first |
-| 22 | Home page example | Simulated | Five made-up people and three plans. A visitor moves one ranking, compares a vote with the full rankings, and drafts a fourth plan. Nothing is saved. | Watch new visitors use it |
+| 22 | Home page example | Simulated | Five made-up people and three plans, in sections 03 and 04. A visitor compares a vote with the full rankings and drafts a fourth plan. Nothing is saved. | Watch new visitors use it |
 
 For each required rule, see [Conformance](CONFORMANCE.md). For problems, see [Known issues](KNOWN_ISSUES.md).

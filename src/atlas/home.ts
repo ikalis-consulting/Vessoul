@@ -1,6 +1,8 @@
 // Sections 02 to 05 of the home page, and what every button in the made-up example does. See home-example.ts for the example itself.
 import { BOOKS6, NAMES, Q } from "./catalog.js";
 import {
+  PLANS,
+  PLAN_IDS,
   TAG,
   ballots,
   collective,
@@ -115,7 +117,7 @@ const misses = (s: HomeState) => {
     )
     .join(
       "",
-    )}</div></div><div class="hcmp"><div>${TAG}<table class="hbal${s.full ? " full" : ""}"><caption class="sronly">What each person ranked first, second and third</caption><thead><tr><th scope="col">Person</th><th scope="col">1st</th><th scope="col">2nd</th><th scope="col">3rd</th></tr></thead><tbody>${people.map((p) => `<tr><th scope="row">${piece(p.id)}<span>${p.who}</span></th>${p.order.map((id, i) => `<td${i && !s.full ? ' class="no"' : ""}>${i && !s.full ? "Not counted" : label(id)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="hres" id="hres">${result}<p class="note">Neither count tells you who can live with the result. That takes a second question, and the Atlas asks it.</p><p class="soft">Rankings can mislead too. <a href="${LINKS.method}">See where</a>.</p></div></div></div></section>`;
+    )}</div></div><div class="hcmp"><div>${TAG}<table class="hbal${s.full ? " full" : ""}"><caption class="sronly">What each person ranked first, second and third</caption><thead><tr><th scope="col">Person</th><th scope="col">1st</th><th scope="col">2nd</th><th scope="col">3rd</th></tr></thead><tbody>${people.map((p) => `<tr><th scope="row">${piece(p.id)}<span>${p.who}</span></th>${p.order.map((id, i) => `<td${i && !s.full ? ' class="no"' : ""}>${i && !s.full ? "Not counted" : label(id)}</td>`).join("")}</tr>`).join("")}</tbody></table><ul class="hpay">${PLAN_IDS.map((id) => `<li><strong>${label(id)}</strong> helps ${PLANS[id].h} and costs ${PLANS[id].c}.</li>`).join("")}</ul></div><div class="hres" id="hres">${result}<p class="note">Neither count tells you who can live with the result. That takes a second question, and the Atlas asks it.</p><p class="soft">Rankings can mislead too. <a href="${LINKS.method}">See where</a>.</p></div></div></div></section>`;
 };
 
 const build = (s: HomeState) => {

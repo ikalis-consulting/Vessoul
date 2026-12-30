@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" font-family="Outfit, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+<title>How a decision moves: choose, rank alone, see the group&#x27;s order, ask who can live with it, then confirm or improve</title>
+<defs><marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#eceff4"/></marker><marker id="y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffe600"/></marker><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#00ffcc"/></marker></defs>
+<rect x="1" y="1" width="878" height="398" rx="16" fill="#0c0c1d" stroke="#4a4a85" stroke-width="2"/>
+<rect x="32" y="56" width="152" height="84" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="108.0" y="92.6" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">Choose</text>
+<text x="108.0" y="116.0" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">the options</text>
+<path d="M188 98H217" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="224" y="56" width="152" height="84" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="300.0" y="92.6" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">Rank</text>
+<text x="300.0" y="116.0" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">alone</text>
+<path d="M380 98H409" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="416" y="56" width="152" height="84" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="492.0" y="92.6" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">See the</text>
+<text x="492.0" y="116.0" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">group’s order</text>
+<path d="M572 98H601" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="608" y="40" width="240" height="116" rx="12" fill="#ff00c8" stroke="#ff00c8" stroke-width="2"/>
+<text x="728.0" y="89.9" font-size="27" fill="#0c0c1d" font-weight="700" text-anchor="middle">Can you</text>
+<text x="728.0" y="125.0" font-size="27" fill="#0c0c1d" font-weight="700" text-anchor="middle">live with it?</text>
+<path d="M770 160V233" fill="none" stroke="#00ffcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m)"/>
+<text x="784" y="202" font-size="18" fill="#00ffcc" font-weight="700" text-anchor="start">Yes</text>
+<rect x="672" y="240" width="176" height="84" rx="12" fill="#00ffcc" stroke="#00ffcc" stroke-width="2"/>
+<text x="760.0" y="276.6" font-size="18" fill="#0c0c1d" font-weight="700" text-anchor="middle">Confirm</text>
+<text x="760.0" y="300.0" font-size="18" fill="#0c0c1d" font-weight="700" text-anchor="middle">this exact plan</text>
+<path d="M640 160V282H427" fill="none" stroke="#ffe600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#y)"/>
+<text x="622" y="214" font-size="18" fill="#ffe600" font-weight="700" text-anchor="end">A concern,</text>
+<text x="622" y="238" font-size="18" fill="#ffe600" font-weight="700" text-anchor="end">or a no</text>
+<rect x="224" y="240" width="196" height="84" rx="12" fill="#ffe600" stroke="#ffe600" stroke-width="2"/>
+<text x="322.0" y="276.6" font-size="18" fill="#0c0c1d" font-weight="700" text-anchor="middle">Improve</text>
+<text x="322.0" y="300.0" font-size="18" fill="#0c0c1d" font-weight="700" text-anchor="middle">the plan</text>
+<path d="M300 236V147" fill="none" stroke="#ffe600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#y)"/>
+<text x="316" y="186" font-size="18" fill="#ffe600" font-weight="700" text-anchor="start">New plan,</text>
+<text x="316" y="210" font-size="18" fill="#ffe600" font-weight="700" text-anchor="start">ask everyone again</text>
+<text x="440" y="372" font-size="18" fill="#b3b7d0" font-weight="400" text-anchor="middle">No answer yet? It stays open. Silence is never counted as a yes.</text>
+</svg>

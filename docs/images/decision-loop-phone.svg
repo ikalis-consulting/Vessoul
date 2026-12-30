@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 654" width="360" height="654" role="img" font-family="Outfit, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+<title>How a decision moves: choose, rank alone, see the group&#x27;s order, ask who can live with it, then confirm or improve</title>
+<defs><marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#eceff4"/></marker><marker id="y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffe600"/></marker><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#00ffcc"/></marker></defs>
+<rect x="1" y="1" width="358" height="652" rx="16" fill="#0c0c1d" stroke="#4a4a85" stroke-width="2"/>
+<g transform="translate(-10 0)"><rect x="64" y="24" width="272" height="54" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="200.0" y="57.3" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">Choose the options</text>
+<path d="M200 82V101" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="64" y="108" width="272" height="54" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="200.0" y="141.3" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">Rank alone</text>
+<path d="M200 166V185" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="64" y="192" width="272" height="54" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="200.0" y="225.3" font-size="18" fill="#eceff4" font-weight="700" text-anchor="middle">See the group’s order</text>
+<path d="M200 250V269" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="64" y="276" width="272" height="84" rx="12" fill="#ff00c8" stroke="#ff00c8" stroke-width="2"/>
+<text x="200.0" y="310.5" font-size="25" fill="#0c0c1d" font-weight="700" text-anchor="middle">Can you</text>
+<text x="200.0" y="343.0" font-size="25" fill="#0c0c1d" font-weight="700" text-anchor="middle">live with it?</text>
+<path d="M270 364V451" fill="none" stroke="#00ffcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m)"/>
+<text x="282" y="413" font-size="17" fill="#00ffcc" font-weight="700" text-anchor="start">Yes</text>
+<rect x="212" y="458" width="124" height="76" rx="12" fill="#00ffcc" stroke="#00ffcc" stroke-width="2"/>
+<text x="274.0" y="490.9" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Confirm</text>
+<text x="274.0" y="513.0" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">this plan</text>
+<path d="M126 364V451" fill="none" stroke="#ffe600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#y)"/>
+<text x="138" y="402" font-size="17" fill="#ffe600" font-weight="700" text-anchor="start">A concern,</text>
+<text x="138" y="424" font-size="17" fill="#ffe600" font-weight="700" text-anchor="start">or a no</text>
+<rect x="64" y="458" width="124" height="76" rx="12" fill="#ffe600" stroke="#ffe600" stroke-width="2"/>
+<text x="126.0" y="490.9" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Improve</text>
+<text x="126.0" y="513.0" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">the plan</text>
+<path d="M60 496H30V135H57" fill="none" stroke="#ffe600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#y)"/>
+<text x="200" y="563.5" font-size="15" fill="#ffe600" font-weight="700" text-anchor="middle">New plan? Follow the yellow line</text>
+<text x="200" y="583.0" font-size="15" fill="#ffe600" font-weight="700" text-anchor="middle">and ask everyone again.</text>
+<text x="200" y="617.5" font-size="15" fill="#b3b7d0" font-weight="400" text-anchor="middle">No answer yet? It stays open.</text>
+<text x="200" y="637.0" font-size="15" fill="#b3b7d0" font-weight="400" text-anchor="middle">Silence is never counted as a yes.</text>
+</g></svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 880" width="360" height="880" role="img" font-family="Outfit, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+<title>One example: paid meters lead with an average place of 1.8, but only one of the three people whose first choice lost says they can live with it</title>
+<defs><marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#eceff4"/></marker><marker id="y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffe600"/></marker><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#00ffcc"/></marker></defs>
+<rect x="1" y="1" width="358" height="878" rx="16" fill="#0c0c1d" stroke="#4a4a85" stroke-width="2"/>
+<text x="20" y="40" font-size="20" fill="#eceff4" font-weight="700" text-anchor="start">What the ranking shows</text>
+<text x="20" y="75.6" font-size="16" fill="#eceff4" font-weight="700" text-anchor="start">1. Paid meters until 10 pm</text>
+<rect x="20" y="92" width="198" height="14" rx="4" fill="#ff00c8"/>
+<text x="228" y="105" font-size="17" fill="#eceff4" font-weight="700" text-anchor="start">1.8</text>
+<g transform="translate(322 98) scale(0.85)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#00e5ff"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<g transform="translate(284 98) scale(0.85)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#ffe600"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="20" y="163.6" font-size="16" fill="#eceff4" font-weight="400" text-anchor="start">2. Free overnight parking for residents</text>
+<rect x="20" y="180" width="165" height="14" rx="4" fill="#4a4a85"/>
+<text x="195" y="193" font-size="17" fill="#eceff4" font-weight="700" text-anchor="start">2.0</text>
+<g transform="translate(322 186) scale(0.85)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#ff8a3d"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<g transform="translate(284 186) scale(0.85)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#ff8a3d"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="20" y="251.6" font-size="16" fill="#eceff4" font-weight="400" text-anchor="start">3. A new 300-space garage</text>
+<rect x="20" y="268" width="132" height="14" rx="4" fill="#4a4a85"/>
+<text x="162" y="281" font-size="17" fill="#eceff4" font-weight="700" text-anchor="start">2.2</text>
+<g transform="translate(322 274) scale(0.85)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#bc66ff"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="20" y="330" font-size="14" fill="#b3b7d0" font-weight="400" text-anchor="start">Average place (lower is better) and first choices</text>
+<path d="M20 352H340" stroke="#4a4a85" stroke-width="2"/>
+<text x="20" y="388" font-size="20" fill="#eceff4" font-weight="700" text-anchor="start">What it hides</text>
+<text x="20" y="414" font-size="16" fill="#eceff4" font-weight="400" text-anchor="start">Paid meters lead. Who can live with that?</text>
+<text x="20" y="446" font-size="15" fill="#b3b7d0" font-weight="400" text-anchor="start">Got their first choice</text>
+<rect x="12" y="458" width="336" height="124" rx="12" fill="#1e1e3f"/>
+<g transform="translate(38 488) scale(0.8)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#00e5ff"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="64" y="497" font-size="16" fill="#eceff4" font-weight="700" text-anchor="start">Business owner</text>
+<rect x="234.0" y="476" width="98" height="32" rx="16" fill="#00ffcc" stroke="#00ffcc" stroke-width="2"/>
+<text x="283" y="498" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Yes</text>
+<g transform="translate(38 548) scale(0.8)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#ffe600"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="64" y="557" font-size="16" fill="#eceff4" font-weight="700" text-anchor="start">City official</text>
+<rect x="234.0" y="536" width="98" height="32" rx="16" fill="#00ffcc" stroke="#00ffcc" stroke-width="2"/>
+<text x="283" y="558" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Yes</text>
+<text x="20" y="616" font-size="15" fill="#eceff4" font-weight="700" text-anchor="start">Didn’t. Only 1 of these 3 says they can.</text>
+<rect x="12" y="628" width="336" height="226" rx="12" fill="#1e1e3f" stroke="#ff00c8" stroke-width="2"/>
+<g transform="translate(38 664) scale(0.8)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#ff8a3d"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="64" y="666" font-size="16" fill="#eceff4" font-weight="700" text-anchor="start">Resident</text>
+<rect x="234.0" y="652" width="98" height="32" rx="16" fill="#ffe600" stroke="#ffe600" stroke-width="2"/>
+<text x="283" y="674" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Yes, but</text>
+<text x="64" y="688" font-size="14" fill="#eceff4" font-weight="400" text-anchor="start">If meters stop at 6 pm</text>
+<text x="64" y="706" font-size="14" fill="#eceff4" font-weight="400" text-anchor="start">on residential blocks.</text>
+<g transform="translate(38 738) scale(0.8)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#ff8a3d"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="64" y="740" font-size="16" fill="#eceff4" font-weight="700" text-anchor="start">Resident</text>
+<rect x="234.0" y="726" width="98" height="32" rx="16" fill="#ff00c8" stroke="#ff00c8" stroke-width="2"/>
+<text x="283" y="748" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">No</text>
+<text x="64" y="762" font-size="14" fill="#eceff4" font-weight="400" text-anchor="start">Only if residents can</text>
+<text x="64" y="780" font-size="14" fill="#eceff4" font-weight="400" text-anchor="start">park free overnight.</text>
+<g transform="translate(38 812) scale(0.8)"><path d="M-17 34V24a17 17 0 0 1 34 0V34z" fill="#bc66ff"/><circle cy="-6" r="12.5" fill="#eceff4" stroke="#0c0c1d" stroke-width="2.5"/></g>
+<text x="64" y="814" font-size="16" fill="#eceff4" font-weight="700" text-anchor="start">Future tenant</text>
+<rect x="226.0" y="800" width="114" height="32" rx="16" fill="#0c0c1d" stroke="#eceff4" stroke-width="2" stroke-dasharray='5 5'/>
+<text x="283" y="822" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">No answer</text>
+<text x="64" y="836" font-size="14" fill="#eceff4" font-weight="400" text-anchor="start">Not counted as a yes.</text>
+</svg>

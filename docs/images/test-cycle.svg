@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 272" width="880" height="272" role="img" font-family="Outfit, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+<title>How an idea is tested: ask a question, make a guess, run a small test, then keep, change or drop the idea</title>
+<defs><marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#eceff4"/></marker><marker id="y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffe600"/></marker><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#00ffcc"/></marker></defs>
+<rect x="1" y="1" width="878" height="270" rx="16" fill="#0c0c1d" stroke="#4a4a85" stroke-width="2"/>
+<g transform="translate(0 -38)"><rect x="32" y="88" width="150" height="84" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="107.0" y="124.9" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">Ask one</text>
+<text x="107.0" y="147.0" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">question</text>
+<path d="M186 130H215" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="222" y="88" width="150" height="84" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="297.0" y="124.9" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">Say what would</text>
+<text x="297.0" y="147.0" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">prove us wrong</text>
+<path d="M376 130H405" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="412" y="88" width="150" height="84" rx="12" fill="#1e1e3f" stroke="#4a4a85" stroke-width="2"/>
+<text x="487.0" y="124.9" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">Run a</text>
+<text x="487.0" y="147.0" font-size="17" fill="#eceff4" font-weight="700" text-anchor="middle">small test</text>
+<path d="M566 130H595" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="602" y="74" width="246" height="112" rx="12" fill="#ff00c8" stroke="#ff00c8" stroke-width="2"/>
+<text x="725.0" y="121.9" font-size="27" fill="#0c0c1d" font-weight="700" text-anchor="middle">What did</text>
+<text x="725.0" y="157.0" font-size="27" fill="#0c0c1d" font-weight="700" text-anchor="middle">we learn?</text>
+<path d="M725 190V222" fill="none" stroke="#eceff4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#w)"/>
+<rect x="506" y="230" width="108" height="50" rx="12" fill="#ffe600" stroke="#ffe600" stroke-width="2"/>
+<text x="560.0" y="260.9" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Change it</text>
+<rect x="623" y="230" width="108" height="50" rx="12" fill="#00ffcc" stroke="#00ffcc" stroke-width="2"/>
+<text x="677.0" y="260.9" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Keep it</text>
+<rect x="740" y="230" width="108" height="50" rx="12" fill="#eceff4" stroke="#eceff4" stroke-width="2"/>
+<text x="794.0" y="260.9" font-size="17" fill="#0c0c1d" font-weight="700" text-anchor="middle">Drop it</text>
+<path d="M502 255H107V179" fill="none" stroke="#ffe600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#y)"/>
+<text x="124" y="240" font-size="17" fill="#ffe600" font-weight="700" text-anchor="start">Change it, then ask again</text>
+</g></svg>

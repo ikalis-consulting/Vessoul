@@ -14,12 +14,12 @@ const every = permutations(PLAN_IDS) as Plan[][];
 afterEach(unmount);
 
 describe("the made-up example on the home page", () => {
-  it("changes who leads whenever the baker's first choice changes", () => {
+  it("changes who leads whenever the lifeguard's first choice changes", () => {
     for (const order of every) expect(collective(order).leader.id).toBe(order[0]);
   });
   it("starts where a vote ties and puts the group's leading plan last", () => {
-    const order: Plan[] = ["sundays", "cars", "summer"];
-    expect(vote(order).winners).toEqual(["cars", "summer"]);
+    const order: Plan[] = ["repair", "close", "build"];
+    expect(vote(order).winners).toEqual(["close", "build"]);
     expect(collective(order).without).toBe(4);
   });
   it("tells the truth for every ranking: the vote ties, or it agrees and hides who put the plan last", () => {
@@ -50,8 +50,10 @@ describe("the made-up example on the home page", () => {
     expect(() => walk([])).not.toThrow();
   });
   it("names the draft from what was added", () => {
-    expect(draft([1])).toBe("Car-free Sundays, with a drop-off spot");
-    expect(draft([2, 1, 0])).toBe("Car-free weekends, with morning deliveries and a drop-off spot");
+    expect(draft([1])).toBe("Repair the pool, with free Fridays");
+    expect(draft([2, 1, 0])).toBe(
+      "Repair the pool for a longer season, with late evenings and free Fridays",
+    );
   });
 });
 

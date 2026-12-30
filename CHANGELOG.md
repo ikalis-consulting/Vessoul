@@ -2,6 +2,11 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2026-12-30: a shorter name and a new example
+
+- The name in the top left corner of every page is now "Vessoul". Browser tabs and shared links still say "VESSOUL Community Atlas".
+- The made-up example in sections 03 and 04 is now a leaking town pool: close it, repair it or build a new one. The layout and the way it counts are the same.
+
 ## 2026-12-30: a shorter README
 
 - The three flowcharts are now drawn pictures, each with a phone version. On a phone their words had shrunk to about 6 pixels.

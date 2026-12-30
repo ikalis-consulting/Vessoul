@@ -2,6 +2,17 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
 
+## 2026-12-30: HUD rents on the map
+
+### Added
+
+- The Map page shows HUD's 2027 Fair Market Rents for all 119 counties, with a source link and the date they were last checked. In Maine and Massachusetts, HUD splits some counties, so people there choose their town.
+- `scripts/hud-rents.mjs` refreshes the figures once a year. The site itself needs no HUD key.
+
+### Fixed
+
+- The keyboard keeps its place on the Map page when the county box changes height (`A11Y-01`).
+
 ## 2026-12-29: Cyberpunk theme
 
 ### Changed

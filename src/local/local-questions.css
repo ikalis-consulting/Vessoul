@@ -12,3 +12,5 @@
 .lq-find{margin:10px 0 16px}
 .lq-find p{margin:6px 0 0}
 .lq li button.b{display:inline-block;width:auto;border:1.5px solid var(--ink);border-radius:var(--radius);padding:10px 18px;min-height:44px;margin:0}
+.lq-ask select{width:100%;font:inherit}
+.lq a{text-decoration:underline;text-underline-offset:3px}

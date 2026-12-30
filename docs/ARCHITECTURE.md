@@ -55,7 +55,7 @@ Three ideas shape the code:
 | [`src/lib/atlas-join.server.ts`](../src/lib/atlas-join.server.ts) | Joining by link, without an account |
 | [`src/routes`](../src/routes) | Page addresses, and the API routes under `api/` |
 | [`src/garage`](../src/garage) | The garage prices decision at `/garage`: facts, counting rules, page and styles. Answers stay in the page. |
-| [`src/local`](../src/local) | County figures and local question ideas |
+| [`src/local`](../src/local) | County figures, HUD rents and local question ideas. `scripts/hud-rents.mjs` refreshes the rents once a year. |
 | [`drizzle/migrations`](../drizzle/migrations) | Database history. Lovable manages it, so don't edit it by hand. |
 
 ## Who receives what

@@ -167,24 +167,18 @@ export const answerEntryOffer = createServerFn({ method: 'POST' })
 // ---- Joining without an email -------------------------------------------------------------------
 // Invite links and return links are random keys; the database holds only their hashes.
 const token = z.string().regex(TOKEN);
-const INVITES_AT_ONCE = 30;
 
 export const createInvite = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .validator((input) => z.object({ group: groupId, count: z.number().int().min(1).max(INVITES_AT_ONCE).default(1) }).parse(input))
+  .validator((input) => z.object({ group: groupId }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { refusal } = await import('./atlas.server');
-    // Each link lets one person join, so an organizer makes one for each person.
-    const tokens: string[] = [];
-    for (let n = 0; n < data.count; n++) {
-      const key = newToken();
-      const { error } = await supabaseAdmin.rpc('atlas_create_invite', { p_group: data.group, p_actor: context.userId, p_token_hash: await hashToken(key) });
-      if (error) throw refusal(error, 'Could not create an invite link.');
-      tokens.push(key);
-    }
-    // Sent once, to the organizer who made them. They cannot be shown again.
-    return { tokens };
+    const key = newToken();
+    const { error } = await supabaseAdmin.rpc('atlas_create_invite', { p_group: data.group, p_actor: context.userId, p_token_hash: await hashToken(key) });
+    if (error) throw refusal(error, 'Could not create an invite link.');
+    // Sent once, to the organizer who made it. It cannot be shown again.
+    return { token: key };
   });
 
 export const listInvites = createServerFn({ method: 'POST' })
@@ -195,7 +189,7 @@ export const listInvites = createServerFn({ method: 'POST' })
     const { data: allowed } = await supabaseAdmin.rpc('atlas_is_organizer', { p_group: data.group, p_user: context.userId });
     if (!allowed) throw new Error('Only an organizer of this group can do this.');
     const [invites, people] = await Promise.all([
-      supabaseAdmin.from('atlas_invites').select('id,created_at,revoked_at').eq('group_id', data.group).order('created_at', { ascending: false }).limit(200),
+      supabaseAdmin.from('atlas_invites').select('id,created_at,revoked_at').eq('group_id', data.group).order('created_at', { ascending: false }).limit(50),
       supabaseAdmin.from('atlas_participants').select('invite_id').eq('group_id', data.group).limit(1000),
     ]);
     if (invites.error || people.error) throw new Error('Could not read the invite links.');
@@ -213,18 +207,15 @@ export const revokeInvite = createServerFn({ method: 'POST' })
     return { ok: true };
   });
 
-/** Which group an invite link opens, so the join form can name the question. Null when the link is unknown, switched off or already used by someone. */
+/** Which group an invite link opens, so the join form can name the question. Null when the link is unknown or switched off. */
 export const inviteInfo = createServerFn({ method: 'POST' })
   .validator((input) => z.object({ token: z.string().max(100) }).parse(input))
   .handler(async ({ data }) => {
     if (!TOKEN.test(data.token)) return { group: null };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { data: invite, error } = await supabaseAdmin.from('atlas_invites').select('id,group_id,revoked_at').eq('token_hash', await hashToken(data.token)).maybeSingle();
+    const { data: invite, error } = await supabaseAdmin.from('atlas_invites').select('group_id,revoked_at').eq('token_hash', await hashToken(data.token)).maybeSingle();
     if (error) throw new Error('Could not check that invite link.');
-    if (!invite || invite.revoked_at) return { group: null };
-    const used = await supabaseAdmin.from('atlas_participants').select('id', { count: 'exact', head: true }).eq('invite_id', invite.id);
-    if (used.error) throw new Error('Could not check that invite link.');
-    return { group: used.count ? null : invite.group_id };
+    return { group: invite && !invite.revoked_at ? invite.group_id : null };
   });
 
 export const joinGroup = createServerFn({ method: 'POST' })

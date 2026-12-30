@@ -54,7 +54,7 @@ export const atlasStorage:AtlasStorage={
   if(key==='questions'&&value!==null)groups[`room:u-${id}`]??={...EMPTY,organizer:true,member:true};
  },
  showResult(group,round,shown){return then(setResultShown({data:{group,round,shown}}))},
- async createInvite(group,count=1){return (await createInvite({data:{group,count}})).tokens},
+ async createInvite(group){return (await createInvite({data:{group}})).token},
  invites(group){return listInvites({data:{group}})},
  async revokeInvite(id){await revokeInvite({data:{id}})},
  async inviteGroup(token){return (await inviteInfo({data:{token}})).group},

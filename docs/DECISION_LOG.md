@@ -19,7 +19,5 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2026-12-29 | Lint isn't required on pull requests yet | It would fail on about 2,300 old formatting errors | Reformatting everything inside another change |
 | 2026-12-29 | Extend `roadmap.md`; don't add `ROADMAP.md` | The two names are the same file on Mac and Windows | Two roadmaps |
 | 2026-12-29 | Only signed-in or invited people can ask Arti | Protects the owner's AI costs | Open to guests |
-| 2026-12-30 | Only signed-in accounts can ask Arti. People who joined by link without an account are asked to sign in. | One link holder could otherwise run up the owner's AI costs. A security fix the owner chose. | A shared daily total per invite link |
-| 2026-12-30 | An invite link lets one person join, then stops working. Organizers make one for each person. | A link that worked many times let one person rank under several names. A security fix the owner chose. | One link for the whole group |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

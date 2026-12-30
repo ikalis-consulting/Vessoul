@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { ARTI_LIMITS, artiDay } from '@/atlas/arti-limits';
 import { TOKEN, newToken, hashToken, visitorHash } from '@/atlas/tokens';
 import { viewerId } from './atlas.server';
+import { participantByToken } from './atlas-join.server';
 
 const GUEST_COOKIE = 'arti-guest', HUMAN_COOKIE = 'arti-human';
 // The preview runs in a frame, so these cookies must be None + Partitioned to survive there. Page scripts cannot read them.
@@ -16,10 +17,12 @@ export type Asker =
   | { kind: 'member'; id: string; viewer: string; joined: string | null; sealId: string; keys: string[]; max: number[]; cookies: string[]; day: string }
   | { kind: 'guest'; session: string; address: string; sealId: string; keys: string[]; max: number[]; cookies: string[]; day: string };
 
-/** A signed-in account, or a guest. Someone who joined by invite link has no account, so they count as a guest here: the owner pays for Arti, and one link holder could otherwise ask without limit. The page's word is never taken for it. */
+/** A signed-in account, a participant who joined by invite link, or a guest with an anonymous session. The page's word is never taken for it. */
 export async function whoAsks(request: Request): Promise<Asker> {
   const account = await viewerId(request);
   if (account) return { kind: 'member', id: account, viewer: account, joined: null, sealId: account, keys: [`u:${account}`], max: [ARTI_LIMITS.memberPerPerson], cookies: [], day: artiDay() };
+  const p = await participantByToken(cookie(request, 'atlas-return'));
+  if (p) return { kind: 'member', id: p.id, viewer: p.id, joined: p.group, sealId: p.id, keys: [`u:${p.id}`], max: [ARTI_LIMITS.memberPerPerson], cookies: [], day: artiDay() };
   const secret = process.env['ATLAS_VISITOR_KEY'];
   if (!secret) throw new CounterError('visitor key missing');
   const had = cookie(request, GUEST_COOKIE), token = had && TOKEN.test(had) ? had : newToken();

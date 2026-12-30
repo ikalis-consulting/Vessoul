@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-start", () => {
   // Keeps each function's own check and handler, and leaves out the network between page and server.
   const make = (check: (x: unknown) => unknown = (x) => x) => ({
     middleware: () => make(check),
-    inputValidator: (f: (x: unknown) => unknown) => make(f),
+    validator: (f: (x: unknown) => unknown) => make(f),
     handler: (run: (x: unknown) => unknown) => (x: { data: unknown }) =>
       run({ data: check(x?.data) }),
   });

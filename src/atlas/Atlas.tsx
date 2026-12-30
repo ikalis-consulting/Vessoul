@@ -11,7 +11,7 @@ export function Atlas(){
  const path=useLocation({select:l=>l.pathname});
  const html=useRef('');
  if(!html.current)html.current=shell.replace(`<a href="${path}" data-a="go"`,`<a href="${path}" aria-current="page" data-a="go"`).replace('<main id="main"></main>',()=>`<main id="main">${firstView(path)}</main>`);
- useEffect(()=>{let dispose:(()=>void)|undefined;let stopped=false;void import('@/atlas/engine.js').then(({mountAtlas})=>{if(!stopped)dispose=mountAtlas(atlasStorage,sampleGuide,(path,hash)=>{void navigate({to:path,hash})},artiInsight)});return()=>{stopped=true;dispose?.()}},[]);
+ useEffect(()=>{let dispose:(()=>void)|undefined;let stopped=false;void import('@/atlas/engine.js').then(({mountAtlas})=>{if(!stopped)dispose=mountAtlas(atlasStorage,sampleGuide,(path,hash)=>{void navigate({to:path,hash})},artiInsight)});return()=>{stopped=true;dispose?.()}},[navigate]);
  // This shell is trusted imported source. Dynamic participant text is escaped by the engine.
  return <><div id="atlas" dangerouslySetInnerHTML={{__html:html.current}}/><AccountBar/></>;
 }

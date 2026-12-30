@@ -29,7 +29,7 @@ export const loadAtlas = createServerFn({ method: 'GET' }).handler(async () => {
 
 // Saving is open to a signed-in account or to a participant who joined by invite link. The page's word is never taken for who that is.
 export const saveAtlasRecord = createServerFn({ method: 'POST' })
-  .inputValidator((input) => {
+  .validator((input) => {
     const base = z.object({ collection: z.enum(collections), id: entryId, value: z.unknown() }).parse(input);
     return { collection: base.collection, id: base.id, value: validatedRecord(base.collection, base.value) };
   })
@@ -81,7 +81,7 @@ export const saveAtlasRecord = createServerFn({ method: 'POST' })
 // Organizer actions. The database checks that the signed-in account organizes the group; the page's word is never taken for it.
 export const setResultShown = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ group: groupId, round: z.string().min(1).max(1000), shown: z.boolean() }).parse(input))
+  .validator((input) => z.object({ group: groupId, round: z.string().min(1).max(1000), shown: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { signalChange, refusal, readAtlas } = await import('./atlas.server');
@@ -100,7 +100,7 @@ export const setResultShown = createServerFn({ method: 'POST' })
 
 export const setGroupClosed = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ group: groupId, closed: z.boolean() }).parse(input))
+  .validator((input) => z.object({ group: groupId, closed: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { signalChange, refusal } = await import('./atlas.server');
@@ -112,7 +112,7 @@ export const setGroupClosed = createServerFn({ method: 'POST' })
 
 export const markEntryTest = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ collection: entryKind, id: entryId, test: z.boolean() }).parse(input))
+  .validator((input) => z.object({ collection: entryKind, id: entryId, test: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { signalChange, refusal } = await import('./atlas.server');
@@ -124,7 +124,7 @@ export const markEntryTest = createServerFn({ method: 'POST' })
 
 export const linkOldEntry = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ collection: entryKind, id: entryId, email: z.string().trim().email().max(200) }).parse(input))
+  .validator((input) => z.object({ collection: entryKind, id: entryId, email: z.string().trim().email().max(200) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { ATLAS_TABLES, signalChange } = await import('./atlas.server');
@@ -154,7 +154,7 @@ export const linkOldEntry = createServerFn({ method: 'POST' })
 // The account an old entry was offered to says whether it is theirs. Nobody else can answer for them.
 export const answerEntryOffer = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ collection: entryKind, id: entryId, accept: z.boolean() }).parse(input))
+  .validator((input) => z.object({ collection: entryKind, id: entryId, accept: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { signalChange, refusal } = await import('./atlas.server');
@@ -170,7 +170,7 @@ const token = z.string().regex(TOKEN);
 
 export const createInvite = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ group: groupId }).parse(input))
+  .validator((input) => z.object({ group: groupId }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { refusal } = await import('./atlas.server');
@@ -183,7 +183,7 @@ export const createInvite = createServerFn({ method: 'POST' })
 
 export const listInvites = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ group: groupId }).parse(input))
+  .validator((input) => z.object({ group: groupId }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { data: allowed } = await supabaseAdmin.rpc('atlas_is_organizer', { p_group: data.group, p_user: context.userId });
@@ -198,7 +198,7 @@ export const listInvites = createServerFn({ method: 'POST' })
 
 export const revokeInvite = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { refusal } = await import('./atlas.server');
@@ -209,7 +209,7 @@ export const revokeInvite = createServerFn({ method: 'POST' })
 
 /** Which group an invite link opens, so the join form can name the question. Null when the link is unknown or switched off. */
 export const inviteInfo = createServerFn({ method: 'POST' })
-  .inputValidator((input) => z.object({ token: z.string().max(100) }).parse(input))
+  .validator((input) => z.object({ token: z.string().max(100) }).parse(input))
   .handler(async ({ data }) => {
     if (!TOKEN.test(data.token)) return { group: null };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
@@ -219,7 +219,7 @@ export const inviteInfo = createServerFn({ method: 'POST' })
   });
 
 export const joinGroup = createServerFn({ method: 'POST' })
-  .inputValidator((input) => z.object({ token, name: z.string().trim().min(1).max(30), role: z.string().trim().max(100) }).parse(input))
+  .validator((input) => z.object({ token, name: z.string().trim().min(1).max(30), role: z.string().trim().max(100) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { refusal, signalChange } = await import('./atlas.server');
@@ -239,7 +239,7 @@ export const joinGroup = createServerFn({ method: 'POST' })
 /** A signed-in account opens an invite link. Their entries stay under their account, so there is no return link to keep. */
 export const joinWithAccount = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ token }).parse(input))
+  .validator((input) => z.object({ token }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { refusal, signalChange, standing } = await import('./atlas.server');
@@ -258,7 +258,7 @@ export const joinWithAccount = createServerFn({ method: 'POST' })
   });
 
 export const openReturnLink = createServerFn({ method: 'POST' })
-  .inputValidator((input) => z.object({ token: z.string().max(100) }).parse(input))
+  .validator((input) => z.object({ token: z.string().max(100) }).parse(input))
   .handler(async ({ data }) => {
     const { participantByToken, remember } = await import('./atlas-join.server');
     const person = await participantByToken(data.token);
@@ -281,7 +281,7 @@ export const replaceReturnLink = createServerFn({ method: 'POST' }).handler(asyn
 });
 
 export const deleteMyAnswers = createServerFn({ method: 'POST' })
-  .inputValidator((input) => z.object({ confirm: z.literal(true) }).parse(input))
+  .validator((input) => z.object({ confirm: z.literal(true) }).parse(input))
   .handler(async () => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { refusal, signalChange } = await import('./atlas.server');

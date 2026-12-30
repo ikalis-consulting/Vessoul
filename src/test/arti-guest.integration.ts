@@ -29,6 +29,7 @@ try {
  }
 } finally {
  const {error}=await supabaseAdmin.from('arti_usage').delete().eq('day',day).in('key',keys);
- if(error)throw new Error('Could not remove test-only counters');
- console.log('Test-only counter rows removed.');
+ // Not thrown: an error here would hide the one that stopped the test.
+ if(error){console.error('Could not remove test-only counters');process.exitCode=1}
+ else console.log('Test-only counter rows removed.');
 }

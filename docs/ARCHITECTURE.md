@@ -45,6 +45,7 @@ Three ideas shape the code:
 | [`src/atlas/engine.js`](../src/atlas/engine.js) | Draws every page |
 | [`src/atlas/assist.js`](../src/atlas/assist.js) | The Arti panel, common ground and Morphs |
 | [`src/atlas/catalog.js`](../src/atlas/catalog.js) | Built-in books, questions, options and sources |
+| [`src/atlas/home-example.ts`](../src/atlas/home-example.ts), [`home.ts`](../src/atlas/home.ts) | The home page: its opening and made-up example, then sections 02 to 05 |
 | [`src/atlas/demo.js`](../src/atlas/demo.js) | Draws the playable example at `/example` |
 | [`src/atlas/demo-play.ts`](../src/atlas/demo-play.ts) | Works out the example's results with the real ranking and counting functions |
 | [`src/atlas/demo-data.ts`](../src/atlas/demo-data.ts) | The example's made-up people and plans, kept apart from real data |

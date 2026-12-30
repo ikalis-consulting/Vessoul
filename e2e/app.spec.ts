@@ -35,7 +35,7 @@ for (const size of SIZES)
 
 test("the home page says what it is for before any script runs", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain("A vote tells you who won.");
+  expect(html).toContain("What happens when nobody gets their first choice?");
   expect(html).toContain("needs JavaScript");
 });
 
@@ -74,6 +74,53 @@ for (const size of SIZES)
           .locator(".lq-rent")
           .screenshot({ path: `${process.env["SHOTS"]}/rent-${size.width}-${colorScheme}.png` });
     });
+
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`the home page example can be worked through, ${size.width}px, ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await expect(page.locator("#h05")).toBeVisible();
+      const out = page.locator(".hout");
+      await expect(out).toContainText("4 of 5");
+      const up = page.locator('[data-a="hup"][data-v="summer"]');
+      await up.focus();
+      await page.keyboard.press("Enter");
+      await expect(up).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(out).toContainText("Car-free all summer leads.");
+      await expect(out).toContainText("2 of 5");
+      await expect(page.locator("#hlive")).toContainText("Car-free all summer leads");
+      await page.getByRole("button", { name: "Whole rankings" }).click();
+      await expect(page.locator(".hbal")).not.toContainText("Not counted");
+      await page.locator('[data-a="hadd"][data-v="0"]').click();
+      await page.getByRole("button", { name: "Ask everyone again" }).click();
+      await expect(page.locator("#hnew")).toContainText("nobody gets their first choice");
+      await expectAccessible(page);
+      for (const b of await page.locator(".hx button, .hs button").all())
+        expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      // Nothing about the example is kept in the browser.
+      expect(
+        await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
+      ).not.toContain("summer");
+    });
+
+test("a plan in the home page example can be dragged by its number", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#h05")).toBeVisible();
+  const grips = page.locator(".hrank .grip");
+  const from = (await grips.nth(2).boundingBox())!;
+  const to = (await grips.nth(0).boundingBox())!;
+  await page.mouse.move(from.x + 20, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 20, to.y + 20, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator(".hrank li").first()).toContainText("Car-free all summer");
+});
 
 test("the home page does not download the county data", async ({ page }) => {
   const asked: string[] = [];

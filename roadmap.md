@@ -134,3 +134,6 @@ The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and id
 | 7 | Move pages out of `engine.js` one at a time | Every page is in one hard-to-read file | `engine.js` | L | Each page's next real change |
 
 **Not now:** VVorld, collective memory, a survey studio and more analytics. Each needs finished decisions first.
+
+## Collective understanding components (30 Dec)
+- [ ] Full pass: reusable decision, insight, participant, progress, evidence and acceptance components, plus accessible group-order charts across the atlas; keep the Cyberpunk palette and add the new Live-With status colors with words and icons. The owner chose everything in one pass.

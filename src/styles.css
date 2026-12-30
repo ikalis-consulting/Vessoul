@@ -161,7 +161,7 @@ h1,h2,h3{font-family:var(--slab);font-weight:700;line-height:1.1;margin:0;text-w
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .b{min-height:44px;padding:9px 18px;border-radius:calc(var(--radius) - 2px);border:1.5px solid var(--ink);background:none;font-weight:600}.b.p{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}.b[disabled]{opacity:.45;cursor:default}
 input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--ctl);border-radius:calc(var(--radius) - 2px);background:var(--bg)}textarea{min-height:76px;resize:vertical}label{display:block;font-weight:600;margin-bottom:5px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.chip{min-height:44px;padding:8px 15px;border-radius:99px;border:1.5px solid var(--ctl);background:var(--bg);font-weight:600}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.b{flex-shrink:0;max-width:100%}.chip{min-height:44px;padding:8px 15px;border-radius:99px;border:1.5px solid var(--ctl);background:var(--bg);font-weight:600}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 /* --c is the solid book color, and --ci the text that sits on it; --cm is the same book as a border, bar or selected mark, darker in the light theme. */
 .PA{--c:var(--destructive);--ci:var(--night);--cm:light-dark(color-mix(in srgb,var(--destructive) 80%,var(--night)),var(--destructive))}
 .ME{--c:var(--chart-3);--ci:var(--night);--cm:light-dark(color-mix(in srgb,var(--chart-3) 50%,var(--night)),var(--chart-3))}
@@ -175,14 +175,16 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .top{background:var(--sidebar);color:var(--sidebar-foreground);border-bottom:3px solid var(--sidebar-primary)}.top .in{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding-block:12px}
 .brand{font:700 21px/1.1 var(--slab);padding:8px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}.top nav{display:flex;flex-wrap:wrap;gap:2px}
 .top nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;font-weight:600;text-decoration:none;border-bottom:3px solid transparent}.top nav a:hover{text-decoration:underline}.top nav a[aria-current=page]{border-color:var(--sidebar-primary)}.top :focus-visible{outline-color:var(--focus-top)}
-.menub,.artim{display:none}.topmenu{display:contents}
+.menub{display:none}.topmenu{display:contents}
+/* One Ask Arti button at a time: in the top bar, or in the corner on screens wide enough that the corner is empty (see #artip). */
+.artim{display:inline-flex;align-items:center;flex:none;order:1;padding:6px 14px;background:var(--bg)}#acct{order:2}.top nav,.artim{margin-left:auto}
 /* Phones: the title and a Menu button on one row; the pages, Ask Arti and sign-in open below it. */
 @media(max-width:699px){.top .in{flex-wrap:nowrap;gap:6px 12px}.brand{font-size:19px;flex:1 1 auto}.menub{display:inline-flex;align-items:center;flex:none;background:var(--bg)}.topmenu{display:none}
 .top.mo .in{flex-wrap:wrap}.top.mo .topmenu{display:grid;flex:1 0 100%;gap:8px;padding:4px 0 8px;border-top:1.5px solid var(--ink)}.top.mo nav{display:grid;gap:0}
 .top nav a{border-bottom:0;border-left:4px solid transparent;padding:8px 12px}.top nav a[aria-current=page]{border-left-color:var(--sidebar-primary)}
-.artim{display:inline-flex;align-items:center;justify-self:start;background:var(--bg)}.acct-in{flex-wrap:wrap}.acct-who{max-width:100%}.acct-b{background:var(--bg)}#acct .acct-panel{position:static;width:auto;max-width:none;box-shadow:none;flex:1 0 100%}}
+.artim,#acct{order:0}.artim,.top nav{margin-left:0}.acct-in{flex-wrap:wrap}.acct-who{max-width:100%}.acct-b{background:var(--bg)}#acct .acct-panel{position:static;width:auto;max-width:none;box-shadow:none;flex:1 0 100%}}
 /* Standing message under the top bar: loading, offline, could not load, not saved. */
-#status{position:sticky;top:0;z-index:25;background:var(--ink);color:var(--bg);padding:8px max(16px,3vw);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;font-weight:600;font-size:15px;line-height:1.4;min-height:44px}#status:empty{display:none}#status button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}#status :focus-visible{outline-color:var(--bg)}
+#status{position:sticky;top:0;z-index:25;background:var(--ink);color:var(--bg);padding:8px max(16px,3vw);display:flex;gap:4px 14px;align-items:center;justify-content:center;font-weight:600;font-size:15px;line-height:1.4;min-height:44px}#status button{flex:none}#status:empty{display:none}#status button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}#status :focus-visible{outline-color:var(--bg)}
 
 
 /* Home: hero on the lit wall, then a shelf of books with real depth. Depth belongs to the books only. */
@@ -195,10 +197,8 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .vid video{display:block;width:100%;max-width:960px;height:auto;aspect-ratio:16/9;background:var(--night);border:1px solid var(--ctl);border-radius:var(--radius);box-shadow:var(--shadow-card)}.vid video:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .vnote{color:var(--soft);font-size:15px;margin-top:12px;max-width:70ch}
 .vstory{margin-top:22px;max-width:960px;border:1.5px solid var(--ctl);border-radius:var(--radius);background:var(--panel);padding:0 18px}.vstory summary{list-style:none;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}.vstory summary::before{content:"+";font:700 20px/1 var(--slab);width:14px}.vstory[open] summary::before{content:"–"}.vstory summary::-webkit-details-marker{display:none}.vstory p{margin:0 0 12px;font-size:16px;max-width:70ch}.vstory p:last-child{margin-bottom:18px}.vstory summary+p{margin-top:8px}
-/* Home hero: words on the left, the made-up example on the right; stacked on narrow screens. */
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,3vw,44px);align-items:center}.hero h1{font-size:clamp(32px,3.6vw,46px)}
-@media(min-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(min-width:1100px){.hero{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
-.herotx>p{font-size:clamp(17px,1.6vw,20px);margin-top:16px;max-width:46ch}.herotx .row{margin-top:22px}.herotx small{display:block;margin-top:10px}
+/* Home hero: the headline, one line and two buttons, with the shelf right below. */
+.herotx>p{font-size:clamp(17px,1.6vw,20px);margin-top:16px;max-width:56ch}.herotx .row{margin-top:22px}.herotx small{display:block;margin-top:10px}
 .shelfhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;margin-top:clamp(22px,3vw,40px);scroll-margin-top:12px}#shelf{scroll-margin-top:12px}
 .shelf{position:relative;display:flex;padding-top:34px;margin-top:6px;user-select:none}
 .slot{flex:1 1 0;display:flex;flex-direction:column;background:none;border:0;padding:0;text-align:left;justify-content:flex-end;position:relative;cursor:pointer}.slot[aria-pressed=true]{z-index:2}
@@ -213,7 +213,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .slot[aria-pressed=true] .bk,.slot[aria-pressed=true]:hover .bk{transform:translate3d(0,-10px,70px) rotateY(-16deg)}
 .shelf.anim .slot[aria-pressed=true] .bk{animation:bkout .38s cubic-bezier(.2,.7,.2,1) var(--ad,0ms)}.shelf.anim .slot.was .bk{animation:bkback .35s cubic-bezier(.2,.7,.2,1) var(--ad,0ms)}
 @keyframes bkout{from{transform:rotateZ(var(--rz,0deg)) rotateY(var(--ry))}}@keyframes bkback{from{transform:translate3d(0,-10px,70px) rotateY(-16deg)}}
-.slot .pl{display:block;background:var(--plank);border-top:7px solid var(--edge);color:var(--paper);padding:9px 8px 12px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;min-height:60px}.slot[aria-pressed=true] .pl{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.slot .pl{background:var(--plank);border-top:7px solid var(--edge);color:var(--paper);padding:9px 8px 12px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;min-height:60px;display:grid;place-content:center}.slot[aria-pressed=true] .pl{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 @media(max-width:600px){.shelfhead{grid-template-columns:minmax(0,1fr)}}
 /* All six books always fit: one shelf from 700px up, two shelves of three on phones. Nothing scrolls sideways. */
 @media(max-width:699px){.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}.bk3{perspective:700px}.slot .pl{font-size:14px;padding:8px 4px 10px;overflow-wrap:anywhere}
@@ -243,18 +243,19 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .ch li>button:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;width:100%;text-align:left;background:none;border:0;padding:0;align-content:start}.ch li>button:first-child:hover h3{text-decoration:underline;text-underline-offset:4px}
 /* "Arti's introduction" sits on its own line under its question, in line with the question text. */
 .lnk{margin:12px 0 0 60px;min-height:44px;padding:0;background:none;border:0;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-align:left}
-.ch b{font:700 30px/1 var(--slab);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--c);color:var(--ci);font-size:21px;grid-row:span 3}.ch em{font-style:normal;color:var(--soft);font-size:15px}
+.ch li>button:first-child{grid-template-rows:auto 1fr}.ch b{font:700 30px/1 var(--slab);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--c);color:var(--ci);font-size:21px;grid-row:span 3}.ch em{font-style:normal;color:var(--soft);font-size:15px}
 @media(max-width:700px){.ch{grid-template-columns:minmax(0,1fr)}}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:22px;max-width:900px}.form .w{grid-column:1/-1}@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
 
-.mapv{background:var(--sea);overflow:hidden}.mapv>.in{padding-block:22px}.mg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:24px;margin-top:14px;align-items:start}
+.mapv{background:var(--sea);overflow:clip}.mapv>.in{padding-block:22px}.mg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:24px;margin-top:14px;align-items:start}
 #svg{display:block;width:100%;height:clamp(380px,66vh,640px);touch-action:manipulation;border-radius:var(--radius)}#svg.wide{overflow:visible}.mapv h1,.mapv .row{position:relative;z-index:1}.side{position:relative;background:var(--bg);border-radius:var(--radius);padding:20px}.side dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin:14px 0}.side dt{color:var(--soft);font-size:15px}.side dd{margin:0;font-weight:700;text-align:right}
 .side ul{list-style:none;padding:0;margin:8px 0 0}.side li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;min-height:44px;font-weight:600}.side li button:hover{text-decoration:underline}
 .leg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;font-size:14px;margin-top:6px}.leg i{display:block;height:12px;margin-bottom:3px}
 .cty{stroke:var(--bg);stroke-width:.5;cursor:pointer}.cty:hover{stroke:var(--ink);stroke-width:1}.pin{cursor:pointer}.pin text{font-family:var(--slab);font-weight:700;fill:var(--ci);text-anchor:middle}
 @media(max-width:860px){.mg{grid-template-columns:minmax(0,1fr)}#svg{height:clamp(340px,56vh,520px)}}
 
-.band{background:var(--c);color:var(--ci)}.band .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 48px;padding-block:clamp(22px,3.6vw,46px);align-items:end}.band .back{background:none;border:0;padding:0;min-height:44px;font-weight:600;color:var(--ci);text-decoration:underline;text-underline-offset:4px}
+.band{background:var(--c);color:var(--ci)}.band .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 48px;padding-block:clamp(22px,3.6vw,46px);align-items:end}
+.band .books{grid-column:1/-1;color:var(--ink)}.band .back{background:none;border:0;padding:0;min-height:44px;font-weight:600;color:var(--ci);text-decoration:underline;text-underline-offset:4px}
 .fig{font:700 clamp(36px,5vw,58px)/1 var(--slab);display:block;margin-bottom:8px}.band .src{font-size:14px;margin-top:8px}.band :focus-visible{outline-color:var(--ci)}
 @media(max-width:760px){.band .in{grid-template-columns:minmax(0,1fr)}}
 .room{padding-block:28px 56px;display:grid;gap:36px}.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
@@ -263,7 +264,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .you{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;margin-top:20px}.you>.w{grid-column:1/-1}@media(max-width:640px){.you{grid-template-columns:minmax(0,1fr)}}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px)}
 .bars{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}.bars li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;align-items:center}.bars li>b{font:700 26px/1 var(--slab)}.bars .t{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bars .t span:last-child{color:var(--soft);font-weight:400;font-size:15px;white-space:nowrap;flex:none}.bars i{grid-column:2;display:block;height:14px;border-radius:3px;background:var(--cm);margin-top:5px}
-.ppl{margin-top:14px;display:grid}.per{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;padding:14px 0;border-top:1px solid var(--line);align-items:center}.per p{font-size:15px;color:var(--soft)}.per .chip{padding:8px 12px;font-size:15px}.per input{grid-column:1/-1}@media(max-width:680px){.per{grid-template-columns:minmax(0,1fr)}}
+.ppl{margin-top:14px;display:grid}.per{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;padding:14px 0;border-top:1px solid var(--line);align-items:center}.per p{font-size:15px;color:var(--soft)}.per .said{font-weight:600}.per .chip{padding:8px 12px;font-size:15px}.per input{grid-column:1/-1}@media(max-width:680px){.per{grid-template-columns:minmax(0,1fr)}}
 .tally{font:700 clamp(32px,4vw,46px)/1 var(--slab)}.note{border-left:0;background:var(--accent);color:var(--accent-foreground);padding:12px 16px;border-radius:var(--radius);font-weight:600}
 .ans{white-space:pre-wrap;margin-top:14px}.alog{display:grid;gap:12px}.alog:not(:empty){margin-bottom:14px}.amsg{border:1.5px solid var(--line);border-radius:var(--radius);padding:12px 16px;background:var(--bg);min-width:0}.amsg.grp{background:none;margin-left:clamp(0px,6vw,56px)}.amsg>b{display:block;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}.amsg p{white-space:pre-wrap;margin:6px 0 0;overflow-wrap:anywhere}.atab{overflow-x:auto;margin:10px 0 2px}.atab table{border-collapse:collapse;font-size:15px;min-width:100%}.atab th,.atab td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}.atab thead th{background:var(--panel)}.res{list-style:none;padding:0;margin:18px 0 0}.res>li{border-top:2px solid var(--line);padding:20px 0}.quote{margin:4px 0 0;font-size:16px}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}.sum b{display:block;font:700 44px/1 var(--slab)}@media(max-width:640px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -272,12 +273,17 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .gw{overflow-x:auto;margin-top:16px;border:1.5px solid var(--line);border-radius:var(--radius)}.g{border-collapse:separate;border-spacing:0;width:100%}.g th,.g td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle;text-align:center;font-weight:400}.g tr:last-child>*{border-bottom:0}.g .name{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;min-width:270px;width:44%;padding:12px 16px}.g .name b{display:block;font-weight:700}.g .name small{color:var(--soft);display:block;line-height:1.4;margin-top:3px}
 .g td input,.g th input,.g select{min-width:92px;text-align:center;padding:6px}.g .n{font:700 24px/1 var(--slab);height:52px}.g .n.on{background:var(--cm);border-color:var(--cm);color:var(--bg)}.g .st{font-size:14px;min-width:104px}.g .ok{font-weight:700}
 .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px 32px;margin-top:20px}.key h3{font-size:18px}.key p{margin-top:5px;font-size:15px}.key .big{font:700 clamp(24px,2.8vw,34px)/1.12 var(--slab)}
-.pos th{font-size:14px;color:var(--soft)}.pos .name{background:var(--bg);color:var(--ink);width:auto;min-width:190px;padding:10px 14px}.pos td{min-width:84px;font-size:15px}.pos i{font-style:normal;display:inline-block;background:var(--c);color:var(--ci);border-radius:5px;padding:3px 9px;margin:2px;font-weight:600}
+.pos th{font-size:14px;color:var(--soft)}.pos .name{background:var(--bg);color:var(--ink);width:auto;min-width:190px;padding:10px 14px}.pos td{min-width:84px;font-size:15px}.pos i{font-style:normal;display:inline-block;white-space:nowrap;background:var(--c);color:var(--ci);border-radius:5px;padding:3px 9px;margin:2px;font-weight:600}
 @media(max-width:700px){.g .name{min-width:0;width:40vw;max-width:40vw;padding:10px}.g .name small{display:none}.g .name b{font-size:15px;line-height:1.3;width:calc(40vw - 20px)}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:var(--radius);display:flex;gap:14px;align-items:center;max-width:92vw;z-index:9}#toast:empty{display:none}#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:44px}
 footer{border-top:1px solid var(--line);padding-block:22px 36px;color:var(--soft);font-size:15px}
 
-#svg{touch-action:none} .map-tools{margin-top:10px}
+/* One finger scrolls the page past the map; once zoomed in, it moves the map. */
+#svg{touch-action:pan-y}#svg.zoomed{touch-action:none}.map-tools{margin-top:10px}.map-tools .b{background:var(--bg)}.map-tools .touch{display:none}@media(hover:none){.map-tools .mouse{display:none}.map-tools .touch{display:inline}}
+/* On a computer the map stays in view beside the long county panel. */
+@media(min-width:861px){.mg>div:first-child{position:sticky;top:56px}}
+/* Showing all five places, the map is exactly as tall as its picture, with no blank band above it. */
+@media(max-width:860px){#svg.wide{height:auto;aspect-ratio:644/568}}
 
 /* Contributor sign-in control in the atlas header */
 #acct{position:relative}.acct-in{display:flex;align-items:center;gap:10px}.acct-who{font-size:14px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct-b{min-height:44px;padding:6px 14px}
@@ -296,6 +302,11 @@ footer{border-top:1px solid var(--line);padding-block:22px 36px;color:var(--soft
 @media(max-width:520px){.cgl li{grid-template-columns:minmax(0,1fr)}.cgl .tag{justify-self:start}}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:16px;align-items:start}.mcard{display:grid;gap:12px;align-content:start;background:var(--bg);border:2px solid var(--line);border-radius:var(--radius);padding:16px}.mkind{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font:700 19px/1.2 var(--slab);max-width:none}.mcard h3{font-size:19px}.mcard dl{margin:0;font-size:15px;line-height:1.45}.mcard dt{font-weight:700;margin-top:8px}.mcard dd{margin:0;color:var(--soft)}.mcard dd ul{margin:0;padding-left:18px}.mcard textarea{min-height:130px}.mcard .b{justify-self:start}
 .steps{list-style:none;padding:0;margin:18px 0;display:flex;flex-wrap:wrap;gap:6px}.steps button{min-height:44px;padding:8px 12px;border-radius:calc(var(--radius) - 2px);border:1.5px solid var(--ctl);background:var(--bg);font-weight:600;font-size:15px}.steps button[aria-current=step]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.demo .op.still{cursor:default}.demo .op.still:hover{border-color:var(--ctl)}#demostep:focus-visible{outline-offset:-3px}
+.dmnav{margin-top:18px;justify-content:space-between}
+/* Three options, or five chairs, in one row as soon as they fit, so none is left alone on a second row. */
+@media(min-width:700px){.ops:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.seats:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* On a phone the steps are seven numbers in one row. The open step's name is the heading just below. */
+@media(max-width:699px){.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.steps button{width:100%;padding:0}.steps .stt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dmnav .b.p{flex:1 0 100%}}
 .steps button[disabled]{border-style:dashed;color:var(--soft);cursor:default}.demo #demostep{scroll-margin-top:12px}
 .seats{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.seats li{display:grid;gap:2px;align-content:start;background:var(--bg);border:1.5px solid var(--ctl);border-top:8px solid var(--plank);border-radius:var(--radius);padding:10px 12px}.seats li.mine{border-style:dashed;border-top-style:solid;border-top-color:var(--primary)}.seats li.mine.openseat{border-style:solid}.seats strong{font:700 18px/1.2 var(--slab)}.seats span{font-size:15px}.seats small{color:var(--soft)}
 .turn{margin-top:18px;padding:14px 18px;background:var(--bg);border:2px solid var(--cm);border-radius:var(--radius)}.turn h3{margin-bottom:4px}.six{margin-top:16px}.six summary{min-height:44px;display:list-item;padding:10px 0;font-weight:600;cursor:pointer}.six .tw{overflow-x:auto}.six table{border-collapse:collapse;width:100%;font-size:15px}.six th,.six td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--line)}.six tr.me td{font-weight:700}
@@ -306,8 +317,10 @@ footer{border-top:1px solid var(--line);padding-block:22px 36px;color:var(--soft
 .apbtn{box-shadow:var(--shadow-card);border-color:var(--bg)}
 .appanel{width:min(420px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 90px));overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow-card);overscroll-behavior:contain}.aphead{justify-content:space-between}.aphead h2{font-size:24px}.aphead .b{min-height:44px;padding:6px 14px}.appanel .chip{padding:6px 12px;font-size:15px;text-align:left}.appanel>*{flex:none}.appanel .alog{flex:1 1 140px;min-height:72px;overflow:auto;align-content:start}.appanel .alog:empty{display:none}.appanel .alog:not(:empty){margin-bottom:0}.appanel .amsg.grp{margin-left:24px}.appanel .ans{margin-top:0}.appanel .ans:empty{display:none}
 footer{padding-bottom:72px}
-/* Phones: no floating Ask Arti button. It is in the Menu, and the open panel sits in the page under the top bar, so it never covers text or buttons. */
-@media(max-width:699px){#artip{position:static;display:block;padding-inline:16px}.apbtn{display:none}.appanel{width:auto;max-height:none;margin-block:12px;box-shadow:none}footer{padding-bottom:36px}}
+/* The corner button shows only where the margin beside the page has room for it, and never while the panel is open: the panel has its own Close. */
+.apbtn{display:none}@media(min-width:1480px){.apbtn[aria-expanded=false]{display:block}.artim{display:none}}@media(max-width:1479px){footer{padding-bottom:36px}}
+/* Phones: the open panel sits in the page under the top bar, so it never covers text or buttons. */
+@media(max-width:699px){#artip{position:static;display:block;padding-inline:16px}.appanel{width:auto;max-height:none;margin-block:12px;box-shadow:none}}
 
 /* Joining without an email: the strip for someone who joined, links that are shown once, an organizer's invite list. */
 #pbar:empty{display:none}#pbar{background:var(--panel);border-bottom:1px solid var(--line);font-size:15px}#pbar .in{padding-block:10px;display:grid;gap:8px}#pbar .row{gap:8px}
@@ -340,18 +353,17 @@ footer{padding-bottom:72px}
 /* Open book, right page: Arti's introduction no longer covers the next question */
 .obook .ch > li { padding-bottom: 14px; }
 .obook .ch li > button { height: auto; }
-.obook .ch li > button:not(.lnk) { padding-bottom: 4px; }
-.obook .ch li > .lnk { display: inline-block; width: auto; min-height: 44px; margin-left: 60px; padding: 8px 0; border: 0; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.obook .ch li > button:not(.lnk) { padding-bottom: 0; }
+.obook .ch li > .lnk { display: inline-block; width: auto; min-height: 44px; margin: 0 0 0 60px; padding: 8px 0; border: 0; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .pgact { margin-top: 20px; }
 
-/* Phone: shorter header, and Ask Arti sits at the end of the page until it is opened */
+/* Phone: shorter header */
 @media (max-width: 699px) {
   .top .in { flex-wrap: wrap; gap: 0 10px; padding-block: 6px; }
-  .brand { flex: 1 1 0; text-align: left; white-space: nowrap; font-size: clamp(16px, 4.8vw, 19px); }
+  .brand { flex: 1 1 0; text-align: left; font-size: clamp(15px, 4.6vw, 19px); padding: 4px 0; }
   .top nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; margin-inline: 0; }
   .top nav button { padding-inline: 2px; }
   .acct-panel { left: auto; right: 0; }
-  #artip:not(:has([aria-expanded="true"])) { position: static; align-items: center; padding: 0 16px 24px; }
 }
 
 /* Ranking order with move buttons, and the note beside Arti's question box. Tokens only. */
@@ -377,24 +389,14 @@ footer{padding-bottom:72px}
 .nf-home{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)}
 /* Option descriptions remain available on narrow screens, not only in the wide grid. */
 @media(max-width:700px){.g .name small{display:block}}
-/* Ask Arti is visible on phones too, in the page flow rather than over content. */
-@media(max-width:699px){#artip{position:static;display:block;padding:12px 16px 24px}#artip .apbtn{display:inline-flex;align-items:center;box-shadow:none}}
+/* On a phone, a grid with one ranking gives the room to the words, not to one number. */
+@media(max-width:700px){.g:not(.pos):not(:has(tr>:nth-child(3))) .name{width:auto;max-width:none}.g:not(.pos):not(:has(tr>:nth-child(3))) .name b{width:auto}.g:not(.pos):not(:has(tr>:nth-child(3))) :is(td,th:not(.name)){width:118px}}
 
-/* ---------- Home page: the made-up example in the opening, and sections 02 to 05 (src/atlas/home.ts) ---------- */
-.hero .herotx h1{font-size:clamp(34px,4.3vw,56px)}.herotx .eyebrow{font-size:14px;letter-spacing:.08em;margin:0 0 12px}
+/* ---------- Home page: the opening, and sections 02 to 05 (src/atlas/home.ts) ---------- */
+.hero .herotx h1{font-size:clamp(34px,5vw,60px);max-width:20ch}.herotx .eyebrow{font-size:14px;letter-spacing:.08em;margin:0 0 12px}
 .open:has(>.in>.closed){padding-block:22px 0}.hs a{text-decoration:underline}.local .fsrc a{display:inline;padding:0}
-.hh{display:flex;gap:.5em;align-items:baseline;font-size:clamp(26px,3vw,38px);scroll-margin-top:16px}.hh span{color:var(--soft);font-weight:400;flex:none}.hh:focus-visible{outline-offset:6px}#shelf .hh{margin-top:clamp(34px,5vw,64px)}#shelf .shelfhead{margin-top:14px}
-.wall .hx{container-type:inline-size;background:var(--bg);border:1.5px solid var(--ctl);border-radius:var(--radius);padding:clamp(14px,1.8vw,22px)}.hx h2{font-size:clamp(20px,2vw,26px)}.wall .hx .exb{margin:0 0 8px;font-size:14px}
-/* The three plans side by side. The leading one has a thick edge and says so, so color is never the only sign. */
-.yard{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.yard>li{border:1.5px solid var(--line);border-radius:var(--radius);overflow:clip;background:var(--panel)}.yard>li.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
-.nw{white-space:nowrap}.yard h3{font-size:17px;padding:10px 10px 0}.wall .yard .yp{padding:0 10px;margin:2px 0 0;font-size:15px}.yard .on .yp{font-weight:700}
-.yard .pc{width:46px}.stood{list-style:none;padding:12px 6px 6px;margin:0;display:flex;flex-wrap:wrap;gap:4px;min-height:126px;align-items:flex-start}.stood li{display:grid;justify-items:center;gap:2px;flex:0 1 31%;font-size:14px;line-height:1.15;text-align:center}
+.hh{display:flex;gap:.5em;align-items:baseline;font-size:clamp(26px,3vw,38px);scroll-margin-top:16px}.hh span{color:var(--soft);font-weight:400;flex:none}.hh:focus-visible{outline-offset:6px}#shelf .hh{margin-top:clamp(32px,4vw,52px)}#shelf .shelfhead{margin-top:14px}
 .pc{display:block;width:40px;height:auto;flex:none;overflow:visible}.pcb{fill:var(--night-3);stroke:light-dark(var(--night),var(--ctl));stroke-width:1.6}.pc.mv .pcb{fill:var(--primary)}
-.hrank{margin-top:14px}.hrank h3{font-size:17px;display:flex;gap:8px;align-items:center;min-height:36px}.hrank h3 .pc{width:24px}.hrank ol{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
-.hrank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border:1.5px solid var(--ctl);border-radius:calc(var(--radius) - 2px);background:var(--bg);font-weight:600;line-height:1.2}.hrank li.held{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
-.grip{display:grid;place-items:center;min-height:44px;height:100%;font:700 20px/1 var(--slab);cursor:grab;touch-action:none;user-select:none}.held .grip{cursor:grabbing}
-.hrank .mv{display:flex}.hrank .mv .b{width:44px;height:100%;min-height:48px;padding:0;border:0;border-left:1.5px solid var(--line);border-radius:0;font-size:19px}
-.wall .hout{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:10px 0 0;max-width:none}.hout b{font:700 26px/1.2 var(--slab)}.hout .lnk{margin:0}
 .hs{padding-block:clamp(36px,5.5vw,76px)}.hs.alt{background:var(--panel)}.hs .in>.exb{margin-top:16px}
 .hsub{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between;margin-top:12px}.hsub p{font-size:clamp(17px,1.5vw,19px);max-width:60ch;flex:1 1 320px}
 /* Real questions: three pages, each with its book's color on the spine side. */
@@ -408,16 +410,13 @@ footer{padding-bottom:72px}
 .hcon{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}.hcon button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;padding:14px;background:var(--bg);border:1.5px solid var(--ctl);border-radius:var(--radius);font-weight:600;line-height:1.35}.hcon button:hover{border-color:var(--ink)}.hcon button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .hcon i{font:700 20px/1 var(--slab);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ctl)}.hcon [aria-pressed=true] i{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hcon small{display:block;font-weight:400;font-size:15px;margin-top:3px;color:var(--soft)}
 .hnew{border:2px dashed var(--ctl);border-radius:var(--radius);padding:clamp(18px,2.4vw,28px)}.hnew h3{font-size:clamp(22px,2.2vw,28px);margin:4px 0 12px}.hnew dl{margin:0 0 4px;display:grid;gap:2px}.hnew dt{font-weight:700;margin-top:8px}.hnew dd{margin:0}.hnew .b{margin-top:16px}.hnew>p+.stood,.hnew .b~p{margin-top:14px}.htwist{border-top:1.5px solid var(--line);padding-top:14px}
-.stood.wait{min-height:0;padding:18px 0 0;gap:10px 6px;align-items:flex-start}.stood.wait li{flex:1 1 17%}.stood.wait small{display:block;color:var(--soft);margin-top:2px}
+.stood.wait{list-style:none;margin:0;display:flex;flex-wrap:wrap;padding:18px 0 0;gap:10px 6px;align-items:flex-start}.stood.wait li{display:grid;justify-items:center;gap:2px;flex:1 1 17%;font-size:14px;line-height:1.15;text-align:center}.stood.wait small{display:block;color:var(--soft);margin-top:2px}
 .hend{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:32px}.hend p{font:700 20px/1.2 var(--slab)}
 .hlab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px clamp(24px,5vw,72px)}.hlab p{margin-top:14px;font-size:17px}
 .hlinks{list-style:none;padding:0;margin:0}.hlinks li{border-top:1.5px solid var(--ctl);padding:12px 0 16px}.hlinks a{display:inline-flex;align-items:center;min-height:44px;font:700 20px/1.2 var(--slab)}.hlinks span{display:block}
 @media(max-width:860px){.local,.hcmp,.hbuild,.hlab{grid-template-columns:minmax(0,1fr)}}
-/* A narrow example, on a phone or beside the headline on a tablet: small pieces without names, so the ranking and its result fit on one screen. */
-@container(max-width:480px){.yard{gap:6px;margin-top:10px}.yard h3{font-size:15px;padding:8px 8px 0;min-height:44px}.wall .yard .yp{padding-inline:8px}.stood:not(.wait){min-height:0;height:48px;padding:6px 6px 0;gap:2px;flex-wrap:nowrap}.yard .stood .pc{width:24px}.stood:not(.wait) li{flex:none}.stood:not(.wait) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.hrank{margin-top:10px}}
 @media(max-width:560px){.hbal{font-size:14px}.hbal th,.hbal td{padding:7px 5px;overflow-wrap:break-word}.stood.wait li{flex-basis:30%}}
-/* Home page on a phone: the headline comes first, so Ask Arti waits at the end of the page until it is opened. It is in the Menu too. */
-@media(max-width:699px){#atlas:has(.hero){display:flex;flex-direction:column}#atlas:has(.hero) #artip:not(:has([aria-expanded="true"])){order:1}#atlas:has(.hero) footer{order:2}.wall:has(.hero){padding-top:20px}.herotx>p:not(.eyebrow){margin-top:12px}.herotx .row{margin-top:16px}.herotx .row .b{flex:1 1 auto;padding-inline:14px}}
+@media(max-width:699px){.wall:has(.hero){padding-top:20px}.herotx>p:not(.eyebrow){margin-top:12px}.herotx .row{margin-top:16px}.herotx .row .b{flex:1 1 auto;padding-inline:14px}}
 /* Tablets and phones held sideways: the site name, the pages and Sign in fit on one row. */
-@media(min-width:700px) and (max-width:1040px){.top .in{gap:6px 8px}.brand{font-size:18px}.top nav a{padding-inline:8px}}
-@media(min-width:700px) and (max-width:859px){.top .in{gap:6px 4px}.brand{font-size:16px}.top nav{gap:0}.top nav a{padding-inline:5px;font-size:15px}}
+@media(min-width:700px) and (max-width:1040px){.acct-who{display:none}.top .in{gap:6px 8px}.brand{font-size:18px}.top nav a{padding-inline:8px}}
+@media(min-width:700px) and (max-width:939px){.top .in{gap:6px 4px}.brand{font-size:16px;flex:0 0 8.2em}.artim,.acct-b{padding-inline:10px}.top nav{gap:0;flex-wrap:nowrap}.top nav a{padding-inline:4px;font-size:15px;white-space:nowrap}}

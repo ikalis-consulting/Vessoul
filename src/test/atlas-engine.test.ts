@@ -207,6 +207,15 @@ describe("Visitors and page actions", () => {
     expect(join!.compareDocumentPosition(rank.querySelector("h2")!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("tells a visitor whose order is complete that it is not saved, and how to save one", async () => {
+    await open(atlas, null, "/decision-room#me-1");
+    for (const id of ["a", "b"]) click(`.op[data-v="${id}"]`);
+    expect(text("#rank")).not.toContain("not saved");
+    click('.op[data-v="c"]');
+    expect(text("#rank")).toContain("This order is not saved.");
+    expect(document.querySelectorAll('[data-a="joinsave"]')).toHaveLength(1);
+  });
+
   it("offers Ask Arti on the bookshelf before a book is opened", async () => {
     await open(atlas, null, "/");
     expect(document.querySelector("#apbtn")).not.toBeNull();

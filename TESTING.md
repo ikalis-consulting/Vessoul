@@ -27,7 +27,9 @@ No test reaches the real database. People in tests are made up.
 
 - Every public page at 360, 390 and 1440 px, light and dark: no script errors, no sideways scrolling, and no WCAG 2.2 AA problem that axe can find.
 - The 3-minute challenge, using only the keyboard.
-- The home page example: moving a ranking by keyboard and by dragging, both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
+- The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
+- One Ask Arti button per screen that never covers the page, and "Join to save" opening the sign-in choices.
+- The map on a phone: no blank band, no place name hidden by a pin, and a page that still scrolls.
 - A group of five: rank, stay hidden, reveal, answer, then start a new round with a new option.
 - Ranking by touch at 360 px, with every button at least 44 px tall.
 

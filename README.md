@@ -44,11 +44,11 @@ At its center is a deceptively simple question.
 | [The Living Atlas](#06--the-living-atlas) | Explore geographic applications |
 | [The Research Program](#07--the-research-program) | Follow nine weeks of investigation |
 | [The Workshop](#08--the-workshop) | Run a collaborative experiment |
-| [The Evidence](#09--the-evidence) | Understand evaluation metrics |
-| [Development Status](#10--development-status) | Review implementation progress |
-| [Technical Documentation](#11--technical-documentation) | Explore the codebase |
-| [Getting Started](#12--getting-started) | Run the project locally |
-| [Governance](#13--governance) | Understand ownership and contribution |
+| [The Evidence](docs/PILOT.md#measures) | Understand evaluation metrics |
+| [Development Status](docs/FEATURE_STATUS.md) | Review implementation progress |
+| [Technical Documentation](docs/ARCHITECTURE.md) | Explore the codebase |
+| [Getting Started](TESTING.md) | Run the project locally |
+| [Governance](CONTRIBUTING.md) | Understand ownership and contribution |
 
 ## 01 / The Premise
 
@@ -130,7 +130,7 @@ graph TD
 | **Ask Arti** | Receive contextual explanations and assistance. |
 | **Decision History** | Examine how proposals and perspectives change over time. |
 
-Several experiences remain conceptual. See [Development Status](#10--development-status) for the current implementation.
+Several experiences remain conceptual. See [Development Status](docs/FEATURE_STATUS.md) for the current implementation.
 
 ## 03 / The Experiment
 

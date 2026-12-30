@@ -61,6 +61,11 @@ test("a group ranks, sees its order, answers, and starts again after a new optio
   await expect(page.locator("#live .cgl li")).toHaveCount(2);
   await expectAccessible(page);
 
+  // Only the reader's own answer has buttons. Everyone else's is a sentence, including "no answer yet" (DR-07).
+  await expect(page.locator('#live [data-a="live"]')).toHaveCount(3);
+  await expect(page.locator("#live .said")).toHaveCount(4);
+  await expect(page.locator("#live .said", { hasText: "No answer yet" })).toHaveCount(2);
+
   // Other people go by an alias, and the reader's own entry says so (DR-06).
   await expect(page.locator("#live .ppl")).toContainText("You (others see “Person");
   await expect(page.locator("#live .ppl strong", { hasText: /^Person \d$/ })).toHaveCount(4);

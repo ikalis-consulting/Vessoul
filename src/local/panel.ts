@@ -3,6 +3,7 @@ import { meetingsPanel } from "./meetings";
 import { rentPanel } from "./rents";
 export { pickTown } from "./rents";
 import { facts, findMe, placeName, SOURCE, starters, type Draft } from "./local";
+export { population } from "./local";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 type Ai = { busy?: boolean; error?: string | undefined; drafts?: Draft[]; topic?: string };

@@ -8,32 +8,73 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import localCss from "../local/local-questions.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { AccountBar } from "@/atlas/AccountBar";
+
+function NotFoundHeader() {
+  const [open, setOpen] = useState(false);
+  const pages = [
+    ["/", "Bookshelf"],
+    ["/map", "Map"],
+    ["/rank", "Rank"],
+    ["/decision-room", "Decision room"],
+    ["/results", "Results"],
+  ] as const;
+  return (
+    <header
+      className={`top${open ? " mo" : ""}`}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        setOpen(false);
+        document.getElementById("nf-menub")?.focus();
+      }}
+    >
+      <div className="in">
+        <Link className="brand" to="/">VESSOUL Community Atlas</Link>
+        <button
+          type="button"
+          className="b menub"
+          id="nf-menub"
+          aria-expanded={open}
+          aria-controls="nf-menu"
+          onClick={() => setOpen(!open)}
+        >
+          Menu
+        </button>
+        <div className="topmenu" id="nf-menu">
+          <nav aria-label="Pages">
+            {pages.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
+          </nav>
+          <div id="acct"></div>
+        </div>
+      </div>
+    </header>
+  );
+}
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="b p inline-flex items-center no-underline"
-          >
-            Go home
-          </Link>
+    <>
+      <NotFoundHeader />
+      <AccountBar />
+      <main className="open">
+        <div className="in">
+          <section className="box nf-box" aria-labelledby="nf-title">
+            <p className="eyebrow">404</p>
+            <h1 id="nf-title">Page not found</h1>
+            <p className="nf-copy">The page you’re looking for doesn’t exist or has been moved.</p>
+            <div className="row">
+              <Link to="/" className="b p nf-home">Go home</Link>
+            </div>
+          </section>
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }
 

@@ -371,3 +371,20 @@ footer{padding-bottom:72px}
 /* The visitor's own turn in the fictional example. "Can you live with this?" is the key moment, so it gets the space (DES-05). */
 .demo{--c:var(--ink);--ci:var(--bg);--cm:var(--ink)}
 .demo .ops button.op:hover{border-color:var(--ink)}
+
+
+/* Visitor reading view, Join placement, separated totals and the standalone not-found page. */
+.guestopts{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.guestopts li{border-top:1.5px solid var(--line);padding-top:12px}
+.guestopts strong{font:700 20px/1.25 var(--slab)}
+.guestopts p{margin-top:4px;color:var(--soft);font-size:15px}
+.joinfirst{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 18px}
+.joinfirst p{flex:1 1 260px;font-size:15px}
+.sum small{display:block;margin-top:6px;line-height:1.35;color:var(--soft)}
+.nf-box{max-width:680px;margin-top:24px}
+.nf-copy{margin:14px 0 24px;font-size:17px}
+.nf-home{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)}
+/* Option descriptions remain available on narrow screens, not only in the wide grid. */
+@media(max-width:700px){.g .name small{display:block}}
+/* Ask Arti is visible on phones too, in the page flow rather than over content. */
+@media(max-width:699px){#artip{position:static;display:block;padding:12px 16px 24px}#artip .apbtn{display:inline-flex;align-items:center;box-shadow:none}}

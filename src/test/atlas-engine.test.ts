@@ -190,11 +190,41 @@ describe("Option order", () => {
   });
 });
 
+describe("Visitors and page actions", () => {
+  it("shows a read-only option list and one Join button on Rank", async () => {
+    await open(atlas, null, "/rank#rank-me");
+    expect(document.querySelector("#grid")).toBeNull();
+    expect(document.querySelectorAll("input[data-n1]")).toHaveLength(0);
+    expect(document.querySelectorAll('[data-a="joinsave"]')).toHaveLength(1);
+    expect(text("#main")).toContain(CAT[opts[0]!]!.d);
+  });
+
+  it("puts Join before the ranking steps in the Decision room", async () => {
+    await open(atlas, null, "/decision-room#me-1");
+    const rank = document.querySelector("#rank")!;
+    const join = rank.querySelector('[data-a="joinsave"]');
+    expect(join).not.toBeNull();
+    expect(join!.compareDocumentPosition(rank.querySelector("h2")!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("offers Ask Arti on the bookshelf before a book is opened", async () => {
+    await open(atlas, null, "/");
+    expect(document.querySelector("#apbtn")).not.toBeNull();
+  });
+});
+
 describe("Results", () => {
   it("says so when saved answers could not be loaded", async () => {
     atlas.failLoads = true;
     await open(atlas, null, "/results");
     expect(text("#main")).toContain("could not be loaded");
+  });
+  it("counts Rank grid rankings separately from Decision room rankings", async () => {
+    atlas.add("ranks", "grid-1", "p1", { list: "ME", who: "Ana", n: places(opts) });
+    atlas.group(BOARD);
+    await open(atlas, null, "/results");
+    expect(text(".sum")).toContain("Rank grid");
+    expect(text(".sum")).toContain("1");
   });
 });
 

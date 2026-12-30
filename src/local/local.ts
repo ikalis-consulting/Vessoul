@@ -18,6 +18,8 @@ export const SOURCE = `US Census Bureau, American Community Survey, ${NOW} compa
 export const isCounty = (fips: string) => fips in rows;
 export const stateName = (fips: string) => STATE[fips.slice(0, 2)] ?? "";
 export const placeName = (fips: string) => (fips === "11001" ? "Washington, D.C." : `${shape[fips]?.n ?? ""} County`);
+/** Newer population figure from the supplied 2020 to 2024 Census series. */
+export const population = (fips: string) => rows[fips]?.people?.[0];
 
 const money = (n: number) => "$" + n.toLocaleString("en-US");
 const pct = (n: number) => n + "%";

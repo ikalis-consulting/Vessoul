@@ -26,12 +26,7 @@ A "No" isn't a failure here. It points to what the plan still has to fix.
 > [!NOTE]
 > This is an experiment. No real group has finished a decision with it yet, so there's no evidence that it works. The examples are made up, and no town or agency has endorsed them.
 
-| Discover | Investigate | Build |
-|---|---|---|
-| [01 The premise](#01--the-premise) | [05 The laboratory](#05--the-laboratory) | [08 What works today](#08--what-works-today) |
-| [02 One decision](#02--one-decision) | [06 The living atlas](#06--the-living-atlas) | [09 Run it yourself](#09--run-it-yourself) |
-| [03 The mechanism](#03--the-mechanism) | [07 The evidence](#07--the-evidence) | [10 Documentation](#10--documentation) |
-| [04 The experience](#04--the-experience) | | [11 Who decides what](#11--who-decides-what) |
+**On this page:** [The premise](#01--the-premise) · [One decision](#02--one-decision) · [The mechanism](#03--the-mechanism) · [The experience](#04--the-experience) · [The laboratory](#05--the-laboratory) · [The living atlas](#06--the-living-atlas) · [The evidence](#07--the-evidence) · [What works today](#08--what-works-today) · [Run it yourself](#09--run-it-yourself) · [Documentation](#10--documentation) · [Who decides what](#11--who-decides-what)
 
 ## 01 / The premise
 
@@ -108,16 +103,17 @@ The full list is in [Rules](docs/RULES.md). [Method](docs/METHOD.md) shows where
 
 ## 04 / The experience
 
-| Part | What you can do | Today |
-|---|---|---|
-| **The bookshelf** | Open a place like a book and explore its questions | Works |
-| **The map** | See county figures, rents and some council meetings, then pick a question | Works |
-| **Private ranking** | Put the options in your own order before you see anyone else's | Works |
-| **The Decision room** | Show the group's order, ask who can live with it, and start a new round | Works |
-| **Ask Arti** | Get the method explained, or ask for a draft | Built, but its real answers haven't been checked |
-| **Morphs** | Combine plans into one that answers more people's needs | Built, but not checked with real answers |
-| **Decision history** | Look back at earlier rounds | Partly there: it shows only a count |
-| **VVorld** | Step into a story from several sides | Not in this app. It's on [vessoul.ai](https://vessoul.ai). |
+| Part | What you can do |
+|---|---|
+| **The bookshelf** | Open a place like a book and explore its questions |
+| **The map** | See county figures, rents and some council meetings, then pick a question |
+| **Private ranking** | Put the options in your own order before you see anyone else's |
+| **The Decision room** | Show the group's order, ask who can live with it, and start a new round |
+| **Ask Arti** | Get the method explained, or ask for a draft. *Built, but its real answers haven't been checked.* |
+| **Morphs** | Combine plans into one that answers more people's needs. *Built, but Arti's drafts haven't been checked.* |
+| **Decision history** | Look back at earlier rounds. *Partly there: it shows only a count.* |
+
+VVorld, the story world, isn't in this app. It's on [vessoul.ai](https://vessoul.ai).
 
 There's also [a real question about garage prices in Biddeford, Maine](https://ikalis.site/garage), made for a group sharing one screen.
 

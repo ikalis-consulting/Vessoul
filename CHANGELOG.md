@@ -2,6 +2,12 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalis-consulting/Vessoul/commits/main).
 
+## 2026-12-30: council meetings on the map
+
+### Added
+
+- The Map page shows when people can have their say in Philadelphia, York County (Biddeford) and Essex County (Marblehead). Each has a source link and the date it was last checked. Past dates drop off by themselves.
+
 ## 2026-12-29: Cyberpunk theme
 
 ### Changed

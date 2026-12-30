@@ -186,6 +186,33 @@ test("a plan can be dragged by its number", async ({ page }) => {
   expect(await names()).toEqual([b, c, a]);
 });
 
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`the map shows council meetings, ${size.width}px, ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
+      await page.goto("/map");
+      const show = (fips: string) =>
+        page.locator(`#svg .cty[data-v="${fips}"]`).dispatchEvent("click");
+      const box = page.locator(".lq-meet");
+      for (const [fips, text] of [
+        ["42101", "Thursday, January 14, 2027"],
+        ["25009", "Friday, January 22, 2027"],
+        ["23031", "first and third Tuesday"],
+      ] as const) {
+        await show(fips);
+        await expect(box).toContainText(text);
+        await expectAccessible(page);
+        if (process.env["SHOTS"])
+          await box.screenshot({
+            path: `${process.env["SHOTS"]}/meet-${size.width}-${colorScheme}-${fips}.png`,
+          });
+      }
+      await show("23001");
+      await expect(box).toHaveCount(0);
+    });
+
 test("the map links to the garage page, which stays out of search engines", async ({
   page,
   request,

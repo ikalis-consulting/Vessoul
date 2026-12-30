@@ -56,7 +56,8 @@ export const PLACES: Record<string, Place> = {
   },
   "25009": {
     body: "Marblehead Town Meeting",
-    usual: "Ten registered voters can put an article on the agenda.",
+    usual:
+      "Ten registered voters can put an article on the agenda. The January date is from the newspaper. The town’s page only says at least 60 days ahead, so confirm it with the Select Board.",
     dates: [
       { on: "2027-01-22", what: "Signed articles are due by noon" },
       { on: "2027-05-03", what: "Town Meeting, 7 PM" },

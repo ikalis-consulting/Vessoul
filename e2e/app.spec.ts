@@ -85,13 +85,28 @@ for (const size of SIZES)
       await page.goto("/");
       await expect(page.locator("#h05")).toBeVisible();
       const out = page.locator(".hout");
+      // The whole example fits on one screen, and the headline comes before Ask Arti.
+      const at = await page.evaluate(() => {
+        const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+        return { example: box(".hx").height, top: box(".hx").top, arti: box("#apbtn").top };
+      });
+      expect(at.example).toBeLessThan(size.height - 60);
+      if (size.width < 700) expect(at.arti).toBeGreaterThan(at.top);
+      // Wherever the pieces stand, the arrows stay put under a thumb.
+      const top = () =>
+        page.evaluate(() => {
+          const y = (q: string) => document.querySelector(q)!.getBoundingClientRect().top;
+          return Math.round(y(".hrank ol") - y(".hx"));
+        });
+      const before = await top();
       await expect(out).toContainText("4 of 5");
       const up = page.locator('[data-a="hup"][data-v="summer"]');
       await up.focus();
       await page.keyboard.press("Enter");
       await expect(up).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(out).toContainText("Car-free all summer leads.");
+      await expect(page.locator(".yard .on")).toContainText("Car-free all summer");
+      expect(await top()).toBe(before);
       await expect(out).toContainText("2 of 5");
       await expect(page.locator("#hlive")).toContainText("Car-free all summer leads");
       await page.getByRole("button", { name: "Whole rankings" }).click();
@@ -107,6 +122,45 @@ for (const size of SIZES)
         await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
       ).not.toContain("summer");
     });
+
+test("buttons pressed before the page has finished loading still work", async ({ page }) => {
+  await page.route(/\/atlas\/engine\.js/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const up = page.locator('[data-a="hup"][data-v="summer"]');
+  await up.click();
+  await up.click();
+  await expect(page.locator("#h05")).toHaveCount(0);
+  await expect(page.locator("#h05")).toBeVisible();
+  await expect(page.locator(".yard .on")).toContainText("Car-free all summer");
+});
+
+test("at tablet widths the top bar stays on one row and nothing scrolls sideways", async ({
+  page,
+}) => {
+  for (const width of [700, 768, 859, 860, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("#h05")).toBeVisible();
+    const height = await page.evaluate(() => document.querySelector("header")!.offsetHeight);
+    expect(height, `${width}`).toBeLessThan(90);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test("on a phone, Ask Arti opens from the Menu and closes again", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("#h05")).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.locator(".artim").click();
+  await expect(page.locator("#appanel")).toBeInViewport();
+  await expectAccessible(page);
+  await page.locator("#appanel .aphead button").click();
+  await expect(page.locator("#appanel")).toHaveCount(0);
+});
 
 test("a plan in the home page example can be dragged by its number", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

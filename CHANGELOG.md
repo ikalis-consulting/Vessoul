@@ -2,6 +2,20 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2026-12-30: a simpler opening
+
+### Changed
+
+- The home page example is shorter: one question, three plans, one ranking to move and one line of result. Who each plan helps and costs is now in section 03.
+- Tablets and phones held sideways show the headline and the example side by side.
+
+### Fixed
+
+- On phones, the ranking arrows no longer move under your thumb after you press one.
+- On phones, Ask Arti no longer sits between the top bar and the headline. It's after the last section, and still in the Menu.
+- On tablets, Sign in stays on the same row as the menu.
+- On a slow connection, buttons in the opening now work when pressed before the page has finished loading.
+
 ## 2026-12-30: a new home page
 
 ### Added

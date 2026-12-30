@@ -84,38 +84,17 @@ const CARRY: Record<string, string> = {
 export const piece = (id: string) =>
   `<svg class="pc${id === BAKER ? " mv" : ""}" viewBox="0 0 44 62" aria-hidden="true"><path class="pcb" d="M7 60V47q0-13 15-13t15 13v13z"/><circle cx="22" cy="21" r="11.500" fill="var(--paper)" stroke="var(--night)" stroke-width="1.600"/>${CARRY[id]}</svg>`;
 
-const car = (x: number, y: number, f: string) =>
-  `<g transform="translate(${x} ${y})"><path fill="${f}" d="M0 9q0-3 3-3h5l4-6h12l5 6h5q3 0 3 3v6H0z"/><path fill="var(--night)" d="M14 2h4v4h-6zM20 2h3l3 4h-6z"/><circle cx="9" cy="15" r="3.500" fill="var(--paper)"/><circle cx="28" cy="15" r="3.500" fill="var(--paper)"/></g>`;
-const table = (x: number, y: number, f: string) =>
-  `<g transform="translate(${x} ${y})"><path fill="${f}" d="M0 10Q15-7 30 10z"/><path stroke="var(--paper)" stroke-width="2" d="M15 8v19M6 19h18"/></g>`;
-/* The same street three times, with the same amount of detail in each, so no plan looks like the favorite. */
-const STREET: Record<Plan, string> = {
-  cars:
-    car(18, 60, "var(--chart-3)") + car(68, 60, "var(--chart-5)") + car(114, 60, "var(--paper)"),
-  sundays:
-    car(16, 60, "var(--chart-3)") +
-    `<path stroke="var(--paper)" stroke-width="3" d="M80 50v30"/>` +
-    table(92, 50, "var(--chart-5)") +
-    table(126, 50, "var(--chart-3)"),
-  summer:
-    table(14, 50, "var(--chart-3)") +
-    table(64, 50, "var(--chart-5)") +
-    table(114, 50, "var(--paper)"),
-};
-const street = (id: Plan) =>
-  `<svg class="st" viewBox="0 0 160 88" aria-hidden="true"><path fill="var(--night)" d="M0 0h160v88H0z"/><path fill="var(--chart-2)" d="M8 18h40v34H8z"/><path fill="var(--chart-1)" d="M52 10h48v42H52z"/><path fill="var(--chart-4)" d="M104 20h48v32h-48z"/>${[14, 30, 60, 82, 112, 132].map((x) => `<path fill="var(--night)" d="M${x} 26h11v10H${x}z"/>`).join("")}<path fill="var(--night-3)" d="M0 52h160v36H0z"/>${STREET[id]}</svg>`;
-
 /* ---------- the opening ---------- */
-export const TAG = '<p class="exb">Simulated example. These people are made up.</p>';
-const LEAD = "Try a 3-minute experiment";
+export const TAG = '<p class="exb">Simulated example. Made-up people.</p>';
 
+/* Every plan keeps the same height wherever the pieces stand, so nothing moves under a thumb (DES-07). */
 const yard = (s: HomeState) => {
   const { people, group } = collective(s.order);
   return `<ul class="yard" aria-label="The three plans, and who has each one first">${PLAN_IDS.map(
     (id) => {
       const g = group.find((x) => x.id === id)!;
       const here = people.filter((p) => p.order[0] === id);
-      return `<li${g.place === 1 ? ' class="on"' : ""}>${street(id)}<h3>${label(id)}</h3><p class="yp"><b>${["", "1st", "2nd", "3rd"][g.place]}</b> average place ${g.avg.toFixed(1)}</p><ul class="stood" aria-label="${here.length ? "First choice of" : "Nobody’s first choice"}">${here.map((p) => `<li data-pc="${p.id}">${piece(p.id)}<span>${p.who}</span></li>`).join("")}</ul></li>`;
+      return `<li${g.place === 1 ? ' class="on"' : ""}><h3>${label(id).replace("Car-free", '<span class="nw">Car-free</span>')}</h3><p class="yp">${g.place === 1 ? "Leads" : ["", "", "2nd", "3rd"][g.place]}</p><ul class="stood" aria-label="${here.length ? "First choice of" : "Nobody’s first choice"}">${here.map((p) => `<li data-pc="${p.id}">${piece(p.id)}<span>${p.who}</span></li>`).join("")}</ul></li>`;
     },
   ).join("")}</ul>`;
 };
@@ -124,15 +103,10 @@ const ballot = (s: HomeState) =>
   `<div class="hrank" role="group" aria-labelledby="hrankh"><h3 id="hrankh">${piece(BAKER)}Move the baker’s ranking</h3><ol>${s.order
     .map(
       (id, i) =>
-        `<li data-hr="${id}"><span class="grip" aria-hidden="true" title="Drag to move">${i + 1}</span><span>${label(id)}<small>Helps ${PLANS[id].h}, costs ${PLANS[id].c}</small></span><span class="mv"><button class="b" data-a="hup" data-v="${id}" aria-label="Move ${label(id)} up, from place ${i + 1} of 3" ${i ? "" : "disabled"}>↑</button><button class="b" data-a="hdown" data-v="${id}" aria-label="Move ${label(id)} down, from place ${i + 1} of 3" ${i < 2 ? "" : "disabled"}>↓</button></span></li>`,
+        `<li data-hr="${id}"><span class="grip" aria-hidden="true" title="Drag to move">${i + 1}</span><span>${label(id)}</span><span class="mv"><button class="b" data-a="hup" data-v="${id}" aria-label="Move ${label(id)} up, from place ${i + 1} of 3" ${i ? "" : "disabled"}>↑</button><button class="b" data-a="hdown" data-v="${id}" aria-label="Move ${label(id)} down, from place ${i + 1} of 3" ${i < 2 ? "" : "disabled"}>↓</button></span></li>`,
     )
     .join("")}</ol></div>`;
 
-const outcome = (s: HomeState) => {
-  const { leader, without } = collective(s.order);
-  return `<div class="hout"><h3>The group’s order</h3><p class="hlead"><strong>${label(leader.id)}</strong> leads.</p><p><b class="hnum">${without} of 5</b> didn’t get their first choice.</p><button class="lnk" data-a="hfour">Could it be all 5?</button></div>`;
-};
-
 export const hero = (s: HomeState = newHome()) =>
-  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">${LEAD}</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div><small>The experiment uses made-up people, and nothing you do in it is saved.</small></div>
-<section class="hx" aria-labelledby="hxh">${TAG}<h2 id="hxh">Should Main Street go car-free this summer?</h2><p>Five people, three plans. Each person stands by their favorite.</p>${yard(s)}<div class="hturn">${ballot(s)}${outcome(s)}</div></section>`;
+  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>
+<section class="hx" aria-labelledby="hxh">${TAG}<h2 id="hxh">Should Main Street go car-free?</h2>${yard(s)}${ballot(s)}<p class="hout"><span><b>${collective(s.order).without} of 5</b> didn’t get their first choice.</span> <button class="lnk" data-a="hfour">Could it be all 5?</button></p></section>`;

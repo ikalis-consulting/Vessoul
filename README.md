@@ -1,258 +1,575 @@
 <div align="center">
 
-# VESSOUL Community Atlas
+# VESSOUL / COMMUNITY ATLAS
 
-### A laboratory for deciding together
+### What happens after everyone has voted?
+
+An experimental laboratory for collective intelligence, participatory decision-making, and the architecture of disagreement.
 
 **Rank independently. Discover collectively. Decide deliberately.**
 
-[Explore the Atlas](https://ikalis.site) · [Run an experiment](https://ikalis.site/example) · [Method](docs/METHOD.md) · [Research](docs/RESEARCH.md) · [Contribute](CONTRIBUTING.md)
+[Explore the Atlas](https://ikalis.site) · [Run an Experiment](https://ikalis.site/example) · [Research](docs/RESEARCH.md) · [Methodology](docs/METHOD.md) · [Contribute](CONTRIBUTING.md)
 
-![Status: working prototype](https://img.shields.io/badge/Status-Working_prototype-FFE600?style=flat-square&labelColor=0C0C1D)
-![Research: ongoing](https://img.shields.io/badge/Research-Ongoing-FF00C8?style=flat-square&labelColor=0C0C1D)
-![Tested with real groups: not yet](https://img.shields.io/badge/Tested_with_real_groups-Not_yet-00FFCC?style=flat-square&labelColor=0C0C1D)
-![License: none yet](https://img.shields.io/badge/License-None_yet-777777?style=flat-square&labelColor=0C0C1D)
+![Status](https://img.shields.io/badge/Status-Experimental-FFE85C?style=flat-square&labelColor=171717)
+![Research](https://img.shields.io/badge/Research-Ongoing-171717?style=flat-square)
+![Development](https://img.shields.io/badge/Development-Prototype-171717?style=flat-square)
+![License](https://img.shields.io/badge/License-Pending-777777?style=flat-square)
 
 </div>
 
-[![The Atlas home page: the headline "What happens when nobody gets their first choice?", a made-up example with five people and three plans, and the top of the bookshelf](docs/images/home.jpg)](https://ikalis.site)
+[![VESSOUL Community Atlas — Interactive community decision-making experience](docs/images/home.jpg)](https://ikalis.site)
 
 > **A vote tells you who won. What would it take to understand everyone else?**
 
-VESSOUL Community Atlas is a website that helps a small group make a decision together. Everyone ranks the options alone, and the group sees its combined order. Then each person answers a second question: **can you live with this?**
+VESSOUL Community Atlas investigates how people with competing priorities can discover shared interests, expose unresolved disagreements, and develop solutions together.
 
-A "No" isn't a failure here. It points to what the plan still has to fix.
+The project combines interactive storytelling, geographic exploration, independent ranking, behavioral research, and collaborative experimentation.
+
+At its center is a deceptively simple question.
+
+> **Can disagreement become a resource for discovering better solutions?**
 
 > [!NOTE]
-> This is an experiment. No real group has finished a decision with it yet, so there's no evidence that it works. The examples are made up, and no town or agency has endorsed them.
+> Community Atlas is an independent experimental interpretation of the broader VESSOUL initiative. Its effectiveness remains unvalidated in real-world decision-making. Demonstration scenarios are illustrative and carry no official endorsement.
 
-**On this page:** [The premise](#01--the-premise) · [One decision](#02--one-decision) · [The mechanism](#03--the-mechanism) · [The experience](#04--the-experience) · [The laboratory](#05--the-laboratory) · [The living atlas](#06--the-living-atlas) · [The evidence](#07--the-evidence) · [What works today](#08--what-works-today) · [Run it yourself](#09--run-it-yourself) · [Documentation](#10--documentation) · [Who decides what](#11--who-decides-what)
+## Explore
 
-## 01 / The premise
+| Section | Purpose |
+| --- | --- |
+| [The Premise](#01--the-premise) | Understand the problem |
+| [The Experience](#02--the-experience) | Explore the product |
+| [The Experiment](#03--the-experiment) | Follow a simulated decision |
+| [The Mechanism](#04--the-mechanism) | Understand the decision process |
+| [The Laboratory](#05--the-laboratory) | Discover experimental concepts |
+| [The Living Atlas](#06--the-living-atlas) | Explore geographic applications |
+| [The Research Program](#07--the-research-program) | Follow nine weeks of investigation |
+| [The Workshop](#08--the-workshop) | Run a collaborative experiment |
+| [The Evidence](#09--the-evidence) | Understand evaluation metrics |
+| [Development Status](#10--development-status) | Review implementation progress |
+| [Technical Documentation](#11--technical-documentation) | Explore the codebase |
+| [Getting Started](#12--getting-started) | Run the project locally |
+| [Governance](#13--governance) | Understand ownership and contribution |
 
-Every group decision leaves something behind.
+## 01 / The Premise
 
-- The plan someone almost supported.
-- The condition that would have changed their answer.
-- The view nobody asked about.
-- The person who never replied.
+Every collective decision leaves behind information.
 
-The Atlas tries to recover those things while the plan can still change. It keeps three questions apart, because each one tells you something different.
+The proposal someone almost supported.
 
-| | The question | What it tells you |
-|---|---|---|
-| **Preference** | What would you choose? | One person's order |
-| **Group order** | What does the group put first? | Where to start talking. It isn't agreement. |
-| **Acceptance** | What could you live with? | Who's in, who isn't, and what would change that |
+The condition that would have changed their answer.
 
-They lead to a fourth: **what could we create that nobody proposed?**
+The perspective nobody considered.
 
-**The idea we're testing:** groups may find plans more people can accept if they hear the objections before they commit.
+The participant who never responded.
 
-## 02 / One decision
+Community Atlas explores how recovering this information might improve collective decisions.
 
-Five made-up people rank three parking plans for a made-up town. The ranking has a clear leader. It also hides something.
+### Three distinct questions
 
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/one-example-phone.svg">
-  <img src="docs/images/one-example.svg" width="100%" alt="Paid meters until 10 pm lead with an average place of 1.8. Free overnight parking has 2.0 and a new garage has 2.2. The business owner and the city official put meters first, and both can live with them. Of the three people whose first choice lost, one resident says yes with a concern, one resident says no, and the future tenant hasn't answered.">
-</picture>
+| Dimension | Question | Information Revealed |
+| --- | --- | --- |
+| Preference | What would you choose? | Individual priorities |
+| Collective ranking | What does the group prioritize? | Relative group preferences |
+| Acceptance | What could you live with? | Conditions for collective support |
 
-Paid meters lead, and a vote would stop there. But one resident said "No", and told the group why: *"Only if residents can park free overnight."*
+A fourth question connects them.
 
-That condition suggests a **fourth plan**: keep the meters until 10 pm, and give residents a free permit from 6 pm to 8 am. It's a new plan, so everyone is asked again. Would more people accept it? That's what a real test has to find out.
+**What could we create that nobody originally proposed?**
 
-**[Take the fifth seat →](https://ikalis.site/example)** Your ranking breaks a tie, so you may get a different leader.
+### Research hypothesis
 
-<details>
-<summary><strong>The same numbers as a table</strong></summary>
+Groups may discover more broadly acceptable solutions when participants can independently express preferences, identify unresolved needs, and revise proposals before committing to an outcome.
 
-| | Plan | Average place | First choices |
-|---|---|---|---|
-| **1** | Paid meters until 10 pm | 1.8 | 2 |
-| **2** | Free overnight parking for residents | 2.0 | 2 |
-| **3** | A new 300-space garage | 2.2 | 1 |
+This hypothesis guides the project's ongoing experiments.
 
-| Can you live with paid meters? | People |
-|---|---|
-| Yes | 2 |
-| Yes, with a concern | 1 |
-| No | 1 |
-| Hasn't answered | 1 |
+## 02 / The Experience
 
-</details>
+Community Atlas is organized around a proposed collection of interconnected experiences.
 
-## 03 / The mechanism
-
-A decision is a series of discoveries, not one vote.
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/decision-loop-phone.svg">
-  <img src="docs/images/decision-loop.svg" width="100%" alt="Choose the options, rank alone, then see the group's order. Next, each person answers: can you live with it? Yes leads to confirming this exact plan. A concern or a no leads to improving the plan. A new plan goes back to ranking, and everyone is asked again. If someone hasn't answered, the question stays open, because silence is never counted as a yes.">
-</picture>
-
-| We hold to this | What it means |
-|---|---|
-| **Rank before you look** | Results stay hidden until the organizer shows them. |
-| **Keep the disagreement** | Objections are shown, never smoothed over or pressured away. |
-| **Protect the absent** | A missing answer is shown as missing. It's never a yes. |
-| **One answer, one plan** | A "Yes" belongs to one exact plan. Change the plan and you ask again. |
-| **People decide** | Arti, the AI guide, can explain and draft. It never votes, ranks or picks a side. |
-
-The full list is in [Rules](docs/RULES.md). [Method](docs/METHOD.md) shows where an average can mislead you.
-
-## 04 / The experience
-
-| Part | What you can do |
-|---|---|
-| **The bookshelf** | Open a place like a book and explore its questions |
-| **The map** | See county figures, rents and some council meetings, then pick a question |
-| **Private ranking** | Put the options in your own order before you see anyone else's |
-| **The Decision room** | Show the group's order, ask who can live with it, and start a new round |
-| **Ask Arti** | Get the method explained, or ask for a draft. *Built, but its real answers haven't been checked.* |
-| **Morphs** | Combine plans into one that answers more people's needs. *Built, but Arti's drafts haven't been checked.* |
-| **Decision history** | Look back at earlier rounds. *Partly there: it shows only a count.* |
-
-VVorld, the story world, isn't in this app. It's on [vessoul.ai](https://vessoul.ai).
-
-There's also [a real question about garage prices in Biddeford, Maine](https://ikalis.site/garage), made for a group sharing one screen.
-
-## 05 / The laboratory
-
-Each idea starts as a question, gets the smallest test we can think of, and can be dropped. **None has been run with real people yet.**
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/test-cycle-phone.svg">
-  <img src="docs/images/test-cycle.svg" width="100%" alt="Ask one question, say what would prove us wrong, run a small test, then ask what we learned. From there, keep the idea, drop it, or change it and ask again.">
-</picture>
-
-| | Experiment | The question |
-|---|---|---|
-| **001** | [The Fourth Option](docs/LAB.md#001-the-fourth-option) | What if the best plan hasn't been invented yet? |
-| **002** | [The Empty Chair](docs/LAB.md#002-the-empty-chair) | What does a group lose when someone is missing? |
-| **003** | [The Unsettled Middle](docs/LAB.md#003-the-unsettled-middle) | Where does the group need to learn more? |
-| **004** | [One Town, Five Lives](docs/LAB.md#004-one-town-five-lives) | Would you choose the same if you lived someone else's life? |
-| **005** | [The Invisible Majority](docs/LAB.md#005-the-invisible-majority) | What if most people can accept a plan almost nobody ranks first? |
-| **006** | [Tomorrow's Decision](docs/LAB.md#006-tomorrows-decision) | Would the group choose the same tomorrow? |
-| **007** | [The Future Resident](docs/LAB.md#007-the-future-resident) | Who speaks for the people who inherit the decision? |
-| **008** | [The Collaboration Test](docs/LAB.md#008-the-collaboration-test) | Should people rank what they want before they work together? |
-
-**Want to run one?** [The program](docs/PROGRAM.md) has a [nine-week plan](docs/PROGRAM.md#nine-weeks), a record to copy each week, and a [90-minute workshop](docs/PROGRAM.md#the-workshop) for 4 to 8 people. The workshop asks: *can a group use VESSOUL to decide what VESSOUL should become?*
-
-## 06 / The living atlas
-
-**Every place has a decision in it.** These are prompts to start a conversation, not real proposals from these places.
-
-| Place | A question to try |
-|---|---|
-| Portland, Maine | How should limited waterfront space be shared? |
-| Biddeford, Maine | How should downtown parking serve residents and visitors? |
-| Philadelphia, Pennsylvania | What should happen to vacant land? |
-| Allentown, Pennsylvania | Which transport project should come first? |
-| Boston, Massachusetts | How can housing grow in historic neighborhoods? |
-| Washington, D.C. | Who should public space be for? |
-| Newark, New Jersey | Which neighborhood repair should come first? |
-
-Have one for your own town? [Here's what a good question needs](docs/LAB.md#questions-about-places).
-
-## 07 / The evidence
-
-One number matters most: how many of the people invited say they can live with the plan.
-
-```math
-\text{Acceptance} = \frac{\text{Yes} + \text{Yes, with a concern}}{\text{Everyone invited}} \times 100
+```mermaid
+graph TD
+    A(["Community Atlas"]) --> B["Explore a location"]
+    A --> C["Enter VVorld"]
+    A --> D["Join a decision"]
+    B --> E["Find a local question"]
+    C --> F["Explore perspectives"]
+    E --> G["Rank independently"]
+    F --> G
+    D --> G
+    G --> H["Reveal group priorities"]
+    H --> I["Assess acceptance"]
+    I --> J(["Record responses"])
+    I --> K["Identify unmet needs"]
+    K --> L["Draft a new option"]
+    L -.-> G
+    style A fill:#171717,stroke:#909090,color:#FFFFFF
+    style J fill:#171717,stroke:#909090,color:#FFFFFF
+    style G fill:#FFE85C,stroke:#A58A18,color:#171717
+    style K fill:#FFE85C,stroke:#A58A18,color:#171717
+    style B fill:#F2F0E8,stroke:#898780,color:#171717
+    style C fill:#F2F0E8,stroke:#898780,color:#171717
+    style D fill:#F2F0E8,stroke:#898780,color:#171717
+    style E fill:#F2F0E8,stroke:#898780,color:#171717
+    style F fill:#F2F0E8,stroke:#898780,color:#171717
+    style H fill:#F2F0E8,stroke:#898780,color:#171717
+    style I fill:#F2F0E8,stroke:#898780,color:#171717
+    style L fill:#F2F0E8,stroke:#898780,color:#171717
 ```
 
-In the parking example that's 3 of 5, or **60%**. The other 40% is one "No" and one person who hasn't answered, and those are always shown apart. "Only if…" stays a "No" until the plan changes and that person answers again.
+### The ecosystem
 
-**What would count as progress:** the same people, asked about a better plan, and more of them can live with it. Small tests can point to a good idea. They can't prove it works for everyone. The [Pilot guide](docs/PILOT.md#measures) defines every measure.
+| Component | Experience |
+| --- | --- |
+| **Community Atlas** | Discover questions connected to places and communities. |
+| **The Living Bookshelf** | Open a location and explore its evolving challenges. |
+| **VVorld** | Experience competing perspectives through interactive storytelling. |
+| **Independent Ranking** | Establish personal priorities before seeing collective results. |
+| **The Unsettled Middle** | Investigate areas of uncertainty and disagreement. |
+| **Live-With Assessment** | Identify explicit acceptance and unresolved conditions. |
+| **Morph Studio** | Explore alternative solutions assembled from competing needs. |
+| **Ask Arti** | Receive contextual explanations and assistance. |
+| **Decision History** | Examine how proposals and perspectives change over time. |
 
-## 08 / What works today
+Several experiences remain conceptual. See [Development Status](#10--development-status) for the current implementation.
 
-"Works" means the code does it and automated tests cover the main path. It doesn't mean a real group has tried it.
+## 03 / The Experiment
 
-- [x] Ranking alone, and results the organizer reveals
-- [x] The "can you live with it?" question, tied to one exact plan
-- [x] Invite links that need a name or initials, not an email
-- [x] Aliases in place of other people's names
-- [x] [An example](https://ikalis.site/example) that works without a database
-- [ ] Arti's real answers checked
-- [ ] The full history of earlier rounds
-- [ ] A decision owner who answers each objection in writing
-- [ ] A count of everyone invited
-- [ ] A first test with a real group
+### Five residents. Three proposals. One unresolved question.
 
-Unchecked items are ideas or unfinished work, not promises. See [Feature status](docs/FEATURE_STATUS.md), [Known issues](docs/KNOWN_ISSUES.md), and where the app [falls short of its own rules](docs/CONFORMANCE.md).
+Imagine a coastal community attempting to address downtown parking.
 
-## 09 / Run it yourself
+Five residents independently rank three proposed solutions.
 
-You need [Git](https://git-scm.com/) and [Bun](https://bun.sh).
+[Take the fifth seat and participate in the demonstration →](https://ikalis.site/example)
 
-```sh
-git clone https://github.com/ikalisi/Vessoul.git
-cd Vessoul
-bun install
-bun run dev
-```
+![Community ranking demonstration](docs/images/example.jpg)
 
-Open the address it prints, then go to `/example`. That page works without a database.
+### Round 01 — Preference
+
+| Rank | Proposed Solution | Average Rank | First Choices |
+| :---: | --- | :---: | :---: |
+| 1 | Extend paid parking until 10 PM | 1.8 | 2 |
+| 2 | Allow free overnight residential parking | 2.0 | 2 |
+| 3 | Construct a 300-space parking garage | 2.2 | 1 |
+
+Extended parking meters receive the strongest overall ranking under the demonstration's provisional calculation.
+
+The group now knows which proposal ranks first.
+
+### Round 02 — Acceptance
+
+Each participant receives one additional question.
+
+> Can you live with this outcome?
+
+| Response | Residents | Percentage |
+| :---: | :---: | --- |
+| Accept | 2 | 40% |
+| Accept with concerns | 1 | 20% |
+| Cannot accept | 1 | 20% |
+| Awaiting response | 1 | 20% |
+
+Two residents accept the result unconditionally; one accepts with concerns.
+
+The example does not establish which participants accepted relative to their first-choice rankings.
+
+One participant provides a condition.
+
+> “Only if residents can park free overnight.”
+
+### Round 03 — Discovery
+
+The objection introduces information the original ranking could not capture.
+
+| Original proposal | Underlying need |
+| --- | --- |
+| Extended parking meters | Commercial accessibility |
+| Free overnight parking | Residential affordability |
+| Additional parking infrastructure | Long-term capacity |
+
+These are illustrative interpretations that participants would need to confirm.
+
+### Round 04 — The Fourth Option
+
+A new proposal emerges.
+
+> Extend paid parking until 10 PM while introducing a designated residential exemption beginning at 7 PM.
+
+The group can now evaluate an alternative that did not exist during the original ranking.
+
+Whether this improves acceptance remains an open experimental question.
 
 > [!IMPORTANT]
-> Other pages open too, but they show "Saved answers could not be loaded". That's expected: reading saved answers needs a server key that isn't in this repository. Never commit a key or anyone's answers.
+> The fourth option illustrates a proposed refinement process. Its acceptance has not been measured.
 
-<details>
-<summary><strong>Checks to run before you share a change</strong></summary>
+## 04 / The Mechanism
 
-```sh
-bun run test                  # unit tests
-bun run test:e2e              # browser tests, see TESTING.md
-bun run typecheck             # types
-node scripts/check-docs.mjs   # links, rule numbers and worked examples (needs Node.js)
+### A decision is a sequence of discoveries
+
+```mermaid
+graph TD
+    A(["Define the question"]) --> B["Rank independently"]
+    B --> C["Reveal group order"]
+    C --> D{"Can you accept this version?"}
+    D --> E["Accept"]
+    D --> F["Accept with concerns"]
+    D --> G["Cannot accept"]
+    D --> H["No response"]
+    E --> I(["Record acceptance"])
+    F --> I
+    F --> J["Document concerns"]
+    G --> J
+    H --> K(["Keep pending"])
+    J --> L["Identify underlying needs"]
+    L --> M["Revise the proposal"]
+    M -.-> B
+    style A fill:#171717,stroke:#909090,color:#FFFFFF
+    style I fill:#171717,stroke:#909090,color:#FFFFFF
+    style K fill:#171717,stroke:#909090,color:#FFFFFF
+    style D fill:#FFE85C,stroke:#A58A18,color:#171717
+    style M fill:#FFE85C,stroke:#A58A18,color:#171717
+    style B fill:#F2F0E8,stroke:#898780,color:#171717
+    style C fill:#F2F0E8,stroke:#898780,color:#171717
+    style E fill:#F2F0E8,stroke:#898780,color:#171717
+    style F fill:#F2F0E8,stroke:#898780,color:#171717
+    style G fill:#F2F0E8,stroke:#898780,color:#171717
+    style H fill:#F2F0E8,stroke:#898780,color:#171717
+    style J fill:#F2F0E8,stroke:#898780,color:#171717
+    style L fill:#F2F0E8,stroke:#898780,color:#171717
 ```
 
-`bun run lint` reports old formatting errors. Check that you add none, and don't reformat files you aren't changing.
+### Operating principles
 
-The code is built in [Lovable](https://lovable.dev), and changes to `main` sync back to it. Read [AGENTS.md](AGENTS.md) before you push.
+| Principle | Commitment |
+| --- | --- |
+| **Rank before deciding** | Preserve independent judgment before collective disclosure. |
+| **Conserve before consuming** | Explore deliberate limits on attention, exchanges, and participation. |
+| **Preserve disagreement** | Treat objections as valuable research information. |
+| **Separate preference from acceptance** | Measure both explicitly. |
+| **Protect the absent** | Preserve missing responses without assuming consent. |
+| **Preserve decision integrity** | Associate acceptance with a specific proposal version. |
+| **Keep decisions human** | AI may assist with understanding and drafting. Participants retain decision authority. |
+| **Make revision possible** | Reassess materially changed proposals. |
+
+## 05 / The Laboratory
+
+The laboratory investigates unconventional applications of collective decision-making.
+
+Every concept begins as a question, receives a small experiment, and remains open to rejection.
+
+### Experiment 001 — The Fourth Option
+
+**What if the best solution has yet to be invented?**
+
+Participants rank three options, identify their objections, and collectively develop a fourth alternative.
+
+**Investigates**
+
+- Collaborative creativity
+- Conditional acceptance
+- Solution refinement
+- Minority perspectives
+
+**Smallest experiment**
+
+Five participants, three proposals, two rounds, and one revised solution.
+
+**Evidence sought**
+
+Whether the revised proposal increases explicit acceptance without introducing new unresolved objections.
+
+### Experiment 002 — The Empty Chair
+
+**What happens to collective intelligence when someone disappears?**
+
+Explore participation gaps using Joe's proposed mirroring-based proxy mechanism.
+
+Compare three conditions.
+
+1. A complete group.
+2. A group with a missing participant.
+3. A group with a clearly identified provisional proxy contribution.
+
+When the participant returns, compare their actual contribution with the provisional representation.
+
+**Investigates**
+
+- Asynchronous participation
+- Decision continuity
+- Representation accuracy
+- Participant trust
+
+> [!WARNING]
+> A proxy contribution must remain distinguishable from a participant's actual response. It cannot establish explicit acceptance on their behalf.
+
+### Experiment 003 — The Unsettled Middle
+
+**Where does the group need to learn more?**
+
+Investigate proposals that produce substantial differences in ranking.
+
+Participants explain what information, experience, or circumstance influenced their positions.
+
+**Investigates**
+
+- Polarization
+- Information gaps
+- Hidden assumptions
+- Opportunities for further inquiry
+
+A middle-ranked proposal may reflect widespread moderate support or sharply divided opinions. The experiment examines which explanation applies.
+
+### Experiment 004 — One Town, Five Lives
+
+**Would you make the same decision if you lived someone else's life?**
+
+Participants revisit a community challenge through five fictional perspectives.
+
+| Character | Primary Concern |
+| --- | --- |
+| The resident | Affordability |
+| The business owner | Customer access |
+| The student | Transportation |
+| The municipal planner | Infrastructure |
+| The environmental advocate | Long-term sustainability |
+
+Participants rank options before and after encountering the stories.
+
+**Investigates**
+
+- Perspective-taking
+- Narrative influence
+- Preference stability
+- Empathy and understanding
+
+### Experiment 005 — The Invisible Majority
+
+**What if almost everyone can accept a proposal that almost nobody ranks first?**
+
+Compare first-choice support with explicit acceptance across multiple proposals.
+
+**Investigates**
+
+- Hidden common ground
+- Preference intensity
+- Broadly acceptable alternatives
+- Differences between popularity and acceptability
+
+### Experiment 006 — Tomorrow's Decision
+
+**Would the group make the same choice tomorrow?**
+
+Participants revisit an identical question after a controlled interval.
+
+No additional persuasive information is introduced during the initial comparison.
+
+**Investigates**
+
+- Preference stability
+- Reflection
+- Decision fatigue
+- Effects of delayed participation
+
+### Experiment 007 — The Future Resident
+
+**Who represents the people who will inherit today's decisions?**
+
+Introduce a fictional future resident affected by a present-day decision.
+
+Participants reconsider the proposal across three time horizons.
+
+- One year
+- Ten years
+- Thirty years
+
+**Investigates**
+
+- Long-term thinking
+- Intergenerational trade-offs
+- Future consequences
+- Responsibility across time
+
+The fictional perspective serves as a reflection exercise and carries no independent voting authority.
+
+### Experiment 008 — The Collaboration Test
+
+**Should two people work together simply because they share an interest?**
+
+Explore a potential intersection between VESSOUL and Sparki.
+
+| Sparki | VESSOUL |
+| --- | --- |
+| Identifies potential collaborators | Investigates shared priorities |
+| Captures intentions | Reveals competing preferences |
+| Establishes participation conditions | Tests acceptance of proposed commitments |
+| Documents collaboration outcomes | Explores how alignment changes |
+
+**Research proposition**
+
+A structured ranking exercise before collaboration may reveal incompatible expectations, hidden constraints, and opportunities for stronger project alignment.
+
+## 06 / The Living Atlas
+
+### Every location contains a decision.
+
+The proposed Living Atlas organizes community challenges into an evolving geographic collection.
+
+Each location becomes a collection of questions, competing perspectives, supporting information, and potential solutions.
+
+| Location | Illustrative Challenge |
+| --- | --- |
+| Portland, ME | How should limited waterfront space be allocated? |
+| Biddeford, ME | How should downtown parking balance residents and visitors? |
+| Philadelphia, PA | How should vacant land support neighborhood development? |
+| Allentown, PA | How should transportation investments be prioritized? |
+| Boston, MA | How should housing growth and historic preservation coexist? |
+| Washington, DC | How should public space serve competing community needs? |
+| Newark, NJ | Which neighborhood improvements should receive priority? |
+
+These examples are discussion prompts. They do not represent verified municipal proposals.
+
+### Anatomy of a community question
+
+Each proposed Atlas entry contains seven elements.
+
+```yaml
+location: Portland, Maine
+category: Waterfront Development
+
+question: >
+  How should a coastal community allocate
+  its limited waterfront space?
+
+perspectives:
+  - Residential communities
+  - Commercial fishing
+  - Local businesses
+  - Environmental advocates
+
+options:
+  - Protect working waterfront access
+  - Expand public recreational space
+  - Permit mixed-use development
+
+assessment:
+  independent_ranking: true
+  explicit_acceptance: true
+  conditional_feedback: true
+
+research:
+  status: illustrative
+  official_proposal: false
+  validation: pending
+```
+
+### Proposed geographic layers
+
+- Community challenges
+- Local infrastructure
+- Demographic context
+- Environmental considerations
+- Historical decisions
+- Community priorities
+- Unresolved concerns
+- Alternative proposals
+
+Future geographic datasets should identify their source, publication date, geographic coverage, and limitations.
+
+## 07 / The Research Program
+
+### Nine Weeks of Collective Intelligence
+
+An independent research initiative examining how VESSOUL's underlying principles might apply across communities, organizations, and collaborative environments.
+
+The program prioritizes observation, experimentation, creative interpretation, and practical validation.
+
+| Week | Investigation | Research Question | Deliverable |
+| :---: | --- | --- | --- |
+| 01 | The Invention | What is the essential mechanism? | Independent interpretation |
+| 02 | The Components | Which ideas deserve deeper exploration? | Ranked component map |
+| 03 | The Acceptance Gap | Can people support an outcome they did not prefer? | Behavioral experiment |
+| 04 | The Fourth Option | Can disagreement produce a better alternative? | Revised proposal |
+| 05 | The Empty Chair | How should participation gaps be handled? | Continuity experiment |
+| 06 | One Town, Five Lives | How does perspective influence decisions? | Narrative comparison |
+| 07 | Beyond the Atlas | Where else could these principles create value? | Application portfolio |
+| 08 | The Collaboration Test | Can ranking improve partnership alignment? | Sparki exploration |
+| 09 | The Synthesis | What deserves continued investigation? | Strategic research brief |
+
+### Research cycle
+
+```mermaid
+graph TD
+    A(["Observe"]) --> B["Form a hypothesis"]
+    B --> C["Design a small experiment"]
+    C --> D["Collect evidence"]
+    D --> E{"What did we learn?"}
+    E --> F["Continue"]
+    E --> G(["Retire the idea"])
+    E --> H["Revise"]
+    F -.-> A
+    H -.-> B
+    style A fill:#171717,stroke:#909090,color:#FFFFFF
+    style G fill:#171717,stroke:#909090,color:#FFFFFF
+    style E fill:#FFE85C,stroke:#A58A18,color:#171717
+    style B fill:#F2F0E8,stroke:#898780,color:#171717
+    style C fill:#F2F0E8,stroke:#898780,color:#171717
+    style D fill:#F2F0E8,stroke:#898780,color:#171717
+    style F fill:#F2F0E8,stroke:#898780,color:#171717
+    style H fill:#F2F0E8,stroke:#898780,color:#171717
+```
+
+### Weekly research record
+
+<details>
+<summary><strong>Open research template</strong></summary>
+
+```markdown
+# Weekly Discovery Record
+
+## Research Question
+
+## Original Hypothesis
+
+## Alternative Explanation
+
+## Participants and Context
+
+## Experiment Design
+
+## Observed Behavior
+
+## Unexpected Findings
+
+## Evidence Against the Hypothesis
+
+## Limitations
+
+## Independent Interpretation
+
+## Practical Application
+
+## Recommended Next Experiment
+```
 
 </details>
 
-<a name="find-what-you-need"></a>
+## 08 / The Workshop
 
-## 10 / Documentation
+### Can a group use VESSOUL to decide what VESSOUL should become?
 
-| If you want to… | Read |
-|---|---|
-| Understand the method and its limits | [Method](docs/METHOD.md) |
-| Run it with a real group | [Pilot guide](docs/PILOT.md) |
-| Try an experiment or suggest one | [Laboratory](docs/LAB.md), [Program](docs/PROGRAM.md), [Research](docs/RESEARCH.md) |
-| Know what the app must and must not do | [Rules](docs/RULES.md), [Conformance](docs/CONFORMANCE.md) |
-| Change the code | [Architecture](docs/ARCHITECTURE.md), [Testing](TESTING.md), [Contributing](CONTRIBUTING.md) |
-| Match the look | [Design rules](DESIGN.md) |
-| Report a security problem | [Security](SECURITY.md). Please don't open a public issue. |
+A 90-minute collaborative research exercise designed to identify the components participants find most meaningful.
 
-## 11 / Who decides what
+**Suggested participants:** 4–8 people
 
-| | Decides |
-|---|---|
-| **IKALIS** | The Community Atlas: its direction, research, design and code |
-| **Joe Shumaker** | The original ranking method and the wider VESSOUL ideas at [vessoul.ai](https://vessoul.ai) |
+**Required materials:** A shared question, individual ranking sheets, and a simple observation record.
 
-The Atlas is IKALIS's own interpretation, not the official VESSOUL product. Its ranking rule is a stand-in, and changing it needs Joe's approval.
+### Session structure
 
-**Contribute.** Start with a question, something you saw happen, or one clear fix. People who study decisions, design for accessibility, work in local government or tell stories are as welcome as people who code. Read [Contributing](CONTRIBUTING.md) first.
-
-**License.** None has been chosen. You can view and fork the repository on GitHub, but you don't have permission to reuse the code elsewhere until the owners add one.
-
-<div align="center">
-
----
-
-**What if the most valuable part of a decision is the disagreement it reveals?**
-
-[Explore](https://ikalis.site) · [Experiment](https://ikalis.site/example) · [Research](docs/RESEARCH.md) · [VESSOUL](https://vessoul.ai)
-
-VESSOUL Community Atlas by **IKALIS**
-
-*Question everything. Care about something.*
-
-</div>
+| Phase | Duration | Activity |
+| :---: | --- | --- |
+| Define | 10 min | Identify an unresolved collective problem |
+| Diverge | 20 min | Generate independent interpretations |
+| Reimagine | 15 min | Apply creative constraints and alternative perspectives |
+| Organize | 10 min | Group related ideas |
+| Rank | 15 min | Prioritize independently |
+| Morph | 10 min | Develop a combined alternative |

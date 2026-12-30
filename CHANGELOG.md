@@ -2,14 +2,6 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2026-12-30: a README with pictures
-
-### Changed
-
-- The README has numbered sections again, like the home page, with a short list of links at the top.
-- Three drawn diagrams replace the old flowchart: one decision, how a decision moves, and how an idea is tested. Each has a taller version for phones, and they read the same in light and dark mode.
-- It lists each part of the Atlas with what works today, the seven place questions and how acceptance is counted.
-
 ## 2026-12-30: a new home page
 
 ### Added
@@ -21,6 +13,14 @@ Notable changes to the app, the documentation and the rules. For every change, s
 ### Removed
 
 - The open book beside the headline, the link to the video near the top, and the video's three steps and closing button. The video itself stays, after the last section.
+
+## 2026-12-30: a README with pictures
+
+### Changed
+
+- The README has numbered sections again, like the home page, with a short list of links at the top.
+- Three drawn diagrams replace the old flowchart: one decision, how a decision moves, and how an idea is tested. Each has a taller version for phones, and they read the same in light and dark mode.
+- It lists each part of the Atlas with what works today, the seven place questions and how acceptance is counted.
 
 ## 2026-12-30: a clearer README
 

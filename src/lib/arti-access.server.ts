@@ -17,12 +17,18 @@ export type Asker =
   | { kind: 'member'; id: string; viewer: string; joined: string | null; sealId: string; keys: string[]; max: number[]; cookies: string[]; day: string }
   | { kind: 'guest'; session: string; address: string; sealId: string; keys: string[]; max: number[]; cookies: string[]; day: string };
 
+/** An invited participant's counters: their own, then the one shared by their invite link. */
+export const inviteLimits = (participant: string, invite: string) => ({ keys: [`u:${participant}`, `invite:${invite}`], max: [ARTI_LIMITS.memberPerPerson, ARTI_LIMITS.inviteLinkTotal] });
+/** Which limit a refusal names: the position arti_reserve returns, 0 when the question was taken. */
+export const limitCode = (kind: Asker['kind'], at: number): 'ok' | 'personal' | 'busy' | 'member' | 'shared' =>
+  at === 0 ? 'ok' : kind === 'member' ? (at === 1 ? 'member' : 'shared') : at === 1 ? 'personal' : 'busy';
 /** A signed-in account, a participant who joined by invite link, or a guest with an anonymous session. The page's word is never taken for it. */
 export async function whoAsks(request: Request): Promise<Asker> {
   const account = await viewerId(request);
   if (account) return { kind: 'member', id: account, viewer: account, joined: null, sealId: account, keys: [`u:${account}`], max: [ARTI_LIMITS.memberPerPerson], cookies: [], day: artiDay() };
   const p = await participantByToken(cookie(request, 'atlas-return'));
-  if (p) return { kind: 'member', id: p.id, viewer: p.id, joined: p.group, sealId: p.id, keys: [`u:${p.id}`], max: [ARTI_LIMITS.memberPerPerson], cookies: [], day: artiDay() };
+  // One link can be used to join many times, so everyone who joined through it also shares one daily total.
+  if (p) return { kind: 'member', id: p.id, viewer: p.id, joined: p.group, sealId: p.id, ...inviteLimits(p.id, p.invite), cookies: [], day: artiDay() };
   const secret = process.env['ATLAS_VISITOR_KEY'];
   if (!secret) throw new CounterError('visitor key missing');
   const had = cookie(request, GUEST_COOKIE), token = had && TOKEN.test(had) ? had : newToken();
@@ -39,10 +45,10 @@ export async function questionsLeft(a: Asker): Promise<{ left: number; limit: nu
   return { left: Math.max(0, Math.min(...a.keys.map((k, i) => (a.max[i] ?? 0) - (used.get(k) ?? 0)))), limit: a.max[0] ?? 0 };
 }
 /** Takes one question from today's allowance. 'ok', or which limit is used up. Throws when the counter cannot be read. */
-export async function reserve(a: Asker): Promise<'ok' | 'personal' | 'busy' | 'member'> {
+export async function reserve(a: Asker): Promise<'ok' | 'personal' | 'busy' | 'member' | 'shared'> {
   const { data, error } = await supabaseAdmin.rpc('arti_reserve', { p_day: a.day, p_keys: a.keys, p_max: a.max });
   if (error || typeof data !== 'number') throw new CounterError('reserve');
-  return data === 0 ? 'ok' : a.kind === 'member' ? 'member' : data === 1 ? 'personal' : 'busy';
+  return limitCode(a.kind, data);
 }
 /** Gives the question back when Arti did not answer, so only answered questions count. */
 export async function giveBack(a: Asker): Promise<void> {

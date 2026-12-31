@@ -6,13 +6,13 @@ import { TOKEN, hashToken, visitorHash } from '@/atlas/tokens';
 // page scripts cannot read. The preview runs in a frame, so the cookie must be None + Partitioned to survive there.
 const RETURN_COOKIE = 'atlas-return';
 const COOKIE = { httpOnly: true, secure: true, sameSite: 'none' as const, partitioned: true, path: '/' };
-export type Participant = { id: string; group: string; name: string; role: string };
+export type Participant = { id: string; group: string; invite: string; name: string; role: string };
 
 export async function participantByToken(token: string | undefined): Promise<Participant | null> {
   if (!token || !TOKEN.test(token)) return null;
-  const { data, error } = await supabaseAdmin.from('atlas_participants').select('id,group_id,name,role').eq('return_hash', await hashToken(token)).maybeSingle();
+  const { data, error } = await supabaseAdmin.from('atlas_participants').select('id,group_id,invite_id,name,role').eq('return_hash', await hashToken(token)).maybeSingle();
   if (error) throw new Error('Could not check your return link.');
-  return data ? { id: data.id, group: data.group_id, name: data.name, role: data.role } : null;
+  return data ? { id: data.id, group: data.group_id, invite: data.invite_id, name: data.name, role: data.role } : null;
 }
 export const returnToken = (): string | undefined => getCookie(RETURN_COOKIE);
 export const currentParticipant = (): Promise<Participant | null> => participantByToken(returnToken());

@@ -25,7 +25,7 @@ export async function artiStatus(){
 /** What to tell the asker when a question fails. Their typed question always stays in the box. */
 export function artiMessage(error:unknown):string{
  const code=error instanceof ArtiError?error.code:'';
- return code==='personal'?ARTI_TEXT.personal:code==='busy'?ARTI_TEXT.busy:code==='member'?ARTI_TEXT.member
+ return code==='personal'?ARTI_TEXT.personal:code==='busy'?ARTI_TEXT.busy:code==='member'?ARTI_TEXT.member:code==='shared'?ARTI_TEXT.shared
   :code==='signin'?ARTI_TEXT.signin
   :code==='restart'?'This conversation can’t be continued. Start over to keep going.'
   :code==='long'?`Keep your question under ${ARTI_MAX} characters.`

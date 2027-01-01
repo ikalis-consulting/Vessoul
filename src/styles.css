@@ -422,3 +422,17 @@ footer{padding-bottom:72px}
 @media(min-width:700px) and (max-width:939px){.top .in{gap:6px 8px}.artim,.acct-b{padding-inline:12px}.top nav{gap:0;flex-wrap:nowrap}.top nav a{padding-inline:7px;font-size:15px;white-space:nowrap}}
 /* Phones: the Ask Arti conversation grows with the answer, up to most of the screen, so an answer can be read without a tiny scrolling window. */
 @media(max-width:699px){.appanel .alog{flex:0 0 auto;max-height:60dvh}}
+/* Ask Arti panel: roomier on desktop, question chips in an even grid, and the two sides of the conversation told apart by position and label, not color alone. */
+.appanel{width:min(460px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 90px));padding:clamp(14px,2vw,20px);border-top:6px solid var(--primary)}
+.appanel .aphead{position:sticky;top:calc(-1 * clamp(14px,2vw,20px));z-index:1;background:var(--bg);padding-block:6px;margin-block:-6px}
+#apctx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch}
+#apctx .chip{width:100%;border-radius:var(--radius);line-height:1.25;display:flex;align-items:center}
+.appanel .amsg{padding:12px 14px}.appanel .amsg.gd{border-left:5px solid var(--primary)}
+.appanel .amsg.grp{margin-left:auto;max-width:88%;background:var(--panel)}
+.appanel .amsg p{font-size:16px;line-height:1.5}
+.appanel #apf input{flex:1 1 auto;min-width:0;min-height:48px;font-size:16px}.appanel #apf .b{min-height:48px}
+.apsign{display:grid;gap:10px;justify-items:start;background:var(--panel);border:1.5px solid var(--ctl);border-radius:var(--radius);padding:14px 16px}.apsign p{margin:0;font-size:16px}.apsign .b{min-height:48px;padding-inline:22px}
+@media(max-width:699px){.appanel{padding:16px}.appanel .aphead{position:static;margin-block:0;padding-block:0}#apctx .row{grid-template-columns:repeat(2,minmax(0,1fr))}#apctx .chip{font-size:15px;padding:8px 10px}.apsign .b{width:100%;justify-content:center}}
+@media(max-width:359px){#apctx .row{grid-template-columns:1fr}}
+/* Desktop: a taller panel, so the conversation keeps a readable height under the question chips. */
+@media(min-width:700px){.appanel{max-height:min(840px,calc(100dvh - 90px))}.appanel .alog{flex:1 1 260px;min-height:min(220px,30dvh)}}

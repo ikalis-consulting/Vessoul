@@ -103,7 +103,10 @@ test.describe("on a phone", () => {
     for (const id of ["a", "b", "c"]) await page.locator(`.op[data-v="${id}"]`).tap();
     await page.locator('[data-a="mvup"][data-v="c"]').tap();
     await expect(page.locator(".myord li").nth(1)).toContainText(
-      await page.locator('.op[data-v="c"] strong').innerText(),
+      // The title without the words added for screen readers, such as ", ranked 2."
+      await page
+        .locator('.op[data-v="c"] strong')
+        .evaluate((e) => e.firstChild!.textContent!.trim()),
     );
     const small = await page
       .locator("#main button:visible")

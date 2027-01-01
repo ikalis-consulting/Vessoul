@@ -84,10 +84,16 @@ for (const size of SIZES)
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
       await expect(page.locator("#h05")).toBeVisible();
-      // The opening is a headline and two buttons, and the first books show without scrolling (computers) or right after it (phones).
+      // The opening is a headline and two buttons, and a book shows without scrolling: the ring of covers on computers, the open book on phones.
       await expect(page.locator(".hero")).not.toContainText("Simulated example");
       expect(
-        await page.evaluate(() => document.querySelector("#shelf")!.getBoundingClientRect().top),
+        await page.evaluate(() =>
+          Math.min(
+            ...[...document.querySelectorAll(".hero-cover, .hero-book")]
+              .filter((e) => e.getClientRects().length)
+              .map((e) => e.getBoundingClientRect().top),
+          ),
+        ),
       ).toBeLessThan(size.height);
       await page.getByRole("button", { name: "Whole rankings" }).click();
       await expect(page.locator(".hbal")).not.toContainText("Not counted");
@@ -95,7 +101,7 @@ for (const size of SIZES)
       await page.getByRole("button", { name: "Ask everyone again" }).click();
       await expect(page.locator("#hnew")).toContainText("nobody gets their first choice");
       await expectAccessible(page);
-      for (const b of await page.locator(".hero button, .hs button").all())
+      for (const b of await page.locator(".hero button:visible, .hs button:visible").all())
         expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       // Nothing about the example is kept in the browser.
       expect(

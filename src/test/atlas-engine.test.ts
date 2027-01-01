@@ -486,6 +486,8 @@ describe('Decision Review in the Group Workspace', () => {
   it('lets an organizer answer a blank-reason No without revealing participant names',async()=>{
     await open(atlas,'owner','/decision-room#me-1');click('[data-a="reviewopen"]');await settle();
     expect(text('#decision-review')).toContain('No reason given');expect(text('#decision-review')).not.toContain('Private name');expect(document.querySelector('label[for="review-reply-condition"]')?.textContent).toBe('Written owner response to condition 1');
+    click('[data-a="reviewlive"]');
+    expect(document.activeElement).toBe(document.querySelector('#live h2'));
     type('#review-reply-condition','We will keep access open.');
     document.querySelector<HTMLFormElement>('[data-review-form]')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await settle();
     expect(text('#decision-review')).toContain('We will keep access open.');

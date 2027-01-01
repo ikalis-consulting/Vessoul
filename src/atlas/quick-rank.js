@@ -1,7 +1,9 @@
 // Quick Rank: one person, one ranking, five steps. It works on a Decision room question, on a Rank board and on a made-up
 // question for guests. The Group Workspace beside it is the page that was here before, unchanged.
 // Nothing typed here leaves the page until the person saves, and none of it goes into browser storage.
-import { boardPicture, optionWords, picture } from "./option-words";
+import { boardPicture, optionWords } from "./option-words";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RankingOptions } from "@/components/RankingOptions";
 import { analyzeDecision, METHOD_NOTE, METHODS } from "./insights";
 import { emptySlots, isDone, layout, placeAt, placeNext, takeBack } from "./quick-order";
 import { optionOrder } from "./option-order";
@@ -21,7 +23,6 @@ const QUESTIONS = [
   ["change", "What might change your mind?"],
 ];
 const MADE_UP = '<p class="exb">Example. These people are made up.</p>';
-const DRAFTS = "The options are drafts for discussion, not official proposals.";
 
 export function createQuick(d) {
   const { esc, plural, storage } = d;
@@ -181,30 +182,6 @@ export function createQuick(d) {
 
   /* ---------- pieces ---------- */
 
-  const facts = (o) =>
-    o.h
-      ? `<dl class="qfacts"><div><dt>Helps</dt><dd>${esc(o.h)}</dd></div><div><dt>Costs</dt><dd>${esc(o.c)}</dd></div></dl>`
-      : "";
-  const more = (o) =>
-    `<div class="qmore" id="qm-${esc(o.id)}">${[
-      o.by ? `<p>${esc(o.by)}.</p>` : "",
-      o.from ? `<p>Built from: ${esc(o.from)}.</p>` : "",
-      o.place ? `<p>${esc([o.place, o.status].filter(Boolean).join(". "))}.</p>` : "",
-      o.src?.length
-        ? `<p>${o.h ? "About this question" : "Source"}: ${o.src.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(", ")}</p>`
-        : o.h || o.by || o.from
-          ? ""
-          : "<p>No source has been added for this option yet.</p>",
-      o.h ? "" : "<p>Nobody has written down yet who this helps and what it costs.</p>",
-      `<p>${DRAFTS}</p>`,
-    ].join("")}</div>`;
-  const moreButton = (o, on) =>
-    `<button class="lnk" data-a="qkmore" data-v="${esc(o.id)}" aria-expanded="${!!on}" aria-controls="qm-${esc(o.id)}">${on ? "Less" : "Details"}<span class="sronly"> about ${esc(o.l)}</span></button>`;
-  const evidence = (o) =>
-    `<p class="qevidence"><strong>Evidence:</strong> ${o.src?.length ? o.src.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(", ") : "No source has been added for this option yet."}</p>`;
-  const body = (o) =>
-    `<div class="qart">${picture(o.p)}</div><div class="qtx"><h3>${esc(o.l)}</h3>${o.s ? `<p>${esc(o.s)}</p>` : ""}${facts(o)}${evidence(o)}`;
-
   const nav = (sub, st) =>
     `<nav class="qsteps" aria-label="Steps"><ol>${STEPS.map((t, i) => {
       const at = i === st.step;
@@ -227,12 +204,13 @@ export function createQuick(d) {
 
   const read = (sub, st) =>
     `${head("Read the options", sub.demo ? "A made-up town has too few parking spaces in the evening. Each plan helps somebody and costs somebody something." : sub.kind === "rank" ? "Each one is a real decision. Your ranking says which should be worked on first." : "Each one helps somebody and costs somebody something.")}
-    <ul class="qcards still">${shownOrder(sub, { slots: emptySlots(sub.opts) })
-      .map((id) => {
-        const o = sub.opts.find((x) => x.id === id);
-        return `<li class="qcard">${body(o)}${sub.demo ? "" : moreButton(o, st.more[id])}</div>${st.more[id] && !sub.demo ? more(o) : ""}</li>`;
-      })
-      .join("")}</ul>
+    ${renderToStaticMarkup(RankingOptions({
+      options: sub.opts,
+      order: shownOrder(sub, { slots: emptySlots(sub.opts) }),
+      mode: "read",
+      more: st.more,
+      demo: sub.demo,
+    }))}
     <div class="row qgo">${next(RANK, isDone(st.slots) ? "See my order" : "Start ranking")}${sub.demo || open(sub) ? "" : '<button class="b" data-a="qkdemo">Try a made-up question</button>'}${!sub.demo && open(sub) ? '<button class="b" data-a="qkgo" data-v="3">See the group result</button>' : ""}</div>
     ${guestNote(sub)}`;
 
@@ -242,16 +220,14 @@ export function createQuick(d) {
       why = stop(sub);
     return `${head(done === n ? "That’s your order" : "Put the options in your order", "Drag a card, tap its circle, or use the arrows. Number 1 is your favorite.")}
     ${why ? `<p class="note" style="margin-top:12px">${why}${sub.entry ? "" : " You can still try an order of your own. It won’t be saved."}</p>` : ""}
-    <ol class="qcards" id="qcards">${shownOrder(sub, st)
-      .map((id, i) => {
-        const o = sub.opts.find((x) => x.id === id),
-          on = st.slots[i] === id,
-          l = esc(o.l),
-          v = esc(id);
-        return `<li class="qcard${on ? " on" : ""}" data-id="${v}" ${on ? "" : `data-a="qkplace" data-v="${v}"`}><button class="qnum" data-a="qkplace" data-v="${v}" aria-pressed="${on}" aria-label="${l}: ${on ? `number ${i + 1}. Take it back` : "no place yet. Give it the next free place"}">${on ? i + 1 : ""}</button>${body(o)}
-        <div class="qctl"><button class="b" data-a="qkup" data-v="${v}" aria-label="Move ${l} up" ${i ? "" : "disabled"}>↑</button><button class="b" data-a="qkdown" data-v="${v}" aria-label="Move ${l} down" ${i < n - 1 ? "" : "disabled"}>↓</button>${sub.demo ? "" : moreButton(o, st.more[id])}</div></div><span class="qgrip" aria-hidden="true"></span>${st.more[id] && !sub.demo ? more(o) : ""}</li>`;
-      })
-      .join("")}</ol>
+    ${renderToStaticMarkup(RankingOptions({
+      options: sub.opts,
+      order: shownOrder(sub, st),
+      mode: "rank",
+      more: st.more,
+      demo: sub.demo,
+      slots: st.slots,
+    }))}
     <div class="row qgo"><button class="b p" data-a="qkgo" data-v="2" ${done === n ? "" : "disabled"}>Next: say why</button><button class="b" data-a="qkundo" ${st.past.length ? "" : "disabled"}>Undo</button><small class="soft">${done === n ? "Every option has a place." : `${done} of ${n} have a place.`}</small></div>
     <p class="soft qkeys">With a keyboard: on a card, press an arrow key to move it, a number to place it, or Ctrl and Z to undo.</p>`;
   };
@@ -260,6 +236,8 @@ export function createQuick(d) {
     const P = d.part(),
       about = [st.slots[0], st.slots.at(-1)],
       can = !sub.demo && storage.signedIn() && !stop(sub);
+    const saveError = Object.keys(S().retry).length > 0;
+    const saveState = sub.entry || saveError ? d.saved() : "";
     return `${head("Say why, if you like", "Every question here is optional. You can go on without answering.")}
     <div class="you qwhy">${QUESTIONS.map(
       ([k, t], i) =>
@@ -268,6 +246,7 @@ export function createQuick(d) {
     ${sub.roles.length ? `<div class="w"><p class="lab" id="qkrole">Who are you in this?</p><div class="row" role="group" aria-labelledby="qkrole">${sub.roles.map((w) => `<button class="chip" data-a="qkrole" data-v="${esc(w)}" aria-pressed="${(st.role || P?.role || "") === w}">${esc(w)}</button>`).join("")}</div></div>` : ""}
     ${can ? `<div class="w"><label for="qk-who">Initials or first name</label><input id="qk-who" data-qk="who" maxlength="30" autocomplete="off" value="${esc(P ? P.name : st.who)}" ${P ? 'disabled aria-describedby="whofix"' : ""}>${P ? '<small class="soft" id="whofix">The name you joined with.</small>' : ""}</div><p class="w soft" style="font-size:15px">${d.WHO_SEES}</p>` : ""}</div>
     ${stop(sub) ? `<p class="note" style="margin-top:16px">${stop(sub)}</p>` : ""}
+    ${saveState ? `<p class="qsave-state${saveError ? " error" : ""}" role="status">${esc(saveState)}</p>` : ""}
     <div class="row qgo">${can ? `<button class="b p" data-a="qksave">${sub.entry ? "Save my changes" : "Save my ranking"}</button>` : sub.demo ? next(SEE, "Show the group’s order") : stop(sub) ? next(SEE, "Next") : `<button class="b p" data-a="joinsave">Join to save</button><button class="b" data-a="qkgo" data-v="3">Go on without saving</button>`}<button class="b" data-a="qkgo" data-v="1">Back to my order</button></div>
     ${!can && !sub.demo && !stop(sub) ? '<p class="soft" style="margin-top:12px;font-size:15px">Nothing here is saved yet. Signing in can reload the page, so join first if you want to keep an order.</p>' : ""}`;
   };

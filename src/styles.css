@@ -476,3 +476,45 @@ footer{padding-bottom:72px}
 /* Decision Review: a stacked record, never a wide timeline. */
 .decision-review{min-width:0}.decision-review>p{margin-block:12px;max-width:68ch}.decision-review h3{margin-block:28px 14px}.decision-review h4{font-size:18px;line-height:1.35}.decision-review p,.decision-review li{overflow-wrap:anywhere}.review-status{min-height:48px}.review-condition{border-block-start:1px solid var(--ctl);padding-block:18px}.review-condition form{display:grid;gap:12px;margin-top:16px}.review-condition textarea{width:100%;min-height:104px;resize:vertical}.review-condition form .b{justify-self:start;min-height:44px}.review-condition p{margin-block:10px}.review-reply{border-inline-start:3px solid var(--ctl);padding-inline-start:16px;margin-block:16px}.review-history{list-style:none;padding:0;margin:0;display:grid;gap:24px}.review-history>li{border-block-start:2px solid var(--ctl);padding-block:18px}.review-history ol{list-style:none;padding:0;display:grid;gap:8px}.review-history details{margin-block:14px}.review-history summary{min-height:44px;cursor:pointer;display:list-item;padding-block:10px}.review-history details ul{padding-inline-start:20px}.review-history p{margin-block:12px}.decision-review :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(max-width:699px){.decision-review{padding:18px}.review-condition form .b{width:100%;justify-self:stretch}.review-reply{padding-inline-start:12px}.decision-review .b{white-space:normal;min-height:44px;max-width:100%}.review-history>li{padding-block:16px}}
+
+/* Ranking and Decision Review: equal proposals, explicit states, no persuasive option styling. */
+.qcard:focus-within{outline:3px solid var(--focus);outline-offset:4px}
+.qcard.on{box-shadow:inset 0 0 0 2px var(--cm)}
+.qctl .b{display:inline-flex;align-items:center;justify-content:center;flex:0 0 48px}
+.qctl .b:disabled{cursor:default}
+.qsave-state{margin:14px 0 0;font-weight:600;min-height:24px}
+.qsave-state.error{border-inline-start:3px solid var(--destructive);padding-inline-start:12px}
+.review-header{padding-block-end:18px;border-block-end:1px solid var(--line)}
+.review-header .eyebrow{margin:0 0 8px}
+.review-header h2{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.1}
+.review-header p{max-width:68ch;margin:12px 0 0}
+.review-header .soft{font-size:15px}
+.review-toolbar{margin-block:12px 4px}
+.review-current{margin-top:22px;padding:clamp(18px,2.6vw,28px);background:var(--bg);border:1.5px solid var(--ctl);border-radius:var(--radius)}
+.review-current h3{margin:8px 0 0;font-size:clamp(21px,2.2vw,28px);line-height:1.2}
+.review-current .soft{margin:8px 0 0}
+.review-proposal{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.review-proposal li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-block-start:1px solid var(--line)}
+.review-place{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--ctl);border-radius:50%;font:700 20px/1 var(--slab)}
+.review-current .b{margin-top:4px}
+.review-conditions,.review-acceptance,.review-history-section{margin-top:28px}
+.review-conditions>h3,.review-acceptance>h3,.review-history-section>h3{margin-top:0}
+.review-condition[data-state=answered]{border-block-start-color:var(--line)}
+.review-acceptance{border-block-start:2px solid var(--ctl);padding-block-start:18px}
+.review-acceptance>p{margin:10px 0}
+.review-counts{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.review-counts li{padding:10px 12px;border:1px solid var(--line);border-radius:calc(var(--radius) - 2px);font-size:14px}
+.review-counts b{display:block;font:700 24px/1.1 var(--slab);margin-block-end:4px}
+.review-round-heading{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.review-round-heading h4{margin:0}
+.review-version{font-size:14px;border:1px solid var(--ctl);border-radius:999px;padding:4px 10px}
+.review-unrecorded{border-block-start:1px solid var(--line);padding-block-start:14px}
+.review-status.error{font-weight:600;border-inline-start:3px solid var(--destructive);padding-inline-start:12px}
+@media(max-width:699px){
+  .qcard:focus-within{outline-offset:2px}
+  .review-current{padding:18px}
+  .review-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .review-counts li{min-width:0}
+  .review-round-heading{align-items:flex-start}
+  .review-version{flex:none}
+}

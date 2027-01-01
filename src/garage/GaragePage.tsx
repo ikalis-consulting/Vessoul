@@ -185,9 +185,7 @@ export function GaragePage() {
     <div className="gp ME">
       <header className="top">
         <div className="in">
-          <a className="brand" href="/">
-            Vessoul
-          </a>
+          <a className="brand" href="/"><span className="bm" aria-hidden="true" /><span className="bw" aria-hidden="true" /><span className="sronly">Vessoul</span></a>
           <a className="b gp-map" href="/map" aria-label="Back to the map">
             <span aria-hidden="true">←</span> Map
           </a>

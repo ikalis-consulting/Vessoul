@@ -139,7 +139,7 @@ The app has three AI routes today:
 | Route | Does | Who may use it | Reaches Claude by |
 |---|---|---|---|
 | `/api/arti` | Answers questions | Signed in or invited | `ARTI_AI` |
-| `/api/arti-questions` | Drafts local questions | Signed in | `ANTHROPIC_API_KEY` |
+| `/api/arti-questions` | Drafts local questions | Signed in | AI Gateway (`LOVABLE_API_KEY`) |
 | `/api/arti-insight` | Common ground, Morph drafts | Signed in, and an organizer, invited, or ranked that round of an open question | Lovable's AI gateway |
 
 `SEC-01` names one secret. See [question 5](CONFORMANCE.md#questions-to-settle).
@@ -194,7 +194,7 @@ Names only. Values belong in Lovable's Secrets, never in the repository or a cha
 | Name | Used for |
 |---|---|
 | `ARTI_AI` | Arti's answers |
-| `ANTHROPIC_API_KEY` | Local question drafts |
+| `ANTHROPIC_API_KEY` | Unused since local question drafts moved to the AI Gateway; kept in case the owner switches back |
 | `ARTI_SEAL_KEY` | Signing Arti's replies |
 | `ATLAS_VISITOR_KEY` | Hashing network addresses for limits |
 | `SUPABASE_SERVICE_ROLE_KEY` | The server's database access |

@@ -120,6 +120,13 @@ describe("what someone taking part is sent", () => {
     expect(view("eli", ["room:u-q1"]).groups["room:u-q1"]!.rounds[round]!.full).toBe(true);
     expect(view("eli", ["room:u-q2"]).responses).toEqual([]);
   });
+  it("sends an invite-only group's totals only to the people taking part in it", () => {
+    const own = at("u-q1");
+    expect(own("dee").groups["room:u-q1"]!.rounds).toEqual({});
+    expect(own("eli", ["room:u-q1"]).groups["room:u-q1"]!.rounds[round]!.count).toBe(3);
+    // A question open to everyone still shows how many have finished (DR-03).
+    expect(at("pa-2")("dee").groups["room:pa-2"]!.rounds[round]!.count).toBe(3);
+  });
   it("covers only the rounds they finished, on a question open to everyone", () => {
     const view = at("pa-2", [{ id: "x", owner_id: "dee", data: say("Dee", "pa-2", "a|b|c|x1") }]);
     expect(view("ana").responses.map((r) => r.id)).toEqual(["Ana", "Ben", "Cal"]);

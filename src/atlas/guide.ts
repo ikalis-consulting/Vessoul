@@ -1,5 +1,6 @@
 import {supabase} from '@/integrations/supabase/client';
 import {ARTI_LIMITS,ARTI_TEXT} from './arti-limits';
+import { quotaLine } from './arti-quota';
 export type GuideTurn={role:'user'|'assistant';content:string;seal?:string};
 export type ArtiPlace={page:string;book?:string;q?:string;board?:string;example?:boolean};
 // The server ends each complete answer with this mark and a seal; the seal goes back with that answer on the next question.
@@ -10,8 +11,9 @@ const auth=async():Promise<Record<string,string>>=>{try{return{Authorization:`Be
 export class ArtiError extends Error{constructor(public code:string){super(code)}}
 
 /* Questions left today, as the server last reported it. */
-export const artiQuota:{left:number|null;limit:number|null}={left:null,limit:null};
-const leftLine=()=>artiQuota.left===null?'':`${artiQuota.left} of ${artiQuota.limit} questions left today.`;
+export const artiQuota:{left:number|null;limit:number|null;scope:'personal'|'shared'}={left:null,limit:null,scope:'personal'};
+const leftLine=()=>artiQuota.left===null||artiQuota.limit===null?'':quotaLine({left:artiQuota.left,limit:artiQuota.limit,scope:artiQuota.scope});
+const updateQuota=(b:{left?:unknown;limit?:unknown;scope?:unknown})=>{if(typeof b.left==='number'&&typeof b.limit==='number'&&(b.scope==='personal'||b.scope==='shared')){artiQuota.left=b.left;artiQuota.limit=b.limit;artiQuota.scope=b.scope;paint()}};
 const paint=()=>{if(typeof document!=='undefined')document.querySelectorAll('[data-artileft]').forEach(e=>{e.textContent=leftLine()})};
 /** The note beside the question box. People who have not signed in or joined are told how to, since only they cannot ask. */
 export const artiNote=(canAsk=true)=>canAsk?`<p class="soft artinote">${ARTI_TEXT.near} <span data-artileft>${leftLine()}</span></p>`:`<p class="soft artinote">${ARTI_TEXT.signin}</p>`;
@@ -20,7 +22,7 @@ export const ARTI_MAX=ARTI_LIMITS.questionChars;
 let answered=0;
 export async function artiStatus(){
  const seen=answered;
- try{const r=await fetch('/api/arti',{headers:await auth()});if(!r.ok)return;const b=await r.json() as {left?:unknown;limit?:unknown};if(seen===answered&&typeof b.left==='number'&&typeof b.limit==='number'){artiQuota.left=b.left;artiQuota.limit=b.limit;paint()}}catch{/* the hint is optional */}
+ try{const r=await fetch('/api/arti',{headers:await auth()});if(!r.ok)return;const b=await r.json() as {left?:unknown;limit?:unknown;scope?:unknown};if(seen===answered)updateQuota(b)}catch{/* the hint is optional */}
 }
 /** What to tell the asker when a question fails. Their typed question always stays in the box. */
 export function artiMessage(error:unknown):string{
@@ -47,13 +49,13 @@ export async function sampleGuide(conversation:{mode?:'guide'|'ask';at:ArtiPlace
  const send=async(human?:string)=>fetch('/api/arti',{method:'POST',headers:{'Content-Type':'application/json',...await auth()},body:JSON.stringify(human?{...conversation,human}:conversation)});
  let response=await send();
  if(response.status===403){const b=await response.json().catch(()=>null) as {siteKey?:unknown}|null;if(typeof b?.siteKey!=='string')throw new ArtiError('human');response=await send(await humanToken(b.siteKey))}
- if(!response.ok){const b=await response.json().catch(()=>null) as {code?:unknown;left?:unknown}|null;if(typeof b?.left==='number'){answered++;artiQuota.left=b.left;paint()}throw new ArtiError(typeof b?.code==='string'?b.code:'off')}
+ if(!response.ok){const b=await response.json().catch(()=>null) as {code?:unknown;left?:unknown;limit?:unknown;scope?:unknown}|null;if(b&&typeof b.left==='number'){answered++;updateQuota(b)}throw new ArtiError(typeof b?.code==='string'?b.code:'off')}
  if(!response.body)throw new ArtiError('off');
- const left=Number(response.headers.get('X-Arti-Left'));
+ const quota={left:Number(response.headers.get('X-Arti-Left')),limit:Number(response.headers.get('X-Arti-Limit')),scope:response.headers.get('X-Arti-Scope')};
  const reader=response.body.getReader();const decoder=new TextDecoder();let text='';
  for(;;){const {done,value}=await reader.read();if(done)break;text+=decoder.decode(value,{stream:true});options.onText({text:text.split(MARK)[0]??''})}text+=decoder.decode();
  const [answer='',seal='']=text.split(MARK);if(!seal){void artiStatus();throw new ArtiError('off')}
- if(Number.isFinite(left)){answered++;artiQuota.left=left;paint()}
+ if(Number.isFinite(quota.left)&&Number.isFinite(quota.limit)){answered++;updateQuota(quota)}
  return{text:answer,seal};
 }
 // Common ground and Morph drafts: the server reads the stored answers itself; the page sends only which decision and options.

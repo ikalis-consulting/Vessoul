@@ -18,6 +18,12 @@ export const ARTI_LIMITS = {
   questionChars: 500,
   /** Longest answer, in tokens. */
   answerTokens: 300,
+  /** Room for Arti's own working-out before it answers, in tokens. It is never shown and does not count toward the answer. */
+  thinkingTokens: 6000,
+  /** How hard Arti reasons before it answers. */
+  effort: 'high',
+  /** The answer is cut here, in characters: about four to a token. */
+  answerChars: 1300,
   /** The counters start again at midnight in this time zone. */
   resetZone: 'America/New_York',
   /** A hashed network address is deleted within this many hours. */
@@ -41,3 +47,11 @@ export const ARTI_TEXT = {
   hidden: "The organizer hasn't shown that result yet.",
   signin: 'Sign in at the top of the page, or open your invite link, to ask Arti.',
 } as const;
+/** Adds a piece of Arti's answer without letting the whole go past the answer limit. `cut` is true once the limit was reached. */
+export function fitAnswer(sofar: string, chunk: string): { add: string; cut: boolean } {
+  const room = ARTI_LIMITS.answerChars - sofar.length;
+  if (chunk.length <= room) return { add: chunk, cut: false };
+  // Stop at the last whole word that fits, so the answer never ends mid-word.
+  const part = chunk.slice(0, Math.max(0, room)), at = part.search(/\s\S*$/);
+  return { add: at > 0 ? part.slice(0, at) : part, cut: true };
+}

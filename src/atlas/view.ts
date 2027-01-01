@@ -89,6 +89,9 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
   if(r.is_test)continue;
   const row=ranked(c,r.data,round);if(row)(counted[`${gid}\n${round}`]??={collection:c,rows:[]}).rows.push(row);
  }
- for(const [key,{collection,rows}] of Object.entries(counted)){const [gid='',round='']=key.split('\n');const g=group(gid);g.rounds[round]={...summary(collection,rows,round,g.shown.includes(round)),...(reads(g,gid,round)?{full:true}:{})}}
+ for(const [key,{collection,rows}] of Object.entries(counted)){const [gid='',round='']=key.split('\n');const g=group(gid);
+  // An invite-only group's totals say how active its members are, so they go only to the people taking part in it.
+  if(inviteOnly(gid)&&!g.organizer&&!invited.has(gid))continue;
+  g.rounds[round]={...summary(collection,rows,round,g.shown.includes(round)),...(reads(g,gid,round)?{full:true}:{})}}
  return out;
 }

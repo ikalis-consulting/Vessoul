@@ -12,6 +12,8 @@ export interface AtlasStorage {
   name(category: string, id: string): string;
   /** True for a signed-in account and for a participant who joined by invite link. */
   signedIn(): boolean;
+  /** False until the first answer from the server. */
+  loaded(): boolean;
   /** True only for a signed-in account. Organizer tools, common ground and Morphs need one; asking Arti does not. */
   account(): boolean;
   me(): { kind: 'account' } | { kind: 'participant'; name: string; role: string; group: string } | null;

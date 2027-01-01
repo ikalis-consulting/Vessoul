@@ -1,6 +1,7 @@
 // Who is asking Arti, and how many questions they have left today. Everything here is decided on the server.
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { ARTI_LIMITS, artiDay } from '@/atlas/arti-limits';
+import { remainingQuota } from '@/atlas/arti-quota';
 import { TOKEN, newToken, hashToken, visitorHash } from '@/atlas/tokens';
 import { viewerId } from './atlas.server';
 import { participantByToken } from './atlas-join.server';
@@ -12,6 +13,15 @@ const cookie = (request: Request, name: string): string | undefined => {
   for (const part of (request.headers.get('cookie') ?? '').split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim(); }
   return undefined;
 };
+/** Whether a request came from this site's own pages. A browser sets Sec-Fetch-Site itself, so another website cannot fake it;
+ *  a caller that sends neither header is not a browser and carries no one else's cookies. */
+export function fromThisSite(request: Request): boolean {
+  const site = request.headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin';
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try { const host = new URL(origin).host; return host === new URL(request.url).host || host === request.headers.get('x-forwarded-host') || host === request.headers.get('host'); } catch { return false; }
+}
 export class CounterError extends Error {}
 export type Asker =
   | { kind: 'member'; id: string; viewer: string; joined: string | null; sealId: string; keys: string[]; max: number[]; cookies: string[]; day: string }
@@ -38,11 +48,11 @@ export async function whoAsks(request: Request): Promise<Asker> {
   return { kind: 'guest', session, address, sealId: `guest:${session}`, keys: [`g:${session}`, `ip:${address}`, 'all'], max: [ARTI_LIMITS.guestPerSession, ARTI_LIMITS.guestPerAddress, ARTI_LIMITS.guestTotal], cookies: token === had ? [] : [cookieLine(GUEST_COOKIE, token, 2)], day: artiDay() };
 }
 /** Questions left today. Throws when the counter cannot be read, so the caller refuses. */
-export async function questionsLeft(a: Asker): Promise<{ left: number; limit: number }> {
+export async function questionsLeft(a: Asker): Promise<{ left: number; limit: number; scope: 'personal' | 'shared' }> {
   const { data, error } = await supabaseAdmin.from('arti_usage').select('key,hits').eq('day', a.day).in('key', a.keys);
   if (error || !data) throw new CounterError('read');
   const used = new Map(data.map((r) => [r.key, r.hits]));
-  return { left: Math.max(0, Math.min(...a.keys.map((k, i) => (a.max[i] ?? 0) - (used.get(k) ?? 0)))), limit: a.max[0] ?? 0 };
+  return remainingQuota(a.max, a.keys.map(k => used.get(k) ?? 0));
 }
 /** Takes one question from today's allowance. 'ok', or which limit is used up. Throws when the counter cannot be read. */
 export async function reserve(a: Asker): Promise<'ok' | 'personal' | 'busy' | 'member' | 'shared'> {

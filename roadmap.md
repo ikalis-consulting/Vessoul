@@ -134,3 +134,9 @@ The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and id
 | 7 | Move pages out of `engine.js` one at a time | Every page is in one hard-to-read file | `engine.js` | L | Each page's next real change |
 
 **Not now:** VVorld, collective memory, a survey studio and more analytics. Each needs finished decisions first.
+
+# Sitewide branding, Ask Arti and responsive pass (Jan 1 2027)
+- [x] Logo: tab icon, Apple touch icon, web app manifest, header, footer, 404 header.
+- [x] Ask Arti: audit chips, Send, Enter, follow-ups, waiting, errors, phone keyboard.
+- [x] Fluid sizing tokens, depth and transitions; fix findings at 320 to 1920.
+- [x] Verify at 320, 375, 430, 768, 1024, 1440, 1920 in both themes.

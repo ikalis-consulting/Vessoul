@@ -436,3 +436,30 @@ footer{padding-bottom:72px}
 @media(max-width:359px){#apctx .row{grid-template-columns:1fr}}
 /* Desktop: a taller panel, so the conversation keeps a readable height under the question chips. */
 @media(min-width:700px){.appanel{max-height:min(840px,calc(100dvh - 90px))}.appanel .alog{flex:1 1 260px;min-height:min(220px,30dvh)}}
+
+/* January 1, 2027: the VESSOUL logo, fluid sizes for very small and very large screens, and quiet depth on controls.
+   New names: --lm and --lw are the logo's symbol and name, with lighter copies for dark backgrounds; --fs-* are type sizes that grow
+   past 1440px; --page is the widest a page gets; --quick and --ease time every transition (DES-06: after an action, under 400 ms). */
+:root{--lm:url("/brand/mark.png");--lw:url("/brand/word.png");
+--fs-body:clamp(16px,calc(10px + .4167vw),18px);--fs-h1:clamp(32px,4.4vw,max(48px,calc(30px + 1.25vw)));--fs-h2:clamp(24px,2.6vw,max(32px,calc(20px + .83vw)));--fs-h3:clamp(20px,calc(14px + .4167vw),22px);
+--page:clamp(1240px,78vw,1520px);--gap:clamp(10px,1.2vw,18px);--quick:160ms;--ease:cubic-bezier(.2,.7,.2,1);
+--shadow-lift:0 6px 14px -6px color-mix(in srgb,var(--shadow-color) 28%,transparent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lm:url("/brand/mark-dark.png");--lw:url("/brand/word-dark.png")}}
+:root[data-theme=dark],.dark{--lm:url("/brand/mark-dark.png");--lw:url("/brand/word-dark.png")}
+.brand{gap:10px}.bm,.bw{display:inline-block;flex:none;background:center/contain no-repeat}.bm{width:40px;height:34px;background-image:var(--lm)}.bw{width:116px;height:18px;background-image:var(--lw)}
+@media(max-width:419px){.brand{gap:8px}.bm{width:33px;height:28px}.bw{width:90px;height:14px}}@media(max-width:359px){.top .bw{display:none}}
+.fbrand{display:flex;align-items:center;gap:10px;margin-bottom:12px}.fbrand .bm{width:33px;height:28px}.fbrand .bw{width:90px;height:14px}
+.opening{display:flex;align-items:center;gap:10px;min-height:34px}
+body{font-size:var(--fs-body)}h1{font-size:var(--fs-h1)}h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-h3)}.in{max-width:var(--page)}
+/* Controls answer a pointer or a press at once. */
+.b,.chip,input,textarea,select,.top nav a{transition:background-color var(--quick) var(--ease),border-color var(--quick) var(--ease),box-shadow var(--quick) var(--ease),transform var(--quick) var(--ease)}
+@media(hover:hover){.b:not([disabled],[aria-disabled=true]):hover{box-shadow:var(--shadow-lift);transform:translateY(-1px)}.b:not(.p,[disabled],[aria-disabled=true]):hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+.chip:not([aria-pressed=true],[disabled]):hover{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--bg))}input:hover,textarea:hover,select:hover{border-color:var(--ink)}}
+.b:not([disabled],[aria-disabled=true]):active,.chip:active{transform:translateY(1px);box-shadow:none}
+.box{box-shadow:0 1px 0 var(--line)}
+/* Fictional example on the narrowest phones: four steps to a row, so every step stays 44px wide. */
+@media(max-width:359px){.steps{grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px}}
+/* Ask Arti: a new message eases in once, and the question box stays in view above a phone keyboard. */
+@keyframes amsgin{from{opacity:0;transform:translateY(6px)}}.amsg.wait{animation:amsgin 220ms var(--ease)}
+#apq,#apf{scroll-margin-block:96px}.appanel .alog{scroll-behavior:smooth;overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){.appanel .alog{scroll-behavior:auto}}

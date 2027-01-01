@@ -35,7 +35,7 @@ function NotFoundHeader() {
       }}
     >
       <div className="in">
-        <Link className="brand" to="/">Vessoul</Link>
+        <Link className="brand" to="/"><span className="bm" aria-hidden="true" /><span className="bw" aria-hidden="true" /><span className="sronly">Vessoul</span></Link>
         <button
           type="button"
           className="b menub"
@@ -128,6 +128,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "VESSOUL Community Atlas" },
       { name: "description", content: "Explore community decisions, rank options together, and find a way forward." },
       { name: "author", content: "VESSOUL Community Atlas" },
+      { name: "theme-color", content: "#0c0c1d" },
+      { name: "apple-mobile-web-app-title", content: "VESSOUL" },
       { property: "og:title", content: "VESSOUL Community Atlas" },
       { property: "og:description", content: "Explore community decisions, rank options together, and find a way forward." },
       { property: "og:type", content: "website" },
@@ -140,7 +142,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "stylesheet", href: localCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,

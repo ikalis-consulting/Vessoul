@@ -518,3 +518,22 @@ footer{padding-bottom:72px}
   .review-round-heading{align-items:flex-start}
   .review-version{flex:none}
 }
+
+/* Mobile opening: one functional bookshelf, a compact open book, and comfortable actions. */
+@media(max-width:699px){
+  .hero-scene{margin-top:20px;gap:0}
+  .hero-orbit{display:none}
+  .hero-book{box-shadow:0 5px 0 var(--panel)}
+  .hero-book-left,.hero-book-right{padding:16px}
+  .hero-book-left{grid-template-columns:minmax(0,1fr) 68px;gap:8px 12px}
+  .hero-book h2{font-size:clamp(20px,6vw,24px);line-height:1.15}
+  .hero-waterfront{height:104px}
+  .hero-waterfront svg{height:156px;transform:translateY(-44px)}
+  .hero-book-right li{padding-block:12px}
+  .hero-book-right h3{font-size:17px}
+  .hero-book-right p{margin-top:4px}
+  .hero .herotx .row{gap:10px;margin-top:18px}
+  .hero .herotx .row .b{width:100%;min-height:48px;padding:12px 16px;font-size:16px}
+  #shelf .hh{margin-top:24px}
+  #shelf .shelfhead{margin-top:10px}
+}

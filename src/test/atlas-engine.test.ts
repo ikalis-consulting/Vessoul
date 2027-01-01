@@ -267,6 +267,25 @@ describe("Visitors and page actions", () => {
   });
 });
 
+describe("Readable map drafts and loading status", () => {
+  it("uses wrapping fields for a community question and its three options", async () => {
+    await open(atlas, null, "/");
+    click('.hero [data-a="book"][data-v="U"]');
+    await settle();
+    for (const id of ["f-q", "f-0", "f-1", "f-2"]) {
+      expect(document.getElementById(id)?.tagName, id).toBe("TEXTAREA");
+    }
+  });
+
+  it("keeps the short loading line separate from its longer reading note", async () => {
+    const base = atlas.as(null);
+    vi.spyOn(atlas, "as").mockReturnValue({ ...base, subscribe: () => () => {} });
+    await open(atlas, null, "/");
+    expect(document.querySelector("#status .status-loading")?.textContent).toBe("Loading saved answers.");
+    expect(document.querySelector("#status .status-detail")?.textContent).toBe(" You can read the questions while you wait.");
+  });
+});
+
 describe("Results", () => {
   it("says so when saved answers could not be loaded", async () => {
     atlas.failLoads = true;

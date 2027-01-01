@@ -1,5 +1,7 @@
 // Sections 02 to 05 of the home page, and what every button in the made-up example does. See home-example.ts for the example itself.
 import { BOOKS6, NAMES, Q } from "./catalog.js";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CommunityQuestionCard } from "../components/CommunityQuestionCard";
 import {
   PLANS,
   PLAN_IDS,
@@ -73,10 +75,7 @@ const disagreement = (s: HomeState) =>
   `<section class="hs" aria-labelledby="h02"><div class="in">${heading(2, "Explore a real disagreement", "h02")}<div class="hsub"><p>Real places, hard choices. Every option helps somebody and costs somebody else. The options are our drafts for discussion, not official proposals.</p><button class="b" data-a="hmore">Show three others</button></div><ul class="local" id="hlocal">${localQuestions(
     s.page,
   )
-    .map(
-      (q) =>
-        `<li class="${q.s}"><p class="lplace">${NAMES[q.s]}</p><h3>${esc(q.q)}</h3><p><strong>${esc(q.fig)}</strong> ${esc(q.fact)} <span class="fsrc">Source: ${q.src.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(", ")}. Checked December 2026.</span></p><button class="b" data-a="open" data-v="${q.id}" aria-label="See the three options: ${esc(q.t)}, ${NAMES[q.s]}">See the three options</button></li>`,
-    )
+    .map((q) => renderToStaticMarkup(CommunityQuestionCard({ question: q, place: NAMES[q.s] ?? q.s })))
     .join("")}</ul></div></section>`;
 
 const misses = (s: HomeState) => {

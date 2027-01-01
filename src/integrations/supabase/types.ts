@@ -297,6 +297,134 @@ export type Database = {
         }
         Relationships: []
       }
+      atlas_review_answers: {
+        Row: {
+          answer_fingerprint: string
+          answer_kind: string
+          condition_text: string
+          current: boolean
+          id: string
+          recorded_at: string
+          snapshot_id: string
+          source_response_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer_fingerprint: string
+          answer_kind: string
+          condition_text?: string
+          current?: boolean
+          id?: string
+          recorded_at?: string
+          snapshot_id: string
+          source_response_id: string
+        }
+        Update: {
+          answer_fingerprint?: string
+          answer_kind?: string
+          condition_text?: string
+          current?: boolean
+          id?: string
+          recorded_at?: string
+          snapshot_id?: string
+          source_response_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atlas_review_answers_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "atlas_review_snapshots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atlas_review_answers_source_response_id_fkey"
+            columns: ["source_response_id"]
+            isOneToOne: false
+            referencedRelation: "atlas_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atlas_review_owner_responses: {
+        Row: {
+          id: string
+          proposed_revision: string
+          recorded_at: string
+          reply: string
+          responding_organizer: string
+          review_answer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          proposed_revision?: string
+          recorded_at?: string
+          reply: string
+          responding_organizer: string
+          review_answer_id: string
+        }
+        Update: {
+          id?: string
+          proposed_revision?: string
+          recorded_at?: string
+          reply?: string
+          responding_organizer?: string
+          review_answer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atlas_review_owner_responses_review_answer_id_fkey"
+            columns: ["review_answer_id"]
+            isOneToOne: false
+            referencedRelation: "atlas_review_answers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atlas_review_snapshots: {
+        Row: {
+          current: boolean
+          group_id: string
+          group_order: NonNullable<Json>
+          id: string
+          options: NonNullable<Json>
+          rankings_count: number
+          recorded_at: string
+          result_key: string
+          round_key: string
+          version_fingerprint: string
+          wording_recorded_at_reveal: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          current?: boolean
+          group_id: string
+          group_order: NonNullable<Json>
+          id?: string
+          options: NonNullable<Json>
+          rankings_count?: number
+          recorded_at?: string
+          result_key: string
+          round_key: string
+          version_fingerprint: string
+          wording_recorded_at_reveal?: boolean
+        }
+        Update: {
+          current?: boolean
+          group_id?: string
+          group_order?: NonNullable<Json>
+          id?: string
+          options?: NonNullable<Json>
+          rankings_count?: number
+          recorded_at?: string
+          result_key?: string
+          round_key?: string
+          version_fingerprint?: string
+          wording_recorded_at_reveal?: boolean
+        }
+        Relationships: []
+      }
       atlas_shown_rounds: {
         Row: {
           group_id: string
@@ -405,6 +533,34 @@ export type Database = {
       }
       atlas_replace_return: {
         Args: { p_new_hash: string; p_old_hash: string }
+        Returns: undefined
+      }
+      atlas_review_basis: { Args: { p_group: string }; Returns: string }
+      atlas_review_register: {
+        Args: {
+          p_at_reveal: boolean
+          p_basis: string
+          p_count: number
+          p_group: string
+          p_options: Json
+          p_order: Json
+          p_result: string
+          p_round: string
+        }
+        Returns: string
+      }
+      atlas_review_reply: {
+        Args: {
+          p_actor: string
+          p_answer: string
+          p_reply: string
+          p_revision: string
+        }
+        Returns: undefined
+      }
+      atlas_review_round: { Args: { p_group: string }; Returns: string }
+      atlas_review_sync_answer: {
+        Args: { p_source: string }
         Returns: undefined
       }
       atlas_revoke_invite: {

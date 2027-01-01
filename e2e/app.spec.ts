@@ -35,7 +35,7 @@ for (const size of SIZES)
 
 test("the home page says what it is for before any script runs", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain("What happens when nobody gets their first choice?");
+  expect(html).toContain("Rank independently. Deliberate collectively. Decide together.");
   expect(html).toContain("needs JavaScript");
 });
 
@@ -84,10 +84,16 @@ for (const size of SIZES)
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
       await expect(page.locator("#h05")).toBeVisible();
-      // The opening is a headline and two buttons, and the first books show without scrolling (computers) or right after it (phones).
+      // The opening is a headline and two buttons, and a book shows without scrolling: the ring of covers on computers, the open book on phones.
       await expect(page.locator(".hero")).not.toContainText("Simulated example");
       expect(
-        await page.evaluate(() => document.querySelector("#shelf")!.getBoundingClientRect().top),
+        await page.evaluate(() =>
+          Math.min(
+            ...[...document.querySelectorAll(".hero-cover, .hero-book")]
+              .filter((e) => e.getClientRects().length)
+              .map((e) => e.getBoundingClientRect().top),
+          ),
+        ),
       ).toBeLessThan(size.height);
       await page.getByRole("button", { name: "Whole rankings" }).click();
       await expect(page.locator(".hbal")).not.toContainText("Not counted");
@@ -95,7 +101,7 @@ for (const size of SIZES)
       await page.getByRole("button", { name: "Ask everyone again" }).click();
       await expect(page.locator("#hnew")).toContainText("nobody gets their first choice");
       await expectAccessible(page);
-      for (const b of await page.locator(".hero button, .hs button").all())
+      for (const b of await page.locator(".hero button:visible, .hs button:visible").all())
         expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       // Nothing about the example is kept in the browser.
       expect(
@@ -123,6 +129,9 @@ test("at tablet widths the top bar stays on one row and nothing scrolls sideways
     await expect(page.locator("#h05")).toBeVisible();
     const height = await page.evaluate(() => document.querySelector("header")!.offsetHeight);
     expect(height, `${width}`).toBeLessThan(90);
+    const brand = await page.locator(".brand").boundingBox();
+    expect(brand!.width, `${width}px brand target`).toBeGreaterThanOrEqual(44);
+    expect(brand!.height, `${width}px brand target`).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
@@ -392,7 +401,7 @@ for (const size of SIZES)
         "Put the options",
         "Say why",
         "The group’s order",
-        "Think again",
+        "Can you live with this?",
       ]) {
         await expect(page.locator("#qh")).toContainText(step);
         if (step.startsWith("Put"))
@@ -405,7 +414,7 @@ for (const size of SIZES)
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(wide, `${step} scrolls sideways`).toBeLessThanOrEqual(0);
-        if (step !== "Think again") await next.click();
+        if (step !== "Can you live with this?") await next.click();
       }
       expect(errors).toEqual([]);
     });

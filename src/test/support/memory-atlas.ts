@@ -1,3 +1,4 @@
+import type { DecisionReview } from '@/atlas/review';
 // A shared atlas held in memory, for tests only. Several fictional people can use it at once.
 // It decides what each person is sent and may save with the same functions the server uses
 // (buildView and saveRefusal), so a test here exercises the real rules without a database.
@@ -17,6 +18,7 @@ export class MemoryAtlas {
   /** Set to make the next saves fail the way a dropped connection does. */
   failNextWrites = 0;
   failLoads = false;
+  reviews = new Map<string, DecisionReview>();
   private listeners = new Set<() => void>();
 
   organize(group: string, personId: string) {
@@ -150,6 +152,13 @@ export class MemoryAtlas {
         const g = this.group(group);
         g.shown = shown ? [...new Set([...g.shown, round])] : g.shown.filter((r) => r !== round);
         this.changed();
+      },
+      loadReview: async group => { if(!view.groups[group]?.member) throw new Error('Only people taking part can read this review'); return this.reviews.get(group) ?? {organizer:!!view.groups[group]?.organizer,closed:false,rounds:[],unrecorded:[]}; },
+      ownerResponse: async (group,answer,reply,revision) => {
+        if(!view.groups[group]?.organizer)throw new Error('Only an organizer of this group can do this');
+        const condition=this.reviews.get(group)?.rounds.flatMap(r=>r.conditions).find(c=>c.id===answer);
+        if(!condition?.current||!reply.trim())throw new Error('Write a response before saving');
+        condition.replies.push({text:reply,revision,at:'2027-01-01'});this.changed();
       },
       closeGroup: async (group, closed) => {
         this.group(group).closed_at = closed ? "2026-01-01" : null;

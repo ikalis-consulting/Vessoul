@@ -1,7 +1,9 @@
 // Quick Rank: one person, one ranking, five steps. It works on a Decision room question, on a Rank board and on a made-up
 // question for guests. The Group Workspace beside it is the page that was here before, unchanged.
 // Nothing typed here leaves the page until the person saves, and none of it goes into browser storage.
-import { boardPicture, optionWords, picture } from "./option-words";
+import { boardPicture, optionWords } from "./option-words";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RankingOptions } from "@/components/RankingOptions";
 import { analyzeDecision, METHOD_NOTE, METHODS } from "./insights";
 import { emptySlots, isDone, layout, placeAt, placeNext, takeBack } from "./quick-order";
 import { optionOrder } from "./option-order";
@@ -9,7 +11,7 @@ import { groupOrder } from "./ranking.js";
 import { DEMO } from "./demo-data";
 import { SEAT, play } from "./demo-play";
 
-const STEPS = ["Understand", "Rank", "Explain", "Discover", "Reconsider"];
+const STEPS = ["Understand", "Rank", "Explain", "Group order", "Live-With"];
 const READ = 0,
   RANK = 1,
   WHY = 2,
@@ -21,7 +23,6 @@ const QUESTIONS = [
   ["change", "What might change your mind?"],
 ];
 const MADE_UP = '<p class="exb">Example. These people are made up.</p>';
-const DRAFTS = "The options are drafts for discussion, not official proposals.";
 
 export function createQuick(d) {
   const { esc, plural, storage } = d;
@@ -181,33 +182,11 @@ export function createQuick(d) {
 
   /* ---------- pieces ---------- */
 
-  const facts = (o) =>
-    o.h
-      ? `<dl class="qfacts"><div><dt>Helps</dt><dd>${esc(o.h)}</dd></div><div><dt>Costs</dt><dd>${esc(o.c)}</dd></div></dl>`
-      : "";
-  const more = (o) =>
-    `<div class="qmore" id="qm-${esc(o.id)}">${[
-      o.by ? `<p>${esc(o.by)}.</p>` : "",
-      o.from ? `<p>Built from: ${esc(o.from)}.</p>` : "",
-      o.place ? `<p>${esc([o.place, o.status].filter(Boolean).join(". "))}.</p>` : "",
-      o.src?.length
-        ? `<p>${o.h ? "About this question" : "Source"}: ${o.src.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(", ")}</p>`
-        : o.h || o.by || o.from
-          ? ""
-          : "<p>No source has been added for this option yet.</p>",
-      o.h ? "" : "<p>Nobody has written down yet who this helps and what it costs.</p>",
-      `<p>${DRAFTS}</p>`,
-    ].join("")}</div>`;
-  const moreButton = (o, on) =>
-    `<button class="lnk" data-a="qkmore" data-v="${esc(o.id)}" aria-expanded="${!!on}" aria-controls="qm-${esc(o.id)}">${on ? "Less" : "Details"}<span class="sronly"> about ${esc(o.l)}</span></button>`;
-  const body = (o) =>
-    `<div class="qart">${picture(o.p)}</div><div class="qtx"><h3>${esc(o.l)}</h3>${o.s ? `<p>${esc(o.s)}</p>` : ""}${facts(o)}`;
-
   const nav = (sub, st) =>
     `<nav class="qsteps" aria-label="Steps"><ol>${STEPS.map((t, i) => {
       const at = i === st.step;
       return `<li><button data-a="qkgo" data-v="${i}" ${at ? 'aria-current="step"' : ""} ${may(sub, st, i) ? "" : "disabled"}><b>0${i + 1}</b> <span>${t}</span></button></li>`;
-    }).join("")}</ol></nav>`;
+    }).join("")}</ol><p class="qstage">Step ${st.step + 1} of ${STEPS.length} · ${STEPS[st.step]}<span>${st.step < SEE ? "Your ranking is private. Results stay hidden until the organizer reveals them." : "A group order shows preferences. Acceptance needs a separate Live-With answer."}</span></p></nav>`;
   const next = (step, text) =>
     `<button class="b p" data-a="qkgo" data-v="${step}">${text}</button>`;
   const head = (t, p) =>
@@ -225,12 +204,13 @@ export function createQuick(d) {
 
   const read = (sub, st) =>
     `${head("Read the options", sub.demo ? "A made-up town has too few parking spaces in the evening. Each plan helps somebody and costs somebody something." : sub.kind === "rank" ? "Each one is a real decision. Your ranking says which should be worked on first." : "Each one helps somebody and costs somebody something.")}
-    <ul class="qcards still">${shownOrder(sub, { slots: emptySlots(sub.opts) })
-      .map((id) => {
-        const o = sub.opts.find((x) => x.id === id);
-        return `<li class="qcard">${body(o)}${sub.demo ? "" : moreButton(o, st.more[id])}</div>${st.more[id] && !sub.demo ? more(o) : ""}</li>`;
-      })
-      .join("")}</ul>
+    ${renderToStaticMarkup(RankingOptions({
+      options: sub.opts,
+      order: shownOrder(sub, { slots: emptySlots(sub.opts) }),
+      mode: "read",
+      more: st.more,
+      demo: sub.demo,
+    }))}
     <div class="row qgo">${next(RANK, isDone(st.slots) ? "See my order" : "Start ranking")}${sub.demo || open(sub) ? "" : '<button class="b" data-a="qkdemo">Try a made-up question</button>'}${!sub.demo && open(sub) ? '<button class="b" data-a="qkgo" data-v="3">See the group result</button>' : ""}</div>
     ${guestNote(sub)}`;
 
@@ -240,16 +220,14 @@ export function createQuick(d) {
       why = stop(sub);
     return `${head(done === n ? "That’s your order" : "Put the options in your order", "Drag a card, tap its circle, or use the arrows. Number 1 is your favorite.")}
     ${why ? `<p class="note" style="margin-top:12px">${why}${sub.entry ? "" : " You can still try an order of your own. It won’t be saved."}</p>` : ""}
-    <ol class="qcards" id="qcards">${shownOrder(sub, st)
-      .map((id, i) => {
-        const o = sub.opts.find((x) => x.id === id),
-          on = st.slots[i] === id,
-          l = esc(o.l),
-          v = esc(id);
-        return `<li class="qcard${on ? " on" : ""}" data-id="${v}" ${on ? "" : `data-a="qkplace" data-v="${v}"`}><button class="qnum" data-a="qkplace" data-v="${v}" aria-pressed="${on}" aria-label="${l}: ${on ? `number ${i + 1}. Take it back` : "no place yet. Give it the next free place"}">${on ? i + 1 : ""}</button>${body(o)}
-        <div class="qctl"><button class="b" data-a="qkup" data-v="${v}" aria-label="Move ${l} up" ${i ? "" : "disabled"}>↑</button><button class="b" data-a="qkdown" data-v="${v}" aria-label="Move ${l} down" ${i < n - 1 ? "" : "disabled"}>↓</button>${sub.demo ? "" : moreButton(o, st.more[id])}</div></div><span class="qgrip" aria-hidden="true"></span>${st.more[id] && !sub.demo ? more(o) : ""}</li>`;
-      })
-      .join("")}</ol>
+    ${renderToStaticMarkup(RankingOptions({
+      options: sub.opts,
+      order: shownOrder(sub, st),
+      mode: "rank",
+      more: st.more,
+      demo: sub.demo,
+      slots: st.slots,
+    }))}
     <div class="row qgo"><button class="b p" data-a="qkgo" data-v="2" ${done === n ? "" : "disabled"}>Next: say why</button><button class="b" data-a="qkundo" ${st.past.length ? "" : "disabled"}>Undo</button><small class="soft">${done === n ? "Every option has a place." : `${done} of ${n} have a place.`}</small></div>
     <p class="soft qkeys">With a keyboard: on a card, press an arrow key to move it, a number to place it, or Ctrl and Z to undo.</p>`;
   };
@@ -258,6 +236,8 @@ export function createQuick(d) {
     const P = d.part(),
       about = [st.slots[0], st.slots.at(-1)],
       can = !sub.demo && storage.signedIn() && !stop(sub);
+    const saveError = Object.keys(S().retry).length > 0;
+    const saveState = sub.entry || saveError ? d.saved() : "";
     return `${head("Say why, if you like", "Every question here is optional. You can go on without answering.")}
     <div class="you qwhy">${QUESTIONS.map(
       ([k, t], i) =>
@@ -266,6 +246,7 @@ export function createQuick(d) {
     ${sub.roles.length ? `<div class="w"><p class="lab" id="qkrole">Who are you in this?</p><div class="row" role="group" aria-labelledby="qkrole">${sub.roles.map((w) => `<button class="chip" data-a="qkrole" data-v="${esc(w)}" aria-pressed="${(st.role || P?.role || "") === w}">${esc(w)}</button>`).join("")}</div></div>` : ""}
     ${can ? `<div class="w"><label for="qk-who">Initials or first name</label><input id="qk-who" data-qk="who" maxlength="30" autocomplete="off" value="${esc(P ? P.name : st.who)}" ${P ? 'disabled aria-describedby="whofix"' : ""}>${P ? '<small class="soft" id="whofix">The name you joined with.</small>' : ""}</div><p class="w soft" style="font-size:15px">${d.WHO_SEES}</p>` : ""}</div>
     ${stop(sub) ? `<p class="note" style="margin-top:16px">${stop(sub)}</p>` : ""}
+    ${saveState ? `<p class="qsave-state${saveError ? " error" : ""}" role="status">${esc(saveState)}</p>` : ""}
     <div class="row qgo">${can ? `<button class="b p" data-a="qksave">${sub.entry ? "Save my changes" : "Save my ranking"}</button>` : sub.demo ? next(SEE, "Show the group’s order") : stop(sub) ? next(SEE, "Next") : `<button class="b p" data-a="joinsave">Join to save</button><button class="b" data-a="qkgo" data-v="3">Go on without saving</button>`}<button class="b" data-a="qkgo" data-v="1">Back to my order</button></div>
     ${!can && !sub.demo && !stop(sub) ? '<p class="soft" style="margin-top:12px;font-size:15px">Nothing here is saved yet. Signing in can reload the page, so join first if you want to keep an order.</p>' : ""}`;
   };
@@ -388,7 +369,7 @@ export function createQuick(d) {
   };
 
   const see = (sub, st) => {
-    const go = `<div class="row qgo">${next(AGAIN, "Next: think again")}</div>`;
+    const go = `<div class="row qgo">${next(AGAIN, "Next: can you live with this?")}</div>`;
     if (open(sub))
       return (
         reveal(sub, st) +
@@ -408,7 +389,7 @@ export function createQuick(d) {
   const liveAsk = ({
     v,
     what,
-    ask = "Can you live with it?",
+    ask = "Can you live with this?",
     field = "",
     note = "",
     locked = false,
@@ -422,7 +403,13 @@ export function createQuick(d) {
       )
       .join(
         "",
-      )}</div>${field && v && v !== "yes" ? `<label for="qk-note">What would have to change? (optional)</label><input id="qk-note" ${field} maxlength="400" autocomplete="off" value="${esc(note)}" ${locked ? "disabled" : ""}>` : ""}<p class="soft" style="margin-top:10px;font-size:15px">There is no wrong answer, and “No” needs no reason.</p></div>`;
+      )}</div>${field && v && v !== "yes" ? `<label for="qk-note">What would have to change? (optional)</label><input id="qk-note" ${field} maxlength="400" autocomplete="off" value="${esc(note)}" ${locked ? "disabled" : ""}>` : ""}<p class="soft" style="margin-top:10px;font-size:15px">There is no wrong answer, and “No” needs no reason. A “No” calls for review, not an automatic veto. This answer belongs to the result shown here.</p></div>`;
+
+  const acceptance = (sub) => {
+    const c = sub.round.live;
+    if (!open(sub) || !c) return "";
+    return `<section class="qaccept" aria-labelledby="qaccept-title"><h3 id="qaccept-title">Participant acceptance</h3><p>This is separate from the ranking. ${sub.kind === "rank" ? "These answers concern the group’s first choice." : "These answers concern the whole group order."}</p><p><strong>${c.yes + c.but} of ${c.total}</strong> can live with it.</p><ul class="lsum"><li><b>${c.yes}</b> yes</li><li><b>${c.but}</b> yes, with a concern</li><li><b>${c.no}</b> no</li><li><b>${c.unanswered}</b> not answered</li></ul><p>Concerns and a “No” need review. People who have not answered are not counted as accepting.</p><p>Open the Group Workspace to read the conditions you are allowed to see.</p>${sub.kind === "room" ? '<button class="b" data-a="reviewwork">Open Decision Review in Group Workspace</button>' : ""}</section>`;
+  };
 
   const again = (sub, st) => {
     const why = stop(sub),
@@ -458,8 +445,8 @@ export function createQuick(d) {
         locked: sub.round.closed,
       });
     }
-    return `${sub.demo ? MADE_UP : ""}${head("Think again", sub.demo ? "Seeing everyone’s order can change yours. So can a better plan." : open(sub) ? "The order says what people prefer. The next question is what you can live with." : "You can change your order until an organizer shows the result.")}
-    <div class="box"><h3>Your order</h3>${shortOrder(sub, st.slots)}${note}${why ? `<p class="soft" style="margin-top:12px">${why}</p>` : `<div class="row" style="margin-top:14px"><button class="b${sub.demo || open(sub) ? "" : " p"}" data-a="qkgo" data-v="1">Change my order</button></div>`}</div>${live}
+    return `${sub.demo ? MADE_UP : ""}${head("Can you live with this?", sub.demo ? "Seeing everyone’s order can change yours. So can a better plan." : open(sub) ? "The order says what people prefer. The next question is what you can live with." : "You can change your order until an organizer shows the result.")}
+    <div class="box"><h3>Your order</h3>${shortOrder(sub, st.slots)}${note}${why ? `<p class="soft" style="margin-top:12px">${why}</p>` : `<div class="row" style="margin-top:14px"><button class="b${sub.demo || open(sub) ? "" : " p"}" data-a="qkgo" data-v="1">Change my order</button></div>`}</div>${live}${sub.demo ? "" : acceptance(sub)}
     <div class="box"><h3>${sub.demo ? "Ready for a real one?" : "What if none of these is right?"}</h3><p style="margin:6px 0 14px">${sub.demo ? "This example is made up, and nothing you did here was saved." : "In the Group Workspace, people can build a new option together once the result is showing. Everyone then ranks again."}</p><div class="row">${sub.demo ? '<button class="b p" data-a="qkdemo">Back to the real question</button>' : '<button class="b" data-a="mode" data-v="work">Open the Group Workspace</button>'}</div></div>`;
   };
 
@@ -548,6 +535,7 @@ export function createQuick(d) {
     document.getElementById("qh")?.focus({ preventScroll: true });
   };
   const actions = {
+    reviewwork() { S().mode = "work"; d.render("decision-review"); document.getElementById("review-heading")?.focus({preventScroll:true}); },
     mode(v) {
       S().mode = v;
       S().qdemo = false;

@@ -17,7 +17,7 @@ An experimental laboratory for making decisions together.
 
 </div>
 
-[![The Atlas home page: the headline "What happens when nobody gets their first choice?" above a shelf of six books, one for each place](docs/images/home.jpg)](https://ikalis.site)
+[![The Atlas home page: the headline "Rank independently. Deliberate collectively. Decide together." above a shelf of six books, one for each place](docs/images/home.jpg)](https://ikalis.site)
 
 > **A vote tells you who won. What would it take to understand everyone else?**
 

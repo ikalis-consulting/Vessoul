@@ -1,3 +1,4 @@
+import type { DecisionReview } from './review';
 type Round = { count: number; order: { id: string; place: number; avg: number }[] | null; live: { total: number; yes: number; but: number; no: number; unanswered: number } | null; shown: boolean; closed: boolean; organizer: boolean; /** This reader is sent every entry in the round, not only totals. */ full: boolean };
 export interface AtlasStorage {
   canEdit(category: string, id: string): boolean;
@@ -36,6 +37,8 @@ export interface AtlasStorage {
   deleteMine(): Promise<number>;
   leave(): Promise<void>;
   closeGroup(group: string, closed: boolean): Promise<void>;
+  loadReview(group: string): Promise<DecisionReview>;
+  ownerResponse(group: string, answer: string, reply: string, revision: string): Promise<void>;
   markTest(category: string, id: string, test: boolean): Promise<void>;
   linkEntry(category: string, id: string, email: string): Promise<void>;
   /** Old entries an organizer says this person made, waiting for their answer. */

@@ -21,6 +21,39 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("Orbit hero book selection", () => {
+  it.each(["ME", "PA", "MA", "DC", "NJ", "U"])("opens %s without saving a ranking", async (book) => {
+      await open(atlas, null, "/");
+      click(`.hero [data-a="book"][data-v="${book}"]`);
+      await settle();
+      expect(document.querySelector(`#open.${book} #obook`)).not.toBeNull();
+      expect(document.querySelector(`.hero [data-v="${book}"]`)?.getAttribute("aria-pressed")).toBe("true");
+      expect(atlas.view(null).responses).toEqual([]);
+  });
+
+  it("keeps the chosen cover and motion clock through a data refresh", async () => {
+    await open(atlas, null, "/");
+    click('.hero [data-a="book"][data-v="PA"]');
+    const started = document.querySelector(".hero-orbit")?.getAttribute("data-turn-at");
+    expect(Number(started)).toBeGreaterThan(0);
+    atlas.add("questions", "refresh", "other", { q: "A private refresh", f: "", o: ["A", "B", "C"] });
+    await settle();
+    expect(document.querySelector(".hero-orbit")?.getAttribute("data-turn-at")).toBe(started);
+    expect(document.querySelector('.hero [data-v="PA"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("includes every visible cover title and place in the book button's spoken name", async () => {
+    await open(atlas, null, "/");
+    for (const button of document.querySelectorAll<HTMLElement>(".hero-cover, .slot")) {
+      const title = [...button.querySelectorAll("svg text")].map((e) => e.textContent?.trim()).join(" ");
+      const place = button.querySelector(".hero-cover-place, .pl")?.textContent?.trim() ?? "";
+      const label = button.getAttribute("aria-label") ?? "";
+      expect(label, `${button.dataset["v"]} cover title`).toContain(title);
+      expect(label, `${button.dataset["v"]} place`).toContain(place);
+    }
+  });
+});
+
 describe("Rank page with more than ten people", () => {
   beforeEach(() => {
     // Ten people rank one way. Twelve more, who joined later, rank the opposite way.
@@ -144,6 +177,18 @@ describe("Decision room", () => {
     }
   });
 
+  it("speaks who each option helps and what it costs, with its place, on the ranking buttons", async () => {
+    await open(atlas, null, "/decision-room#me-1");
+    const spoken = (e: Element) => e.getAttribute("aria-label") ?? e.textContent ?? "";
+    for (const card of document.querySelectorAll(".op[data-a=pick]")) {
+      expect(spoken(card)).toContain("Helps");
+      expect(spoken(card)).toContain("Costs");
+      expect(spoken(card)).toContain("not ranked");
+    }
+    click(".op[data-a=pick]");
+    expect(spoken(document.querySelector(".op[data-a=pick][aria-pressed=true]")!)).toContain("ranked 1");
+  });
+
   it("gives different people different orders", async () => {
     const seen = new Set<string>();
     for (let i = 0; i < 12; i++) {
@@ -222,6 +267,25 @@ describe("Visitors and page actions", () => {
   });
 });
 
+describe("Readable map drafts and loading status", () => {
+  it("uses wrapping fields for a community question and its three options", async () => {
+    await open(atlas, null, "/");
+    click('.hero [data-a="book"][data-v="U"]');
+    await settle();
+    for (const id of ["f-q", "f-0", "f-1", "f-2"]) {
+      expect(document.getElementById(id)?.tagName, id).toBe("TEXTAREA");
+    }
+  });
+
+  it("keeps the short loading line separate from its longer reading note", async () => {
+    const base = atlas.as(null);
+    vi.spyOn(atlas, "as").mockReturnValue({ ...base, subscribe: () => () => {} });
+    await open(atlas, null, "/");
+    expect(document.querySelector("#status .status-loading")?.textContent).toBe("Loading saved answers.");
+    expect(document.querySelector("#status .status-detail")?.textContent).toBe(" You can read the questions while you wait.");
+  });
+});
+
 describe("Results", () => {
   it("says so when saved answers could not be loaded", async () => {
     atlas.failLoads = true;
@@ -241,6 +305,16 @@ describe("The 3-minute challenge", () => {
   const next = () => click('#demostep + .row [data-a="dm"]:last-child');
   const rank = (...ids: string[]) =>
     ids.forEach((id) => click(`[data-a="dmpick"][data-v="demo-${id}"]`));
+
+  it("speaks who each made-up plan helps and what it costs on the ranking buttons", async () => {
+    await open(atlas, null, "/example");
+    next();
+    for (const card of document.querySelectorAll("[data-a=dmpick]")) {
+      const spoken = card.getAttribute("aria-label") ?? card.textContent ?? "";
+      expect(spoken).toContain("Helps");
+      expect(spoken).toContain("not ranked");
+    }
+  });
 
   it("keeps the others sealed until the visitor ranks, then shows whose ranking broke the tie", async () => {
     await open(atlas, null, "/example");
@@ -303,9 +377,10 @@ describe("a question someone wrote themselves", () => {
   it("tells someone who was not invited, and does not take their ranking", async () => {
     for (const who of ["dee", null]) {
       await open(atlas, who, ROOM);
-      expect(text("#rank")).toContain("This question is invite only.");
-      pickAll();
-      expect(document.querySelector<HTMLButtonElement>('[data-a="submit"]')!.disabled).toBe(true);
+      // The question's words are never sent to them, so the page has nothing to rank.
+      expect(text("main")).toContain("This question is invite only");
+      expect(text("main")).not.toContain(Q.q);
+      expect(document.querySelector('[data-a="submit"]')).toBeNull();
     }
   });
   it.each(["ana", "olive"])("takes a ranking from %s, who was invited or wrote it", async (who) => {
@@ -396,4 +471,67 @@ describe("Aliases (DR-06)", () => {
     expect(copy).toMatch(/Person \d/);
     expect(copy).not.toMatch(/Ana|Ben|Cal\b/);
   });
+});
+
+
+describe("Quick Rank acceptance uses the permitted server summary", () => {
+  beforeEach(() => {
+    for (let i = 0; i < 3; i++)
+      atlas.add("responses", `quick-${i}`, `person-${i}`, {
+        q: "me-1", set: "a|b|c", order: ["a", "b", "c"], who: `Person ${i}`,
+        role: "", why: "",
+        ...(i === 0 ? { live: { v: "yes", for: "a>b>c" } } :
+            i === 1 ? { live: { v: "yes", for: "c>b>a" } } : {}),
+      });
+  });
+
+  it("counts only answers to this result, not silence or an earlier result (DR-01, DR-04)", async () => {
+    atlas.group("room:me-1").shown = ["a|b|c"];
+    await open(atlas, "person-0", "/decision-room#me-1", { mode: "quick" });
+    click('[data-a="qkgo"][data-v="4"]');
+    expect(text(".qaccept")).toContain("1 of 3 can live with it");
+    expect(text(".qaccept .lsum")).toContain("2 not answered");
+    expect(atlas.view("person-0").groups["room:me-1"]!.rounds["a|b|c"]!.live!.yes).toBe(1);
+  });
+
+  it("does not display acceptance before the organizer reveals the result (DR-03)", async () => {
+    await open(atlas, "person-0", "/decision-room#me-1", { mode: "quick" });
+    click('[data-a="qkgo"][data-v="4"]');
+    expect(document.querySelector(".qaccept")).toBeNull();
+    expect(atlas.view("person-0").groups["room:me-1"]!.rounds["a|b|c"]!.live).toBeUndefined();
+  });
+});
+
+
+describe("Quick Rank fictional question during a shared refresh", () => {
+  it.each(["/decision-room#me-1", "/rank#rank-me"])("keeps the demonstration and order on %s through refresh, without real entries (SEC-08)", async (path) => {
+    await open(atlas, null, path, { mode: "quick" });
+    click('[data-a="qkdemo"]');
+    click('[data-a="qkgo"][data-v="1"]');
+    click('.qnum[data-v="demo-a"]');
+    atlas.changed();
+    await settle();
+    expect(text("h1")).toBe("How should downtown handle parking?");
+    expect(text('.qnum[data-v="demo-a"]')).toBe("1");
+    expect(atlas.raw.responses).toHaveLength(0);
+  });
+});
+
+
+describe('Decision Review in the Group Workspace', () => {
+  beforeEach(() => {
+    for(let i=0;i<3;i++)atlas.add('responses',`review-${i}`,`person-${i}`,{q:'me-1',set:'a|b|c',order:['a','b','c'],who:'Private name',role:'',why:'',live:{v:i?'yes':'no',for:'a>b>c',note:''}});
+    atlas.organize('room:me-1','owner');atlas.group('room:me-1').shown=['a|b|c'];
+    atlas.reviews.set('room:me-1',{organizer:true,closed:false,unrecorded:[],rounds:[{id:'snapshot',round:'a|b|c',current:true,at:'2027-01-01',wordingAtReveal:true,options:[{id:'a',label:'Recorded option',detail:''}],order:[{id:'a',place:1}],counts:{total:3,yes:2,but:0,no:1,unanswered:0},conditions:[{id:'condition',kind:'no',text:'',current:true,replies:[]}]}]});
+  });
+  it('lets an organizer answer a blank-reason No without revealing participant names',async()=>{
+    await open(atlas,'owner','/decision-room#me-1');click('[data-a="reviewopen"]');await settle();
+    expect(text('#decision-review')).toContain('No reason given');expect(text('#decision-review')).not.toContain('Private name');expect(document.querySelector('label[for="review-reply-condition"]')?.textContent).toBe('Written owner response to condition 1');
+    click('[data-a="reviewlive"]');
+    expect(document.activeElement).toBe(document.querySelector('#live h2'));
+    type('#review-reply-condition','We will keep access open.');
+    document.querySelector<HTMLFormElement>('[data-review-form]')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await settle();
+    expect(text('#decision-review')).toContain('We will keep access open.');
+  });
+  it('keeps review away from visitors',async()=>{await open(atlas,null,'/decision-room#me-1');expect(document.querySelector('[data-a="reviewopen"]')).toBeNull()});
 });

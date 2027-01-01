@@ -161,3 +161,35 @@ describe("an account's place in a group", () => {
     expect(TOKEN.test(a)).toBe(false);
   });
 });
+
+describe("the words of a question someone wrote themselves", () => {
+  const raw: RawAtlas = {
+    responses: [],
+    ranks: [],
+    lists: [],
+    questions: [
+      { id: "q1", owner_id: "olga", data: { q: "Private question?", o: ["One", "Two", "Three"], f: "", at: 1 } },
+    ],
+    options: [
+      { id: "x1", owner_id: "ana", data: { q: "u-q1", l: "Private plan", at: 2 } },
+      { id: "x2", owner_id: "ana", data: { q: "pa-2", l: "Open plan", at: 3 } },
+    ],
+  };
+  const groups = [{ id: "room:u-q1", closed_at: null, shown: [] }];
+  it("never reach a visitor or an account that was not invited", () => {
+    for (const viewer of [null, "stranger"]) {
+      const v = buildView(raw, groups, viewer, new Set());
+      expect(v.questions).toEqual([]);
+      expect(v.options.map((o) => o.id)).toEqual(["x2"]);
+      expect(JSON.stringify(v)).not.toContain("Private");
+    }
+    expect(buildView(raw, groups, "stranger", new Set(), ["room:u-other"]).questions).toEqual([]);
+  });
+  it("reach its organizer, the people invited and whoever wrote them", () => {
+    const sees = (v: ReturnType<typeof buildView>) => [v.questions.map((q) => q.id), v.options.map((o) => o.id)];
+    expect(sees(buildView(raw, groups, "olga", new Set(["room:u-q1"])))).toEqual([["q1"], ["x1", "x2"]]);
+    expect(sees(buildView(raw, groups, "erin", new Set(), ["room:u-q1"]))).toEqual([["q1"], ["x1", "x2"]]);
+    expect(sees(buildView(raw, groups, "p1", new Set(), "room:u-q1"))).toEqual([["q1"], ["x1", "x2"]]);
+    expect(sees(buildView(raw, groups, "ana", new Set()))).toEqual([[], ["x1", "x2"]]);
+  });
+});

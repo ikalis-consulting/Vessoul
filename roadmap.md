@@ -146,3 +146,24 @@ The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and id
 - [x] Remove the expandable story; no linked page to delete.
 - [x] Complete VESSOUL symbol icons at 16, 32, 180, 192 and 512 pixels.
 - [x] Check phone/desktop playback, layout and shared icon links (390/1440; seven routes; 195 tests).
+
+# Approved orbit hero and roadmap prompts 01–02 (Jan 1 2027)
+- [x] Audit preview and published pages; capture before screenshots and distinguish known functional gaps.
+- [x] Build centered opening, open waterfront book and six-cover action-only orbit.
+- [x] Fix confirmed presentation regressions without changing ranking, AI, permissions or saved content.
+- [x] Verify widths, both themes, selection/reloads, keyboard, shelf and video; save after screenshots and audit report.
+- [x] Run tests and documentation/compilation checks; keep unpublished.
+
+# Roadmap prompts 03–06 (one at a time)
+- [x] Prompt 03: clearer stages, visible sources, phone cards, separate acceptance; shared-refresh fix; 246 tests and browser checks passed.
+- [x] Prompt 04: Decision Review plan approved; the organizer is decision owner.
+- [x] Prompt 04: concrete record/access changes approved and applied; private snapshots, exact-version answers, owner replies, deletion cleanup and atomic closure guards.
+- [x] Prompt 04: stacked mobile-friendly Decision Review and chronology; explicit human revision drafts; Quick Rank link.
+- [x] Prompt 04: 260 tests, compilation/docs, populated organizer 320/390/768/1440 and invited 390/1440 both themes, access/closure/concurrency/deletion checks passed. Test group removed; unpublished. Real-device Safari and screen readers remain untested.
+- [ ] Prompt 05: audit and improve Ask Arti after prompt 04 review; preserve eligible access, limits and protections.
+- [ ] Prompt 06: isolated fictional Collective Intelligence Map after prompt 05 review; no production data dependencies.
+- [x] Public page width checks at 360/390/768/1024/1440 in both themes; Quick Rank at 320–1440, signed-in 390/1440. Expanded populated groups remain unverified; unpublished.
+
+# Playbook final polish and headline (Jan 1 2027)
+- [x] Prompt 08: focused polish completed at 360/390/768/1024/1440; spoken cover names and the 44px tablet logo target fixed; 261 tests, 90 route scans and interaction checks passed; before/after screenshots saved; unpublished.
+- [x] Home headline chosen separately by Darina: "Rank independently. Deliberate collectively. Decide together." Applied after the prompt 08 polish; the rest of the hero is unchanged.

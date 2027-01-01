@@ -96,7 +96,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       <div class="ops">${optionOrder("demo", IDS)
         .map((id) => {
           const i = m.pick.indexOf(id);
-          return `<button class="op" data-a="dmpick" data-v="${id}" aria-pressed="${i >= 0}" aria-label="${esc(label[id])}${i >= 0 ? `, ranked ${i + 1}` : ", not ranked"}"><b>${i >= 0 ? i + 1 : ""}</b><strong>${esc(label[id])}</strong>${optionFacts(byId[id])}</button>`;
+          return `<button class="op" data-a="dmpick" data-v="${id}" aria-pressed="${i >= 0}"><b aria-hidden="true">${i >= 0 ? i + 1 : ""}</b><strong>${esc(label[id])}<span class="sronly">${i >= 0 ? `, ranked ${i + 1}` : ", not ranked"}.</span></strong>${optionFacts(byId[id])}</button>`;
         })
         .join("")}</div>${table(m)}
       <div class="row" style="margin-top:18px"><button class="b p" data-a="dmseal" data-v="mine" ${left ? "disabled" : ""}>Add my ranking</button><button class="b" data-a="dmseal" data-v="watch">Just watch instead</button>${left ? `<small class="soft">${plural(left, "plan")} left to rank</small>` : ""}</div>`;

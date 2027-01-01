@@ -2,11 +2,17 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-01: aliases for organizers too
+## 2027-01-01: a shorter opening, county tabs and tidier tablets
 
-- Organizers now see "Person 3" in their own list, as everyone else does. Before, that list showed real names. The server no longer sends them.
-- The note people read before they join says so. Names are still saved with each entry.
-- To mark a test entry or link an old one, an organizer has to ask the person which entry is theirs.
+- The home page opening on tablets and computers is about a quarter shorter. Three covers stand on each side of the open book, and each sentence of the headline has its own line.
+- The map's county details are in tabs: Questions, Ideas, Rents and, where there are any, Meetings. On a phone the page is a little over half as long as before. If the tabs cannot load, the parts show one after another.
+- On tablets, question cards put the photo beside the words. On phones and tablets, the books on Rank are one row that scrolls sideways.
+- Fixed invalid HTML: headings and lists inside buttons in the open book and the Group Workspace.
+
+## 2027-01-01: better menus on the map
+
+- The county and town menus can be searched: type a few letters instead of scrolling through 119 counties. The closed county menu names the state too, because ten county names are in more than one state.
+- The map's three menus now look the same on every device, in light and dark. They are built with React Aria and load only on the map. If they cannot load, the browser's own menus stay.
 
 ## 2027-01-01: a new home page video
 

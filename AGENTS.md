@@ -60,5 +60,6 @@ use the editor.
 - Invite and return links are random keys stored only as SHA-256 hashes (src/atlas/tokens.ts) and travel in the URL fragment, so they never reach server logs.
 - New atlas interface code lives beside the engine (src/atlas/assist.js) and receives the engine's helpers through createAssist, so the imported engine stays small to patch.
 - County facts and ready-made local questions live in src/local, supplied by the owner and copied in unchanged; the Map page calls them from the engine, and a visitor's location is used only in the browser, never sent, saved or logged.
+- The map's menus (`src/atlas/map-menus.tsx`) are React Aria, loaded only on the map. The engine still draws plain `<select>` menus; each is hidden and replaced after every redraw, and choices go back through its `change` event. Keep the plain ones working: they are the fallback. The same file moves the county details the engine draws into tabs (`PARTS`).
 - Arti's county question drafts (/api/arti-questions) use the AI Gateway with Claude Opus 5.6, as the owner asked; ANTHROPIC_API_KEY stays saved but unused. The route takes only a county code and topic, reads figures on the server, needs sign-in, and allows ten a day per account (atlas_rate_ok).
 - DESIGN.md at the project root is the token and component reference; new styles use its CSS variables only.

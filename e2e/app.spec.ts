@@ -474,6 +474,9 @@ test("a map that cannot load says so inside the map, and Try again works", async
   await expect(again).toBeInViewport({ ratio: 1 });
   await expect(page.locator("#maplive")).toContainText("could not be loaded");
   await expectAccessible(page);
+  await expect(page.locator("#mapbox")).not.toContainText("reload the page");
+  await again.click();
+  await expect(page.locator("#mapbox")).toContainText("reload the page");
   broken = false;
   await again.click();
   await expect(page.locator("#svg .cty")).not.toHaveCount(0);

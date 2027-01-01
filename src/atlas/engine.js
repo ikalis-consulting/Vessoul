@@ -14,7 +14,9 @@ import {ARTI_TEXT} from './arti-limits';
 import {NAMES,BOOKS6,BOOK,RAW,Q,DEC,BOOKS,CAT,START} from './catalog.js';
 /* County shapes and figures are about half the size of the rest of the atlas, and only the map and the county list use them, so they load when first needed. */
 let GEO=null,county=null,fetching=null;
-const loadPlaces=()=>fetching??=Promise.all([import('./geo.json'),import('../local/panel')]).then(([g,p])=>{GEO=g.default;county=p;for(const c of GEO.c){const pop=county.population(c.f);if(pop!=null)c.pop=pop}}).catch(e=>{fetching=null;throw e});
+/* The map's shapes are fetched, not imported: some browsers remember a failed import, so trying again could never work. */
+const mapFile=()=>fetch(new URL('./geo.json',import.meta.url)).then(r=>{if(!r.ok)throw new Error('map '+r.status);return r.json()});
+const loadPlaces=()=>fetching??=Promise.all([mapFile(),import('../local/panel')]).then(([g,p])=>{GEO=g;county=p;for(const c of GEO.c){const pop=county.population(c.f);if(pop!=null)c.pop=pop}}).catch(e=>{fetching=null;throw e});
 let sessionState=null;let chain=Promise.resolve();
 export function mountAtlas(storage,sampleGuide,navigatePage,insight){
 let disposed=false;const events=new AbortController();
@@ -41,7 +43,7 @@ return `<svg class="${s}" viewBox="0 0 200 270" aria-hidden="true"><defs><clipPa
 
 /* ---------- state and saved data ---------- */
 let S={v:'shelf',b:'ME',bo:false,pb:'',q:'me-1',pick:[],role:'',who:'',why:'',rev:{},done:'',mix:[],mixName:'',ex:'',layer:'pov',zoom:'all',cty:'23031',ask:'',ans:'',chat:{},form:{},undo:null,rb:'ME',edit:false,own:'',cols:{},exr:false,retry:{}};
-const srv={responses:{},options:{},questions:{},lists:{},ranks:{}},loc={responses:{},options:{},questions:{},lists:{},ranks:{}};let mode='wait',sample=sampleGuide,placesFail=false;
+const srv={responses:{},options:{},questions:{},lists:{},ranks:{}},loc={responses:{},options:{},questions:{},lists:{},ranks:{}};let mode='wait',sample=sampleGuide,placesFail=false,mapTries=0;
 /* Asks for the county data when the page on screen needs it, then draws again. */
 const places=()=>{if(GEO||placesFail||!(S.v=='map'||S.v=='shelf'&&S.b=='U'&&S.bo||all('questions').some(u=>u.f)))return;loadPlaces().then(()=>{if(!disposed)soon()},()=>{placesFail=true;if(!disposed&&S.v=='map')drawMap()})};
 const keep=()=>{};
@@ -207,7 +209,7 @@ const fitCounty=()=>{if(S.zoom!='all'&&GEO.c.find(c=>c.f==S.cty)?.s!=S.zoom)S.ct
 /* On the full map each place has one pin with its number of questions, and its name goes clear of the other pins. */
 const PLACE_PINS={ME:[505,196,'over'],MA:[398,372,'under'],NJ:[262,500,'right'],PA:[110,436,'under'],DC:[142,552,'right']};
 const drawMap=()=>{const el=document.getElementById('svg');if(!el)return;const msg=document.getElementById('mapmsg');
-if(!GEO){msg.innerHTML=placesFail?'<p><strong>The map could not be loaded.</strong> Saved answers are not affected. Check your connection, then try again.</p><button class="b lit" data-a="mapload">Try again</button>':'<p>Loading the map…</p>';mapSay(placesFail?'The map could not be loaded. Check your connection, then try again.':'Loading the map.');return}
+if(!GEO){msg.innerHTML=placesFail?`<p><strong>The map could not be loaded.</strong> Saved answers are not affected. Check your connection, then try again.${mapTries?' If it still fails, reload the page.':''}</p><button class="b lit" data-a="mapload">Try again</button>`:'<p>Loading the map…</p>';mapSay(placesFail?'The map could not be loaded. Check your connection, then try again.':'Loading the map.');return}
 msg.textContent='';fitCounty();
 const cameraKey=S.zoom; const previousCamera=mapCamera?.key===cameraKey?mapCamera.transform:null; const z=S.zoom,b=z=='all'?[-32,28,612,596]:GEO.box[z],p=z=='all'?0:Math.max(b[2]-b[0],b[3]-b[1])*.08,vb=[b[0]-p,b[1]-p,b[2]-b[0]+2*p,b[3]-b[1]+2*p],k=Math.max(vb[2]/el.clientWidth,vb[3]/el.clientHeight)||1,B=breaks(S.layer),L=LAY[S.layer],cls=v=>B.filter(x=>v>=x).length;
 el.setAttribute('viewBox',vb.join(' '));el.classList.toggle('wide',z=='all');
@@ -271,7 +273,7 @@ fin=()=>{turning=false;S.closeAt=0;if(!same){S.pb=v==S.b?'':S.b;S.b=v;S.bo=open;
 if(!same&&ob&&!calm){turning=true;S.closeAt=Date.now();ob.classList.add('closing');setTimeout(fin,230)}else fin()};
 const centerBook=smooth=>{const sh=document.querySelector('.shelf'),b=sh?.querySelector('[aria-pressed=true]');if(b)sh.scrollTo({left:b.offsetLeft-(sh.clientWidth-b.offsetWidth)/2,behavior:smooth?'smooth':'auto'})};
 const A={
-mapmove:mapMoveStep,mapin:()=>mapZoomStep(1.4),mapout:()=>mapZoomStep(1/1.4),mapreset:()=>mapZoomStep(0),mapload(){placesFail=false;render();document.getElementById('mapbox')?.focus({preventScroll:true})},
+mapmove:mapMoveStep,mapin:()=>mapZoomStep(1.4),mapout:()=>mapZoomStep(1/1.4),mapreset:()=>mapZoomStep(0),mapload(){placesFail=false;mapTries++;render();document.getElementById('mapbox')?.focus({preventScroll:true})},
 go:v=>go(v),menu(){setMenu(!document.querySelector('.top')?.classList.contains('mo'))},book:v=>{if(S.v!='shelf'){S.b=v;S.bo=true;return go('shelf','open')}turnTo(v,true,'book')},bookopen:()=>turnTo(S.b,true,'book'),bookclose:()=>turnTo(S.b,false,'shelf'),
 bookstep:v=>{const i=BOOKS6.indexOf(S.b);turnTo(BOOKS6[(i+ +v+BOOKS6.length)%BOOKS6.length],S.bo,'')},bookmap:()=>{const b=S.b;go('map');if(b!='U')A.zoom(b)},toshelf:()=>{document.getElementById('shelf')?.scrollIntoView({block:'start'});document.querySelector('.slot[aria-pressed=true]')?.focus({preventScroll:true})},open:openQ,
 pick:v=>{const i=S.pick.indexOf(v);i>=0?S.pick.splice(i,1):S.pick.push(v);render()},mvup:v=>move(v,-1),mvdn:v=>move(v,1),role:v=>{S.role=S.role==v?'':v;render()},

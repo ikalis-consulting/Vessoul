@@ -98,6 +98,10 @@ export const setResultShown = createServerFn({ method: 'POST' })
     }
     const { error } = data.shown ? await supabaseAdmin.rpc('atlas_show_result', args) : await supabaseAdmin.rpc('atlas_hide_result', args);
     if (error) throw refusal(error, 'Could not change whether the result is showing.');
+    if (data.shown && data.group.startsWith('room:')) {
+      const { reviewContext, syncDecisionReview } = await import('./atlas-review.server');
+      await syncDecisionReview(await reviewContext({kind:'account',id:context.userId}, data.group, true), true);
+    }
     await signalChange(ATLAS_CHANNEL);
     return { ok: true };
   });
@@ -108,6 +112,10 @@ export const setGroupClosed = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { signalChange, refusal } = await import('./atlas.server');
+    if (data.closed && data.group.startsWith('room:')) {
+      const { reviewContext, syncDecisionReview } = await import('./atlas-review.server');
+      await syncDecisionReview(await reviewContext({kind:'account',id:context.userId}, data.group, true));
+    }
     const { error } = await supabaseAdmin.rpc('atlas_close_group', { p_group: data.group, p_actor: context.userId, p_closed: data.closed });
     if (error) throw refusal(error, 'Could not close or reopen this question.');
     await signalChange(ATLAS_CHANNEL);
@@ -305,3 +313,31 @@ export const leaveDevice = createServerFn({ method: 'POST' }).handler(async () =
   forget();
   return { ok: true };
 });
+
+// Decision Review uses the same per-round visibility boundary as the shared atlas.
+export const loadDecisionReview = createServerFn({ method: 'POST' })
+  .validator((input) => z.object({group:z.string().regex(/^room:[A-Za-z0-9_-]{1,100}$/)}).parse(input))
+  .handler(async ({data}) => {
+    setResponseHeader('Cache-Control','private, no-store');
+    const {whoIs}=await import('./atlas.server');
+    const who=await whoIs(getRequest());
+    if(!who)throw new Error('Join or sign in to read Decision Review.');
+    const {readDecisionReview}=await import('./atlas-review.server');
+    return readDecisionReview(who,data.group);
+  });
+export const saveOwnerResponse = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .validator((input) => z.object({group:z.string().regex(/^room:[A-Za-z0-9_-]{1,100}$/),answer:z.string().uuid(),reply:z.string().trim().min(1).max(1500),revision:z.string().max(700)}).parse(input))
+  .handler(async ({data,context}) => {
+    const {reviewContext}=await import('./atlas-review.server');
+    await reviewContext({kind:'account',id:context.userId},data.group,true);
+    const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+    const {data:answer,error:readError}=await supabaseAdmin.from('atlas_review_answers').select('snapshot_id').eq('id',data.answer).maybeSingle();
+    const {data:snapshot,error:snapshotError}=answer?await supabaseAdmin.from('atlas_review_snapshots').select('group_id').eq('id',answer.snapshot_id).maybeSingle():{data:null,error:null};
+    if(readError||snapshotError||snapshot?.group_id!==data.group)throw new Error('This condition is not in this group. Reload the review.');
+    const {error}=await supabaseAdmin.rpc('atlas_review_reply',{p_answer:data.answer,p_actor:context.userId,p_reply:data.reply,p_revision:data.revision});
+    const {refusal,signalChange}=await import('./atlas.server');
+    if(error)throw refusal(error,'Could not save the owner response. Your draft is safe. Try again.');
+    await signalChange(ATLAS_CHANNEL);
+    return {ok:true};
+  });

@@ -464,3 +464,20 @@ describe("Quick Rank fictional question during a shared refresh", () => {
     expect(atlas.raw.responses).toHaveLength(0);
   });
 });
+
+
+describe('Decision Review in the Group Workspace', () => {
+  beforeEach(() => {
+    for(let i=0;i<3;i++)atlas.add('responses',`review-${i}`,`person-${i}`,{q:'me-1',set:'a|b|c',order:['a','b','c'],who:'Private name',role:'',why:'',live:{v:i?'yes':'no',for:'a>b>c',note:''}});
+    atlas.organize('room:me-1','owner');atlas.group('room:me-1').shown=['a|b|c'];
+    atlas.reviews.set('room:me-1',{organizer:true,closed:false,unrecorded:[],rounds:[{id:'snapshot',round:'a|b|c',current:true,at:'2027-01-01',wordingAtReveal:true,options:[{id:'a',label:'Recorded option',detail:''}],order:[{id:'a',place:1}],counts:{total:3,yes:2,but:0,no:1,unanswered:0},conditions:[{id:'condition',kind:'no',text:'',current:true,replies:[]}]}]});
+  });
+  it('lets an organizer answer a blank-reason No without revealing participant names',async()=>{
+    await open(atlas,'owner','/decision-room#me-1');click('[data-a="reviewopen"]');await settle();
+    expect(text('#decision-review')).toContain('No reason given');expect(text('#decision-review')).not.toContain('Private name');expect(document.querySelector('label[for="review-reply-condition"]')?.textContent).toBe('Written owner response to condition 1');
+    type('#review-reply-condition','We will keep access open.');
+    document.querySelector<HTMLFormElement>('[data-review-form]')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await settle();
+    expect(text('#decision-review')).toContain('We will keep access open.');
+  });
+  it('keeps review away from visitors',async()=>{await open(atlas,null,'/decision-room#me-1');expect(document.querySelector('[data-a="reviewopen"]')).toBeNull()});
+});

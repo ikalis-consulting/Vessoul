@@ -131,7 +131,7 @@ export async function signalChange(channelName: string): Promise<void> {
 }
 
 // The database words its refusals for the person, so they can be passed on. Anything else stays generic.
-const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|An organizer cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name|This question is invite only|Only people taking part|An option cannot|Six options is|The options changed|Someone has already)/;
+const RULES = /^(Only an organizer|Only the person|This question is closed|The group result is showing|A ranking cannot|A Live-With answer|An entry cannot|An organizer cannot|This entry already|Older entries are locked|Entry does not exist|No account|You can save only|You have already|This invite link|Too many people|That return link|Type a name|This question is invite only|Only people taking part|An option cannot|Six options is|The options changed|Someone has already|Write an owner response|Show and reload the current Decision Review|This condition changed|Write a response before saving)/;
 export function refusal(error: { message?: string; code?: string }, fallback: string): Error {
   const message = error.message ?? '';
   if (RULES.test(message)) return new Error(message.endsWith('.') ? message : `${message}.`);

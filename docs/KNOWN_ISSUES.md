@@ -21,11 +21,14 @@ Effort: **S** is under a day, **M** a few days, **L** longer.
 | Low | Results could be listed by search engines (`PAGE-01`) | Participants | `app.spec.ts` |
 | Low | The ranking grid couldn't be scrolled by keyboard on a phone | Keyboard users | `app.spec.ts` |
 
+## Decision Review update (January 1, 2027)
+
+The `DR-02` gap is addressed in Decision rooms: the organizer writes responses to current objections, previous conditions and replies remain in recorded history, and closure checks are enforced on the server and in the database. Blank reasons remain optional. The other audit issues below are unchanged.
+
 ## Open
 
 | Severity | Issue and evidence | Affected | Fix | Effort | Done when |
 |---|---|---|---|---|---|
-| High | A "No" leads nowhere. There is no decision owner and no place to answer (`DR-02`). | `engine.js`, `records.ts`, database | Add an owner for each decision and a written answer to each condition | M | A decision can't be closed with an unanswered objection |
 | Medium | Every visit, and every save by anyone, makes each open page reload the whole atlas. `readAtlas` reads all eight tables each time. | `atlas.server.ts`, `storage.ts` | Load one group at a time and name the group in the change signal | M | One save in group A causes no load in group B |
 | Medium | On the Rank page, a Live-With answer stands when the places below first change (`DR-04`) | `engine.js`, `view.ts` | Decide whether the question is about the first choice or the full order, then make both agree | S | The wording and the stored version match |
 | Medium | If a board's options change after its result was shown, people who ranked the old set can't rank the new one, because shown rankings are locked and each person has one | `ownership.ts`, database | Allow one ranking per round on boards, as Decision rooms do | M | A person can rank a new set without losing the old one |

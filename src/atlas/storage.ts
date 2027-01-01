@@ -3,7 +3,7 @@ import { category, validatedRecord, recordSchemas } from './records';
 import type { AtlasStorage } from './engine';
 import { saveRefusal, governs, alreadyRanked } from './ownership';
 import type { GroupView } from './view';
-import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, answerEntryOffer, createInvite, listInvites, revokeInvite, inviteInfo, joinGroup, joinWithAccount, openReturnLink, replaceReturnLink, deleteMyAnswers, leaveDevice, ATLAS_CHANNEL } from '@/lib/atlas.functions';
+import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, answerEntryOffer, createInvite, listInvites, revokeInvite, inviteInfo, joinGroup, joinWithAccount, openReturnLink, replaceReturnLink, deleteMyAnswers, leaveDevice, loadDecisionReview, saveOwnerResponse, ATLAS_CHANNEL } from '@/lib/atlas.functions';
 // The server sends only what this reader may see, with "mine" and "locked" in place of account ids.
 type Known={mine:boolean;locked:boolean;test:boolean;alias?:number|undefined;name?:string|undefined;data:unknown};
 type Me={kind:'account'}|{kind:'participant';name:string;role:string;group:string}|null;
@@ -66,6 +66,8 @@ export const atlasStorage:AtlasStorage={
  async replaceReturn(){return (await replaceReturnLink()).returnToken},
  async deleteMine(){return (await fresh(deleteMyAnswers({data:{confirm:true}}))).removed},
  async leave(){await fresh(leaveDevice())},
+ loadReview(group){return loadDecisionReview({data:{group}})},
+ ownerResponse(group,answer,reply,revision){return then(saveOwnerResponse({data:{group,answer,reply,revision}}))},
  closeGroup(group,closed){return then(setGroupClosed({data:{group,closed}}))},
  markTest(collection,id,test){return then(markEntryTest({data:{collection:collection==='ranks'?'ranks':'responses',id,test}}))},
  linkEntry(collection,id,email){return then(linkOldEntry({data:{collection:collection==='ranks'?'ranks':'responses',id,email}}))},

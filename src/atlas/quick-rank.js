@@ -429,7 +429,7 @@ export function createQuick(d) {
   const acceptance = (sub) => {
     const c = sub.round.live;
     if (!open(sub) || !c) return "";
-    return `<section class="qaccept" aria-labelledby="qaccept-title"><h3 id="qaccept-title">Participant acceptance</h3><p>This is separate from the ranking. ${sub.kind === "rank" ? "These answers concern the group’s first choice." : "These answers concern the whole group order."}</p><p><strong>${c.yes + c.but} of ${c.total}</strong> can live with it.</p><ul class="lsum"><li><b>${c.yes}</b> yes</li><li><b>${c.but}</b> yes, with a concern</li><li><b>${c.no}</b> no</li><li><b>${c.unanswered}</b> not answered</li></ul><p>Concerns and a “No” need review. People who have not answered are not counted as accepting.</p><p>Open the Group Workspace to read the conditions you are allowed to see.</p></section>`;
+    return `<section class="qaccept" aria-labelledby="qaccept-title"><h3 id="qaccept-title">Participant acceptance</h3><p>This is separate from the ranking. ${sub.kind === "rank" ? "These answers concern the group’s first choice." : "These answers concern the whole group order."}</p><p><strong>${c.yes + c.but} of ${c.total}</strong> can live with it.</p><ul class="lsum"><li><b>${c.yes}</b> yes</li><li><b>${c.but}</b> yes, with a concern</li><li><b>${c.no}</b> no</li><li><b>${c.unanswered}</b> not answered</li></ul><p>Concerns and a “No” need review. People who have not answered are not counted as accepting.</p><p>Open the Group Workspace to read the conditions you are allowed to see.</p>${sub.kind === "room" ? '<button class="b" data-a="reviewwork">Open Decision Review in Group Workspace</button>' : ""}</section>`;
   };
 
   const again = (sub, st) => {
@@ -556,6 +556,7 @@ export function createQuick(d) {
     document.getElementById("qh")?.focus({ preventScroll: true });
   };
   const actions = {
+    reviewwork() { S().mode = "work"; d.render("decision-review"); document.getElementById("review-heading")?.focus({preventScroll:true}); },
     mode(v) {
       S().mode = v;
       S().qdemo = false;

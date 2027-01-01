@@ -157,7 +157,9 @@ The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and id
 # Roadmap prompts 03–06 (one at a time)
 - [x] Prompt 03: clearer stages, visible sources, phone cards, separate acceptance; shared-refresh fix; 246 tests and browser checks passed.
 - [x] Prompt 04: Decision Review plan approved; the organizer is decision owner.
-- [ ] Prompt 04: apply stored-record changes after the concrete schema/access review is approved, then implement and test review/history. Review: .lovable/reviews/roadmap-prompt04-database.md. No schema or app changes applied yet.
+- [x] Prompt 04: concrete record/access changes approved and applied; private snapshots, exact-version answers, owner replies, deletion cleanup and atomic closure guards.
+- [x] Prompt 04: stacked mobile-friendly Decision Review and chronology; explicit human revision drafts; Quick Rank link.
+- [x] Prompt 04: 260 tests, compilation/docs, populated organizer 320/390/768/1440 and invited 390/1440 both themes, access/closure/concurrency/deletion checks passed. Test group removed; unpublished. Real-device Safari and screen readers remain untested.
 - [ ] Prompt 05: audit and improve Ask Arti after prompt 04 review; preserve eligible access, limits and protections.
 - [ ] Prompt 06: isolated fictional Collective Intelligence Map after prompt 05 review; no production data dependencies.
 - [x] Public page width checks at 360/390/768/1024/1440 in both themes; Quick Rank at 320–1440, signed-in 390/1440. Expanded populated groups remain unverified; unpublished.

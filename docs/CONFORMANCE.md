@@ -2,7 +2,7 @@
 
 How the code compares with the [product rules](RULES.md), and what's still undecided.
 
-**Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-06`, `DR-10`, `A11Y-03`, `ARTI-03`, `CON-04` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
+**Updated January 1, 2027 for Decision Review (DR-02/DR-04).** Other entries retain the December audit scope. **Checked December 29, 2026**, by reading the code at commit `c0454b7`. Later that day an audit fixed some differences and updated the rows for `DR-06`, `DR-10`, `A11Y-03`, `ARTI-03`, `CON-04` and `PAGE-01`. See [Known issues](KNOWN_ISSUES.md).
 
 **On this page:** [Summary](#summary) · [Where the code differs](#where-the-code-differs) · [Every required rule](#every-required-rule) · [Questions to settle](#questions-to-settle)
 
@@ -21,9 +21,9 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 16 | 10 | 2 | 1 | 5 |
+| 34 | 17 | 10 | 2 | 0 | 5 |
 
-The strongest part is protecting answers: who can change one, and when a result can be seen. The weakest is what happens after a "No".
+The strongest part is protecting answers: who can change one, and when a result can be seen. Decision Review now gives the organizer a written-response workflow after a “No”; the other open differences below remain.
 
 ## Where the code differs
 
@@ -33,7 +33,6 @@ These are the ones to look at first.
 |---|---|---|
 | `DR-10` | A random order that stays the same for each person | The Decision room now does this. The Rank page still shows everyone the same order. |
 | `DR-04` | An answer belongs to an exact version | The Decision room ties an answer to the full order. The Rank page ties it only to the first choice, so an answer stands when the places below change. |
-| `DR-02` | The owner answers every objection in writing | There's no owner role, and nowhere to write an answer. |
 | `ROLE-01` | Guests can ask Arti | Guests are asked to sign in. This was a deliberate security fix. See [question 1](#questions-to-settle). |
 | `ROLE-03` | Participants can propose a plan | People who joined by link without an account can't add options. Signed-in people taking part can. |
 | `CON-02` | A "last checked" date on every public fact | Facts have source links. One date in the footer covers all of them. |
@@ -48,9 +47,9 @@ Details that could help someone misuse the site aren't written here. They go to 
 | Rule | Status | What the code does | Where |
 |---|---|---|---|
 | `DR-01` | ✅ Met | Counts only an explicit answer. Missing answers have their own count. Tested. | [`accept.ts`](../src/atlas/accept.ts) |
-| `DR-02` | ⬜ Not built | Open conditions are listed above the counts, but nobody is asked to answer them. | [`engine.js`](../src/atlas/engine.js) |
+| `DR-02` | ✅ Met | In Decision rooms, the organizer is decision owner. A revealed current group result cannot close with an unanswered current concern or “No”; replies are written and retained by exact condition/version. Small/unrevealed rounds can still close. | [`review.ts`](../src/atlas/review.ts), [`atlas.functions.ts`](../src/lib/atlas.functions.ts) |
 | `DR-03` | 🟡 Partly | Nobody is sent the order before it's shown. Tested. Organizers can read each entry earlier. See [question 3](#questions-to-settle). | [`view.ts`](../src/atlas/view.ts) |
-| `DR-04` | 🟡 Partly | Works in the Decision room, but not fully on the Rank page. Once someone else has ranked an option, its words can't change. Tested. Earlier rounds show only a count in the Decision room. | [`ownership.ts`](../src/atlas/ownership.ts) |
+| `DR-04` | 🟡 Partly | Works in the Decision room, but not fully on the Rank page. Once someone else has ranked an option, its words can't change. Tested. Decision Review preserves recorded earlier wording, orders and replies; older rounds without recorded wording are labeled explicitly. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `DR-05` | ✅ Met | Refused on the page, the server and the database. Tested. An organizer can mark an entry as a test, which leaves it out of the counts. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `DR-06` | ✅ Met | People see each other under an alias. The page warns that wording can give someone away. Tested. | [`view.ts`](../src/atlas/view.ts) |
 | `DR-07` | 🟡 Partly | Counts people who ranked but haven't answered. Can't show people who were invited and never came, because no invite list is kept. | [`accept.ts`](../src/atlas/accept.ts) |

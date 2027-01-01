@@ -2,7 +2,7 @@
 // Visitors get totals only. The group order leaves the server only for a round the group has chosen to show.
 import { recordSchemas } from './records';
 import { groupOrder } from './ranking.js';
-import { entryGroup, entryRound, inviteOnly } from './ownership';
+import { entryGroup, entryRound, governs, inviteOnly } from './ownership';
 export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean;offered_to?:string|null};
 export type RawAtlas={responses:RawRow[];ranks:RawRow[];options:RawRow[];questions:RawRow[];lists:RawRow[]};
 export type GroupRow={id:string;closed_at:string|null;shown:string[]};
@@ -54,7 +54,6 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
  const state=new Map(groups.map(g=>[g.id,g]));
  const send=(r:RawRow):Sent=>({id:r.id,data:r.data,mine:!!viewer&&r.owner_id===viewer,locked:!r.owner_id,test:!!r.is_test});
  const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{},offers:[]};
- for(const c of ['options','questions','lists'] as const)out[c]=raw[c].filter(r=>r.data!==null).map(send);
  // Other people's answers reach only those taking part in the same group, under an alias. Names reach only its organizers.
  // Being invited covers the whole group. In a group open to everyone, a finished ranking covers its own round only:
  // no ranking can be added to a round once its result shows, so nobody can get in afterwards to read it.
@@ -66,6 +65,12 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
    if(gid&&round!==null&&!inviteOnly(gid)&&ranked(c,r.data,round)){mineIn.add(`${gid}\n${round}`);member.add(gid)}
   }
   for(const id of invited)member.add(id)}
+ // A question someone wrote is invite only, and so are its words: the question and the options added to it go to its organizers,
+ // the people invited and whoever wrote them. Built-in questions and ranking boards are open to every reader.
+ const open=(gid:string|null,r:RawRow)=>!inviteOnly(gid)||(!!viewer&&(r.owner_id===viewer||(!!gid&&invited.has(gid))));
+ out.lists=raw.lists.filter(r=>r.data!==null).map(send);
+ out.questions=raw.questions.filter(r=>r.data!==null&&open(`room:u-${r.id}`,r)).map(send);
+ out.options=raw.options.filter(r=>r.data!==null&&open(governs('options','',r.data),r)).map(send);
  const reads=(g:GroupView,gid:string,round:string)=>g.organizer||(g.shown.includes(round)&&(invited.has(gid)||mineIn.has(`${gid}\n${round}`)));
  const group=(id:string):GroupView=>out.groups[id]??={closed:!!state.get(id)?.closed_at,shown:state.get(id)?.shown??[],organizer:!!viewer&&organizerOf.has(id),member:member.has(id),rounds:{}};
  for(const g of groups)group(g.id);

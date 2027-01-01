@@ -303,9 +303,10 @@ describe("a question someone wrote themselves", () => {
   it("tells someone who was not invited, and does not take their ranking", async () => {
     for (const who of ["dee", null]) {
       await open(atlas, who, ROOM);
-      expect(text("#rank")).toContain("This question is invite only.");
-      pickAll();
-      expect(document.querySelector<HTMLButtonElement>('[data-a="submit"]')!.disabled).toBe(true);
+      // The question's words are never sent to them, so the page has nothing to rank.
+      expect(text("main")).toContain("This question is invite only");
+      expect(text("main")).not.toContain(Q.q);
+      expect(document.querySelector('[data-a="submit"]')).toBeNull();
     }
   });
   it.each(["ana", "olive"])("takes a ranking from %s, who was invited or wrote it", async (who) => {

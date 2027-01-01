@@ -230,10 +230,9 @@ describe("someone who joined in", () => {
   it("is told when a question is invite only, and cannot save there", async () => {
     atlas.add("questions", "q1", "Olive", { q: "A private one?", o: ["x", "y", "z"], f: "" });
     await open(atlas, "Ana", "/decision-room#u-q1", quick);
-    go(1);
-    expect(text("#quick .note")).toContain("invite only");
-    rank("abc");
-    go(2);
+    expect(text("main")).toContain("This question is invite only");
+    expect(text("main")).not.toContain("A private one?");
+    expect(document.querySelector("#qcards")).toBeNull();
     expect(document.querySelector('[data-a="qksave"]')).toBeNull();
   });
 

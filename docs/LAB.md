@@ -27,7 +27,9 @@ Three quicker tests, X1 to X3, are in [Research](RESEARCH.md#three-small-experim
 | **Drop it if** | Acceptance stays the same or falls, or the new plan brings objections nobody had before |
 | **Watch out** | Adding an option can change who leads even if [nobody changes their mind](METHOD.md#2-adding-an-option-can-change-who-leads) |
 
-You can see the idea with made-up people in [the challenge](https://ikalis.site/example).
+You can see the idea with made-up people in [the challenge](https://ikalis.site/example). `/experiment/common-ground` goes further: one visitor builds the fourth plan and ranks it.
+
+To learn what the new plan itself adds, run two groups. Both rank and answer at the start and the end. One also reads other views and builds a plan. The other looks at the same three plans again.
 
 ### 002: The Empty Chair
 

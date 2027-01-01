@@ -22,6 +22,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiArtiRouteImport } from './routes/api/arti'
 import { Route as ApiArtiInsightRouteImport } from './routes/api/arti-insight'
 import { Route as ApiArtiQuestionsRouteImport } from './routes/api/arti-questions'
+import { Route as ExperimentCommonGroundRouteImport } from './routes/experiment.common-ground'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const ApiArtiQuestionsRoute = ApiArtiQuestionsRouteImport.update({
   path: '/api/arti-questions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperimentCommonGroundRoute = ExperimentCommonGroundRouteImport.update({
+  id: '/experiment/common-ground',
+  path: '/experiment/common-ground',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
+  '/experiment/common-ground': typeof ExperimentCommonGroundRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
+  '/experiment/common-ground': typeof ExperimentCommonGroundRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/api/arti': typeof ApiArtiRoute
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
+  '/experiment/common-ground': typeof ExperimentCommonGroundRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/api/arti'
     | '/api/arti-insight'
     | '/api/arti-questions'
+    | '/experiment/common-ground'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/api/arti'
     | '/api/arti-insight'
     | '/api/arti-questions'
+    | '/experiment/common-ground'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/api/arti'
     | '/api/arti-insight'
     | '/api/arti-questions'
+    | '/experiment/common-ground'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   ApiArtiRoute: typeof ApiArtiRoute
   ApiArtiInsightRoute: typeof ApiArtiInsightRoute
   ApiArtiQuestionsRoute: typeof ApiArtiQuestionsRoute
+  ExperimentCommonGroundRoute: typeof ExperimentCommonGroundRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiArtiQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experiment/common-ground': {
+      id: '/experiment/common-ground'
+      path: '/experiment/common-ground'
+      fullPath: '/experiment/common-ground'
+      preLoaderRoute: typeof ExperimentCommonGroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiArtiRoute: ApiArtiRoute,
   ApiArtiInsightRoute: ApiArtiInsightRoute,
   ApiArtiQuestionsRoute: ApiArtiQuestionsRoute,
+  ExperimentCommonGroundRoute: ExperimentCommonGroundRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

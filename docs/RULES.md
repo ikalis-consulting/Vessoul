@@ -162,6 +162,7 @@ The 44 px target is stricter than the standard on purpose. WCAG 2.2 AA asks for 
 | `/results` | Saved results |
 | `/example` | Fictional example |
 | `/garage` | A real decision for one group on one shared device. Nothing is saved. |
+| `/experiment/common-ground` | "The Option Nobody Chose": a made-up decision for one visitor, in ten steps. Nothing is saved, and no other page links to it yet. |
 | `/join` | Opens an invite link or a private return link |
 | `/guide` | Documentation, once installed |
 

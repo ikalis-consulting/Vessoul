@@ -2,11 +2,14 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-01: aliases for organizers too
+## 2027-01-01: an experiment, "The Option Nobody Chose"
 
-- Organizers now see "Person 3" in their own list, as everyone else does. Before, that list showed real names. The server no longer sends them.
-- The note people read before they join says so. Names are still saved with each entry.
-- To mark a test entry or link an old one, an organizer has to ask the person which entry is theirs.
+- A new page at `/experiment/common-ground`. One visitor and four made-up people decide what an old cannery lot should become, in ten steps: story, share, discover, rank, group, map, Morph, rank again, accept and history.
+- Every number is worked out from the answers on the page. The page shows plain counts, not a group order. Made-up people are labeled, and they are never counted as accepting the visitor's plan.
+- Nothing is saved or sent, and reloading clears it. No other page links to it, and search engines are asked to skip it.
+- Two new packages draw the map: `@xyflow/react` and `elkjs`. They load only when the map opens.
+
+No other page, address, permission, ranking rule or data changed.
 
 ## 2027-01-01: a shorter opening, county tabs and tidier tablets
 

@@ -29,6 +29,7 @@ No test reaches the real database. People in tests are made up.
 - The 3-minute challenge, using only the keyboard.
 - Quick Rank from step 1 to 5 at 360, 390 and 1440 px, light and dark, and a card dragged with a mouse and then put back with Undo.
 - The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
+- "The Option Nobody Chose" from step 1 to 10 at 360, 375, 768 and 1440 px: dragging, keyboard, the map and its list, and nothing left in browser storage.
 - One Ask Arti button per screen that never covers the page, and "Join to save" opening the sign-in choices.
 - The map on a phone: no blank band, no place name hidden by a pin, and a page that still scrolls.
 - A group of five: rank, stay hidden, reveal, answer, then start a new round with a new option.

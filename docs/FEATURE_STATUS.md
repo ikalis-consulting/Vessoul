@@ -36,5 +36,6 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 22 | Home page example | Simulated | Five made-up people and three plans, in sections 03 and 04. A visitor compares a vote with the full rankings and drafts a fourth plan. Nothing is saved. | Watch new visitors use it |
 | 23 | Group Workspace | Functional | The grid, result and tools that were there before Quick Rank. Organizers start here. | Keep |
 | 24 | Insights | Functional | Seven fixed rules, no AI, shown only to people who can already see the group's rankings. The cut-offs are our guesses. | Check the cut-offs after a pilot |
+| 25 | The Option Nobody Chose | Simulated | `/experiment/common-ground`: share, rate other people's thoughts, rank, see a map of the disagreement, build a Morph, rank again and answer five acceptance choices. One visitor with four made-up people, who are never asked about the new plan. Nothing is saved. | Watch three people use it |
 
 For each required rule, see [Conformance](CONFORMANCE.md). For problems, see [Known issues](KNOWN_ISSUES.md).

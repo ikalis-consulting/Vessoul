@@ -2,6 +2,15 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: an experiment, "The Option Nobody Chose"
+
+- A new page at `/experiment/common-ground`. One visitor and four made-up people decide what an old cannery lot should become, in ten steps: story, share, discover, rank, group, map, Morph, rank again, accept and history.
+- Every number is worked out from the answers on the page. The page shows plain counts, not a group order. Made-up people are labeled, and they are never counted as accepting the visitor's plan.
+- Nothing is saved or sent, and reloading clears it. No other page links to it, and search engines are asked to skip it.
+- Two new packages draw the map: `@xyflow/react` and `elkjs`. They load only when the map opens.
+
+No other page, address, permission, ranking rule or data changed.
+
 ## 2027-01-01: a shorter opening, county tabs and tidier tablets
 
 - The home page opening on tablets and computers is about a quarter shorter. Three covers stand on each side of the open book, and each sentence of the headline has its own line.

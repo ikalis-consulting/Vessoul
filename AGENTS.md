@@ -42,6 +42,7 @@ use the editor.
 - Quick Rank (`src/atlas/quick-rank.js`) opens first on /rank and /decision-room; the older pages are the Group Workspace. `S.mode` picks one, and an organizer starts in the workspace. Engine tests open the workspace unless they pass `mode: "quick"`.
 - `src/atlas/insights` is pure: no saving, no server, no AI. Its `legacy` method must keep calling `groupOrder` (DR-09), and it must only be given rankings the reader was already sent. New cut-offs go in `THRESHOLDS`. See docs/INSIGHTS.md.
 - Made-up people never appear beside a real question (CON-04): Quick Rank's demonstration is a question of its own (`S.qdemo`).
+- Decision Studio (`src/studio`, docs/STUDIO.md) works out no group order: `ranking-adapter.ts` says "unavailable" until Joe's method is connected. Organizer text is saved in the browser through `StudioSource`; answers never are. Its five answers and place counts come from `src/experiment/measure.ts`.
 - Tests: see TESTING.md. Reproduce a page bug in `src/test/atlas-engine.test.ts` before fixing it.
 - Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.

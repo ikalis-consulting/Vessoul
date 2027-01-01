@@ -225,7 +225,7 @@ const fresh=()=>{S.pick=[];S.role='';S.who='';S.why='';S.done='';S.mix=[];S.mixN
 /* When someone signs out or leaves, nothing of theirs may greet the next person on the same device: picks, name, conversations with Arti, or changes still waiting to be saved. */
 const handOver=()=>{const here=storage.signedIn();if(S.in&&!here){fresh();newOptionOrder();Object.assign(S,{chat:{},ap:undefined,apq:'',cg:{},mo:{},dm:undefined,form:{},cols:{},own:'',undo:null,retry:{},mode:''});for(const k in loc)loc[k]={}}S.in=here};
 const openQ=id=>{if(S.q!=id)fresh();S.q=id;const q=getQ(id);if(q){S.b=q.s;S.bo=true}go('room')};
-const route=()=>{join.capture();S.qdemo=false;S.noq='';S.v=Object.keys(pagePaths).find(k=>pagePaths[k]===location.pathname)||'shelf';const h=location.hash.slice(1),rb=h.startsWith('rank')?h.slice(5).toUpperCase():'';if(BOOKS.includes(rb))S.rb=rb;if(location.pathname==='/'&&V[h]&&h!='room'){S.v=h}else if(rb){S.v='rank'}else if(h&&getQ(h)){if(S.q!=h)fresh();S.q=h;S.b=getQ(h).s;S.v='room'}else if(S.v=='room'&&/^u-[A-Za-z0-9_-]{1,100}$/.test(h))S.noq=h};
+const route=(navigation=true)=>{join.capture();if(navigation)S.qdemo=false;S.noq='';S.v=Object.keys(pagePaths).find(k=>pagePaths[k]===location.pathname)||'shelf';const h=location.hash.slice(1),rb=h.startsWith('rank')?h.slice(5).toUpperCase():'';if(BOOKS.includes(rb))S.rb=rb;if(location.pathname==='/'&&V[h]&&h!='room'){S.v=h}else if(rb){S.v='rank'}else if(h&&getQ(h)){if(S.q!=h)fresh();S.q=h;S.b=getQ(h).s;S.v='room'}else if(S.v=='room'&&/^u-[A-Za-z0-9_-]{1,100}$/.test(h))S.noq=h};
 let turning=false;
 /* Choose a book and open or close it. `then` says where the reader goes next: into the book, back to the shelf, or nowhere (the arrows). */
 const turnTo=(v,open,then)=>{if(turning)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ob=document.getElementById('obook'),same=v==S.b&&open==S.bo,
@@ -299,7 +299,7 @@ const start=()=>{if(sessionState)S={...sessionState};route();render();status()};
 start();
 /* Buttons pressed before the engine was ready (see first-view.js). */
 if(window.__tap){document.removeEventListener('click',window.__tap);const early=window.__early;window.__tap=window.__early=null;for(const [a,v] of early){const b=[...main.querySelectorAll('.hero [data-a="'+a+'"]')].find(x=>(x.dataset.v||'')==v);if(b)b.click()}}
-const stopStorage=storage.subscribe((collections)=>{for(const k in srv)srv[k]=collections[k]||{};loadFail=false;handOver();if(!failed().length)mode='db';status();route();soon()},()=>{loadFail=true;status();soon()});
+const stopStorage=storage.subscribe((collections)=>{for(const k in srv)srv[k]=collections[k]||{};loadFail=false;handOver();if(!failed().length)mode='db';status();route(false);soon()},()=>{loadFail=true;status();soon()});
 addEventListener('offline',()=>status());addEventListener('online',()=>{status();if(failed().length)A.retry();else if(loadFail)A.reload();say('You are back online.')});
 return ()=>{sessionState=S;disposed=true;quick.dispose();events.abort();stopStorage();ro.disconnect();clearTimeout(tm);clearTimeout(say.t);select(document.getElementById('svg')).on('.zoom',null);};
 

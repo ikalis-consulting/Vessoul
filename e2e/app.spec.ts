@@ -392,7 +392,7 @@ for (const size of SIZES)
         "Put the options",
         "Say why",
         "The group’s order",
-        "Think again",
+        "Can you live with this?",
       ]) {
         await expect(page.locator("#qh")).toContainText(step);
         if (step.startsWith("Put"))
@@ -405,7 +405,7 @@ for (const size of SIZES)
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(wide, `${step} scrolls sideways`).toBeLessThanOrEqual(0);
-        if (step !== "Think again") await next.click();
+        if (step !== "Can you live with this?") await next.click();
       }
       expect(errors).toEqual([]);
     });

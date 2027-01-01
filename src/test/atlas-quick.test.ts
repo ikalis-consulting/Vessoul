@@ -76,13 +76,12 @@ describe("the cards", () => {
         expect(w.p).not.toBe("idea");
       }
   });
-  it("show what each option is, who it helps and what it costs, with sources behind a button", async () => {
+  it("show what each option is, who it helps and what it costs, with sources visible", async () => {
     await open(atlas, null, ROOM, quick);
     const card = text(".qcards");
     for (const o of Q["me-1"]!.o)
       for (const words of [o.l, o.h, o.c]) expect(card).toContain(words);
-    expect(document.querySelector(".qcards a")).toBeNull();
-    click('[data-a="qkmore"][data-v="a"]');
+    expect(document.querySelectorAll(".qevidence a")).toHaveLength(Q["me-1"]!.src.length * Q["me-1"]!.o.length);
     expect(document.querySelector(".qcards a")!.getAttribute("href")).toBe(Q["me-1"]!.src[0]![1]);
   });
   it("never invent who a board decision helps, and say that nobody has written it", async () => {

@@ -9,7 +9,7 @@ import { groupOrder } from "./ranking.js";
 import { DEMO } from "./demo-data";
 import { SEAT, play } from "./demo-play";
 
-const STEPS = ["Understand", "Rank", "Explain", "Discover", "Reconsider"];
+const STEPS = ["Understand", "Rank", "Explain", "Group order", "Live-With"];
 const READ = 0,
   RANK = 1,
   WHY = 2,
@@ -200,14 +200,16 @@ export function createQuick(d) {
     ].join("")}</div>`;
   const moreButton = (o, on) =>
     `<button class="lnk" data-a="qkmore" data-v="${esc(o.id)}" aria-expanded="${!!on}" aria-controls="qm-${esc(o.id)}">${on ? "Less" : "Details"}<span class="sronly"> about ${esc(o.l)}</span></button>`;
+  const evidence = (o) =>
+    `<p class="qevidence"><strong>Evidence:</strong> ${o.src?.length ? o.src.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(", ") : "No source has been added for this option yet."}</p>`;
   const body = (o) =>
-    `<div class="qart">${picture(o.p)}</div><div class="qtx"><h3>${esc(o.l)}</h3>${o.s ? `<p>${esc(o.s)}</p>` : ""}${facts(o)}`;
+    `<div class="qart">${picture(o.p)}</div><div class="qtx"><h3>${esc(o.l)}</h3>${o.s ? `<p>${esc(o.s)}</p>` : ""}${facts(o)}${evidence(o)}`;
 
   const nav = (sub, st) =>
     `<nav class="qsteps" aria-label="Steps"><ol>${STEPS.map((t, i) => {
       const at = i === st.step;
       return `<li><button data-a="qkgo" data-v="${i}" ${at ? 'aria-current="step"' : ""} ${may(sub, st, i) ? "" : "disabled"}><b>0${i + 1}</b> <span>${t}</span></button></li>`;
-    }).join("")}</ol></nav>`;
+    }).join("")}</ol><p class="qstage">Step ${st.step + 1} of ${STEPS.length} · ${STEPS[st.step]}<span>${st.step < SEE ? "Your ranking is private. Results stay hidden until the organizer reveals them." : "A group order shows preferences. Acceptance needs a separate Live-With answer."}</span></p></nav>`;
   const next = (step, text) =>
     `<button class="b p" data-a="qkgo" data-v="${step}">${text}</button>`;
   const head = (t, p) =>
@@ -388,7 +390,7 @@ export function createQuick(d) {
   };
 
   const see = (sub, st) => {
-    const go = `<div class="row qgo">${next(AGAIN, "Next: think again")}</div>`;
+    const go = `<div class="row qgo">${next(AGAIN, "Next: can you live with this?")}</div>`;
     if (open(sub))
       return (
         reveal(sub, st) +
@@ -408,7 +410,7 @@ export function createQuick(d) {
   const liveAsk = ({
     v,
     what,
-    ask = "Can you live with it?",
+    ask = "Can you live with this?",
     field = "",
     note = "",
     locked = false,
@@ -422,7 +424,13 @@ export function createQuick(d) {
       )
       .join(
         "",
-      )}</div>${field && v && v !== "yes" ? `<label for="qk-note">What would have to change? (optional)</label><input id="qk-note" ${field} maxlength="400" autocomplete="off" value="${esc(note)}" ${locked ? "disabled" : ""}>` : ""}<p class="soft" style="margin-top:10px;font-size:15px">There is no wrong answer, and “No” needs no reason.</p></div>`;
+      )}</div>${field && v && v !== "yes" ? `<label for="qk-note">What would have to change? (optional)</label><input id="qk-note" ${field} maxlength="400" autocomplete="off" value="${esc(note)}" ${locked ? "disabled" : ""}>` : ""}<p class="soft" style="margin-top:10px;font-size:15px">There is no wrong answer, and “No” needs no reason. A “No” calls for review, not an automatic veto. This answer belongs to the result shown here.</p></div>`;
+
+  const acceptance = (sub) => {
+    const c = sub.round.live;
+    if (!open(sub) || !c) return "";
+    return `<section class="qaccept" aria-labelledby="qaccept-title"><h3 id="qaccept-title">Participant acceptance</h3><p>This is separate from the ranking. ${sub.kind === "rank" ? "These answers concern the group’s first choice." : "These answers concern the whole group order."}</p><p><strong>${c.yes + c.but} of ${c.total}</strong> can live with it.</p><ul class="lsum"><li><b>${c.yes}</b> yes</li><li><b>${c.but}</b> yes, with a concern</li><li><b>${c.no}</b> no</li><li><b>${c.unanswered}</b> not answered</li></ul><p>Concerns and a “No” need review. People who have not answered are not counted as accepting.</p><p>Open the Group Workspace to read the conditions you are allowed to see.</p></section>`;
+  };
 
   const again = (sub, st) => {
     const why = stop(sub),
@@ -458,8 +466,8 @@ export function createQuick(d) {
         locked: sub.round.closed,
       });
     }
-    return `${sub.demo ? MADE_UP : ""}${head("Think again", sub.demo ? "Seeing everyone’s order can change yours. So can a better plan." : open(sub) ? "The order says what people prefer. The next question is what you can live with." : "You can change your order until an organizer shows the result.")}
-    <div class="box"><h3>Your order</h3>${shortOrder(sub, st.slots)}${note}${why ? `<p class="soft" style="margin-top:12px">${why}</p>` : `<div class="row" style="margin-top:14px"><button class="b${sub.demo || open(sub) ? "" : " p"}" data-a="qkgo" data-v="1">Change my order</button></div>`}</div>${live}
+    return `${sub.demo ? MADE_UP : ""}${head("Can you live with this?", sub.demo ? "Seeing everyone’s order can change yours. So can a better plan." : open(sub) ? "The order says what people prefer. The next question is what you can live with." : "You can change your order until an organizer shows the result.")}
+    <div class="box"><h3>Your order</h3>${shortOrder(sub, st.slots)}${note}${why ? `<p class="soft" style="margin-top:12px">${why}</p>` : `<div class="row" style="margin-top:14px"><button class="b${sub.demo || open(sub) ? "" : " p"}" data-a="qkgo" data-v="1">Change my order</button></div>`}</div>${live}${sub.demo ? "" : acceptance(sub)}
     <div class="box"><h3>${sub.demo ? "Ready for a real one?" : "What if none of these is right?"}</h3><p style="margin:6px 0 14px">${sub.demo ? "This example is made up, and nothing you did here was saved." : "In the Group Workspace, people can build a new option together once the result is showing. Everyone then ranks again."}</p><div class="row">${sub.demo ? '<button class="b p" data-a="qkdemo">Back to the real question</button>' : '<button class="b" data-a="mode" data-v="work">Open the Group Workspace</button>'}</div></div>`;
   };
 

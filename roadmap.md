@@ -153,3 +153,10 @@ The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and id
 - [x] Fix confirmed presentation regressions without changing ranking, AI, permissions or saved content.
 - [x] Verify widths, both themes, selection/reloads, keyboard, shelf and video; save after screenshots and audit report.
 - [x] Run tests and documentation/compilation checks; keep unpublished.
+
+# Roadmap prompts 03–06 (one at a time)
+- [x] Prompt 03: clearer stages, visible sources, phone cards, separate acceptance; shared-refresh fix; 246 tests and browser checks passed.
+- [ ] Prompt 04: prepare Decision Review plan with the organizer as decision owner (confirmed); wait for approval before data or permission changes.
+- [ ] Prompt 05: audit and improve Ask Arti after prompt 04 review; preserve eligible access, limits and protections.
+- [ ] Prompt 06: isolated fictional Collective Intelligence Map after prompt 05 review; no production data dependencies.
+- [x] Public page width checks at 360/390/768/1024/1440 in both themes; Quick Rank at 320–1440, signed-in 390/1440. Expanded populated groups remain unverified; unpublished.

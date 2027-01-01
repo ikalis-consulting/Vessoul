@@ -420,3 +420,47 @@ describe("Aliases (DR-06)", () => {
     expect(copy).not.toMatch(/Ana|Ben|Cal\b/);
   });
 });
+
+
+describe("Quick Rank acceptance uses the permitted server summary", () => {
+  beforeEach(() => {
+    for (let i = 0; i < 3; i++)
+      atlas.add("responses", `quick-${i}`, `person-${i}`, {
+        q: "me-1", set: "a|b|c", order: ["a", "b", "c"], who: `Person ${i}`,
+        role: "", why: "",
+        ...(i === 0 ? { live: { v: "yes", for: "a>b>c" } } :
+            i === 1 ? { live: { v: "yes", for: "c>b>a" } } : {}),
+      });
+  });
+
+  it("counts only answers to this result, not silence or an earlier result (DR-01, DR-04)", async () => {
+    atlas.group("room:me-1").shown = ["a|b|c"];
+    await open(atlas, "person-0", "/decision-room#me-1", { mode: "quick" });
+    click('[data-a="qkgo"][data-v="4"]');
+    expect(text(".qaccept")).toContain("1 of 3 can live with it");
+    expect(text(".qaccept .lsum")).toContain("2 not answered");
+    expect(atlas.view("person-0").groups["room:me-1"]!.rounds["a|b|c"]!.live!.yes).toBe(1);
+  });
+
+  it("does not display acceptance before the organizer reveals the result (DR-03)", async () => {
+    await open(atlas, "person-0", "/decision-room#me-1", { mode: "quick" });
+    click('[data-a="qkgo"][data-v="4"]');
+    expect(document.querySelector(".qaccept")).toBeNull();
+    expect(atlas.view("person-0").groups["room:me-1"]!.rounds["a|b|c"]!.live).toBeUndefined();
+  });
+});
+
+
+describe("Quick Rank fictional question during a shared refresh", () => {
+  it.each(["/decision-room#me-1", "/rank#rank-me"])("keeps the demonstration and order on %s through refresh, without real entries (SEC-08)", async (path) => {
+    await open(atlas, null, path, { mode: "quick" });
+    click('[data-a="qkdemo"]');
+    click('[data-a="qkgo"][data-v="1"]');
+    click('.qnum[data-v="demo-a"]');
+    atlas.changed();
+    await settle();
+    expect(text("h1")).toBe("How should downtown handle parking?");
+    expect(text('.qnum[data-v="demo-a"]')).toBe("1");
+    expect(atlas.raw.responses).toHaveLength(0);
+  });
+});

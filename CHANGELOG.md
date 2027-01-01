@@ -2,6 +2,17 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: Decision Studio for organizers
+
+- New pages: a workspace at `/studio`, a decision builder at `/studio/new`, a dashboard at `/dashboard/:id` and a report at `/report/:id`. See [Decision Studio](docs/STUDIO.md).
+- It is for trying out. It holds three made-up examples, and decisions written in one browser with test answers. Nobody can be invited, and nothing is sent.
+- The dashboard asks what would need to change for more people to accept a plan. Every number is worked out from the answers.
+- The group order says "unavailable" until Joe's approved method is connected. No other method takes its place.
+- The report prints, saves as a PDF from the print window, and downloads as CSV or a web page.
+- These pages use forest green, ivory and amber. The rest of the site keeps its theme.
+
+No other page, address, permission, ranking rule or data changed.
+
 ## 2027-01-01: an experiment, "The Option Nobody Chose"
 
 - A new page at `/experiment/common-ground`. One visitor and four made-up people decide what an old cannery lot should become, in ten steps: story, share, discover, rank, group, map, Morph, rank again, accept and history.

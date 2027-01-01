@@ -1,0 +1,211 @@
+/* The decision report. Always dark ink on white paper, so it looks the same on a screen, in print and as its own file.
+   It sets its own colors because the exported file has no other stylesheet. */
+.rp {
+  --rp-ink: #1b2a26;
+  --rp-soft: #56645e;
+  --rp-line: #d8d2c1;
+  --rp-main: #173f3a;
+  color-scheme: light;
+  box-sizing: border-box;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(18px, 5vw, 60px);
+  border: 1px solid var(--rp-line);
+  background: #ffffff;
+  color: var(--rp-ink);
+  font:
+    16px/1.55 Outfit,
+    system-ui,
+    sans-serif;
+}
+.rp * {
+  box-sizing: border-box;
+}
+.rp :is(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  max-width: none;
+}
+.rp :is(h1, h2, h3, p, li, dd) {
+  overflow-wrap: anywhere;
+}
+.rp :is(td, th) {
+  overflow-wrap: break-word;
+}
+.rp h1 {
+  font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.08;
+}
+.rp h2 {
+  font-size: 23px;
+  line-height: 1.2;
+}
+.rp h3 {
+  font-size: 17px;
+}
+.rp-flag {
+  margin-bottom: 24px !important;
+  padding: 9px 14px;
+  background: #f5d889;
+  color: #222a1c;
+  font-weight: 600;
+}
+.rp-head {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+.rp-head > p:first-child {
+  color: var(--rp-main);
+  font-weight: 600;
+}
+.rp-q {
+  font-size: 19px;
+}
+.rp-head dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 36px;
+  margin-top: 8px;
+}
+.rp-head dt {
+  color: var(--rp-soft);
+  font-size: 15px;
+}
+.rp-head dd {
+  font-weight: 600;
+}
+.rp section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 24px;
+  border-top: 2px solid var(--rp-main);
+}
+.rp ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.rp-lead {
+  font-size: 21px;
+  font-weight: 600;
+}
+.rp-keep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.rp-scroll {
+  overflow-x: auto;
+}
+.rp table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.rp :is(th, td) {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rp-line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.rp thead :is(th, td) {
+  border-bottom-color: var(--rp-ink);
+  font-weight: 600;
+}
+.rp tbody th {
+  font-weight: 600;
+}
+.rp-box {
+  padding: 12px 14px;
+  border: 1.5px dashed var(--rp-soft);
+}
+.rp-reply {
+  display: block;
+  margin-top: 3px;
+  padding-left: 12px;
+  border-left: 3px solid #5f9182;
+}
+.rp-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+}
+.rp-bar > i {
+  grid-column: 1 / -1;
+  height: 12px;
+  background: #e9e2cf;
+}
+.rp-bar > i > i {
+  display: block;
+  height: 100%;
+  background: var(--rp-main);
+}
+.rp footer {
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--rp-line);
+  background: none;
+  color: var(--rp-soft);
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .rp table {
+    font-size: 14px;
+  }
+  .rp thead :is(th, td),
+  .rp :is(th, td) {
+    min-width: 92px;
+  }
+}
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  .st {
+    display: block;
+    background: none;
+  }
+  .st-side,
+  .rp-tools,
+  .st-main > footer {
+    display: none !important;
+  }
+  .st-main {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+  }
+  .rp {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    font-size: 11pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Chromium draws grid rows over each other when one splits across pages, so blocks are used on paper. */
+  .rp :is(section, .rp-keep, ul) {
+    display: block;
+  }
+  .rp :is(section, .rp-keep) > * + *,
+  .rp li + li {
+    margin-top: 10px;
+  }
+  .rp h2,
+  .rp h3 {
+    break-after: avoid;
+  }
+  .rp :is(table, tr, li, .rp-bar, .rp-box) {
+    break-inside: avoid;
+  }
+  .rp-scroll {
+    overflow: visible;
+  }
+}

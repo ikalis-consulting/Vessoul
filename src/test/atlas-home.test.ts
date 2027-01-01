@@ -91,4 +91,19 @@ describe("the home page", () => {
     click(".local li button");
     expect(text("#main h1")).toBe(asked);
   });
+
+  it("gives each real question a stable editorial image without adding participation statistics", async () => {
+    await open(new MemoryAtlas(), null, "/");
+    const cards = document.querySelectorAll<HTMLElement>("#hlocal .community-card");
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      const image = card.querySelector("img");
+      expect(image?.getAttribute("width")).toBe("1200");
+      expect(image?.getAttribute("height")).toBe("675");
+      expect(image?.getAttribute("loading")).toBe("lazy");
+      expect(image?.getAttribute("alt")).toBeTruthy();
+      expect(card.querySelector("button[data-a='open']")?.getAttribute("data-v")).toBeTruthy();
+      expect(card.querySelector(".community-card-status")).toBeNull();
+    }
+  });
 });

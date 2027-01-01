@@ -47,6 +47,8 @@ The rule lives in one function, `groupOrder` in [`src/atlas/ranking.js`](../src/
 
 ## Four things an average can hide
 
+After a result shows, the Atlas looks for some of these itself. See [Insights](INSIGHTS.md).
+
 Any method that averages places can do these things. It's a known family called [Borda counting](https://plato.stanford.edu/entries/voting-methods/). They aren't bugs, and they aren't a case for changing Joe's method. They are reasons to ask the second question.
 
 ### 1. Most people's first choice can lose

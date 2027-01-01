@@ -375,3 +375,62 @@ test("the map links to the garage page, which stays out of search engines", asyn
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/garage");
 });
+
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`Quick Rank works from step 1 to 5, ${size.width}px, ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto("/rank");
+      await expect(page.locator("#status")).not.toBeEmpty();
+      await page.locator('[data-a="qkdemo"]').click();
+      const next = page.locator(".qgo .b.p");
+      for (const step of [
+        "Read the options",
+        "Put the options",
+        "Say why",
+        "The group’s order",
+        "Think again",
+      ]) {
+        await expect(page.locator("#qh")).toContainText(step);
+        if (step.startsWith("Put"))
+          for (const id of ["demo-c", "demo-a", "demo-b"])
+            await page.locator(`.qnum[data-v="${id}"]`).click();
+        if (step.startsWith("The group"))
+          for (const more of await page.locator(".qall > summary").all()) await more.click();
+        await expectAccessible(page);
+        const wide = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(wide, `${step} scrolls sideways`).toBeLessThanOrEqual(0);
+        if (step !== "Think again") await next.click();
+      }
+      expect(errors).toEqual([]);
+    });
+
+test("a Quick Rank card can be dragged, and Undo puts it back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/decision-room");
+  await expect(page.locator("#status")).not.toBeEmpty();
+  await page.locator('.qgo [data-a="qkgo"][data-v="1"]').click();
+  const cards = page.locator("#qcards > li");
+  const order = () => cards.evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset["id"]));
+  const before = await order();
+  const last = (await cards.nth(2).boundingBox())!;
+  const first = (await cards.nth(0).boundingBox())!;
+  // By the middle of the card, not only by its grip. Dragging loads just after the cards appear.
+  await expect(async () => {
+    await page.mouse.move(last.x + 400, last.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(last.x + 400, last.y - 20, { steps: 4 });
+    await expect(page.locator("#qcards [data-dnd-dragging]")).toHaveCount(1, { timeout: 500 });
+  }).toPass();
+  await page.mouse.move(first.x + 400, first.y + 20, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(order).toEqual([before[2], before[0], before[1]]);
+  await expect(page.locator("#hlive")).toContainText("Your order: 1, ");
+  await page.locator('[data-a="qkundo"]').click();
+  await expect.poll(order).toEqual(before);
+});

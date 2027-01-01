@@ -5,8 +5,14 @@ import { expectAccessible } from "./axe";
 // One question, five fictional people and an organizer, from ranking to a new round. Nothing leaves the page's memory.
 type Harness = { atlas: MemoryAtlas; as: (person: string | null, path: string) => Promise<void> };
 const ROOM = "/decision-room#me-1";
-const as = (page: Page, person: string | null, path = ROOM) =>
+const open = (page: Page, person: string | null, path = ROOM) =>
   page.evaluate(([p, to]) => (window as unknown as Harness).as(p!, to!), [person, path] as const);
+/** Opens a page in the Group Workspace, which shows everything at once. Quick Rank has its own test at the end. */
+async function as(page: Page, person: string | null, path = ROOM) {
+  await open(page, person, path);
+  const work = page.locator('[data-a="mode"][data-v="work"]');
+  if (await work.count()) await work.click();
+}
 
 async function rank(page: Page, person: string, order: string[]) {
   await as(page, person);

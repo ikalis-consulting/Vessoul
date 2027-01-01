@@ -36,12 +36,13 @@ export function unmount() {
   document.body.innerHTML = "";
 }
 /** Opens the atlas at a path, as one person (or as a visitor with null). Like a real page load, nothing is left over from before.
- * With `reload: false` the page stays open, as when someone signs in or out. */
+ * With `reload: false` the page stays open, as when someone signs in or out.
+ * Rank and the Decision room open in the Group Workspace, unless `mode` says "quick", which is what people see first. */
 export async function open(
   atlas: MemoryAtlas,
   personId: string | null,
   path: string,
-  { reload = true } = {},
+  { reload = true, mode = "work" }: { reload?: boolean; mode?: "work" | "quick" } = {},
 ) {
   unmount();
   if (reload) vi.resetModules();
@@ -58,4 +59,6 @@ export async function open(
     () => Promise.reject(new Error("off")),
   );
   await settle();
+  if (mode === "work")
+    document.querySelector<HTMLElement>('[data-a="mode"][data-v="work"]')?.click();
 }

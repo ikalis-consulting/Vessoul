@@ -7,7 +7,7 @@ What is checked automatically, how to run it, and what still needs a person.
 | Command | Checks |
 |---|---|
 | `bun run typecheck` | Types |
-| `bun run test` | Ranking, saving rules, who is sent what, Arti's facts and seals, and the real page engine in a simulated browser |
+| `bun run test` | Ranking, the insights engine, Quick Rank, saving rules, who is sent what, Arti's facts and seals, and the real page engine in a simulated browser |
 | `bun run test:e2e` | The real app and a full group session in Chromium |
 | `node scripts/check-docs.mjs` | Links, rule numbers and worked rankings in the docs |
 
@@ -27,6 +27,7 @@ No test reaches the real database. People in tests are made up.
 
 - Every public page at 360, 390 and 1440 px, light and dark: no script errors, no sideways scrolling, and no WCAG 2.2 AA problem that axe can find.
 - The 3-minute challenge, using only the keyboard.
+- Quick Rank from step 1 to 5 at 360, 390 and 1440 px, light and dark, and a card dragged with a mouse and then put back with Undo.
 - The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
 - One Ask Arti button per screen that never covers the page, and "Join to save" opening the sign-in choices.
 - The map on a phone: no blank band, no place name hidden by a pin, and a page that still scrolls.

@@ -572,3 +572,14 @@ test("the map can be moved and zoomed with only the keyboard", async ({ page }) 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/decision-room/);
 });
+
+test("the home page video and its opening picture are there to play", async ({ page, request }) => {
+  await page.goto("/");
+  const video = page.locator("#vidp");
+  await expect(video).toBeVisible();
+  const film = await request.get((await video.locator("source").getAttribute("src"))!);
+  expect(film.headers()["content-type"]).toContain("video/mp4");
+  expect((await film.body()).length).toBeGreaterThan(1_000_000);
+  const picture = await request.get((await video.getAttribute("poster"))!);
+  expect(picture.headers()["content-type"]).toContain("image/jpeg");
+});

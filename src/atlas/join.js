@@ -1,7 +1,7 @@
 // Joining without an email: the join page, the strip shown to someone who has joined, and an organizer's invite links.
 // Lives beside the engine and gets its helpers through createJoin, like assist.js.
 const KEY=/^#(i|r)=([A-Za-z0-9_-]{43})$/;
-export const WHO_SEES='This group’s organizers can see your name and your answers straight away. Once an organizer shows the result, other people taking part see your answers under an alias, such as “Person 3”, and your role. Visitors only ever see totals. In a small group, your role or wording can still give you away.';
+export const WHO_SEES='Your name is saved, but nobody in the group is shown it, not even the organizers. They see your answers and role straight away under an alias, such as “Person 3”. Other people taking part see the same once an organizer shows the result. Visitors only ever see totals. In a small group, your role or wording can still give you away.';
 export function createJoin(d){
  const S=d.S,esc=d.esc,J=()=>S().jn??={};
  const title=g=>!g?'':g.startsWith('room:')?d.getQ(g.slice(5))?.q||'A community question':d.list(g.slice(5)).q;

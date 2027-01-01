@@ -101,7 +101,6 @@ export class MemoryAtlas {
       locked: (c, id) => !!known(c, id)?.locked,
       isTest: (c, id) => !!known(c, id)?.test,
       alias: (c, id) => known(c, id)?.alias ?? 0,
-      name: (c, id) => known(c, id)?.name ?? "",
       signedIn: () => !!personId,
       loaded: () => true,
       account: () => !!personId,

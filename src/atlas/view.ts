@@ -6,8 +6,8 @@ import { entryGroup, entryRound, governs, inviteOnly } from './ownership';
 export type RawRow={id:string;data:unknown;owner_id:string|null;is_test?:boolean;offered_to?:string|null};
 export type RawAtlas={responses:RawRow[];ranks:RawRow[];options:RawRow[];questions:RawRow[];lists:RawRow[]};
 export type GroupRow={id:string;closed_at:string|null;shown:string[]};
-/** `alias`: this person's number in the group, on entries whose round is shown. `name`: the real name, for the group's organizers only. */
-export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean;alias?:number;name?:string};
+/** `alias`: this person's number in the group, on entries whose round is shown, and on every entry for the group's organizers. */
+export type Sent={id:string;data:unknown;mine:boolean;locked:boolean;test:boolean;alias?:number};
 export type LiveCounts={total:number;yes:number;but:number;no:number;unanswered:number};
 /** `full`: this reader is sent every entry in the round, not only totals. */
 export type RoundSummary={count:number;full?:boolean;order?:{id:string;place:number;avg:number}[];live?:LiveCounts};
@@ -54,7 +54,7 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
  const state=new Map(groups.map(g=>[g.id,g]));
  const send=(r:RawRow):Sent=>({id:r.id,data:r.data,mine:!!viewer&&r.owner_id===viewer,locked:!r.owner_id,test:!!r.is_test});
  const out:AtlasView={signedIn:!!viewer,responses:[],ranks:[],options:[],questions:[],lists:[],groups:{},offers:[]};
- // Other people's answers reach only those taking part in the same group, under an alias. Names reach only its organizers.
+ // Other people's answers reach only those taking part in the same group, under an alias. Nobody is sent another person's name, organizers included (DR-06).
  // Being invited covers the whole group. In a group open to everyone, a finished ranking covers its own round only:
  // no ranking can be added to a round once its result shows, so nobody can get in afterwards to read it.
  const invited=new Set<string>(),mineIn=new Set<string>(),member=new Set<string>();
@@ -86,7 +86,6 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
   if(g.organizer||mine||(reads(g,gid,round)&&!r.is_test)){
    const sent=send(r),n=alias.get(gid)?.get(person(r));
    if(n&&(shown||g.organizer))sent.alias=n;
-   if(g.organizer){const w=(r.data as {who?:unknown}).who;sent.name=typeof w==='string'?w:''}
    // The time an entry was saved would show who went first, so the alias takes its place too.
    if(!mine)sent.data={...r.data as object,who:`Person ${n}`,at:n};
    out[c].push(sent);

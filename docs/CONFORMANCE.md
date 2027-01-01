@@ -51,7 +51,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | `DR-03` | 🟡 Partly | Nobody is sent the order before it's shown. Tested. Organizers can read each entry earlier. See [question 3](#questions-to-settle). | [`view.ts`](../src/atlas/view.ts) |
 | `DR-04` | 🟡 Partly | Works in the Decision room, but not fully on the Rank page. Once someone else has ranked an option, its words can't change. Tested. Decision Review preserves recorded earlier wording, orders and replies; older rounds without recorded wording are labeled explicitly. | [`ownership.ts`](../src/atlas/ownership.ts) |
 | `DR-05` | ✅ Met | Refused on the page, the server and the database. Tested. An organizer can mark an entry as a test, which leaves it out of the counts. | [`ownership.ts`](../src/atlas/ownership.ts) |
-| `DR-06` | ✅ Met | People see each other under an alias. The page warns that wording can give someone away. Tested. | [`view.ts`](../src/atlas/view.ts) |
+| `DR-06` | ✅ Met | Everyone in a group sees other people under an alias, organizers included. The page warns that wording can give someone away. Tested. | [`view.ts`](../src/atlas/view.ts) |
 | `DR-07` | 🟡 Partly | Counts people who ranked but haven't answered. Can't show people who were invited and never came, because no invite list is kept. | [`accept.ts`](../src/atlas/accept.ts) |
 | `DR-08` | ✅ Met | The three answers look the same. A reason is optional. There are no streaks or countdowns. | [`engine.js`](../src/atlas/engine.js) |
 | `DR-09` | ✅ Met | One function, used by the page and the server. Tested. | [`ranking.js`](../src/atlas/ranking.js) |
@@ -122,7 +122,7 @@ Each open question has a suggested answer.
 | | Question | Suggestion | Who decides |
 |---|---|---|---|
 | **1** | May guests ask Arti? The rules say yes. The code says no, to protect the owner's AI costs. | Keep it closed and change `ROLE-01`. Guests can still try the example. | IK |
-| **2** | Should people in a group see whose answer is whose? | **Decided December 29, 2026:** no. They see an alias. | IK |
+| **2** | Should people in a group see whose answer is whose? | **Decided December 29, 2026:** no. They see an alias. **January 1, 2027:** the same goes for organizers. | IK |
 | **3** | Should an organizer see single answers before the reveal? They could work out the result early. | Show organizers only who has finished. | IK |
 | **4** | What does "the first choice lost" mean when the final plan is new? | Record which original option it follows. If none fits, the measure is "Not available". | IK |
 | **5** | Which key and route should every AI call use? `SEC-01` names one secret, and [AGENTS.md](../AGENTS.md) asks for Lovable's gateway. | Pick one route, then correct the other document. | IK |

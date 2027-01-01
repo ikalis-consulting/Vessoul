@@ -7,10 +7,8 @@ export interface AtlasStorage {
   refusal(category: string, id: string, value: unknown): string;
   locked(category: string, id: string): boolean;
   isTest(category: string, id: string): boolean;
-  /** The number this person goes by in the group, or 0 before others can see the entry. */
+  /** The number this person goes by in the group. 0 until others can see the entry, except for organizers. */
   alias(category: string, id: string): number;
-  /** The real name on an entry. Empty for everyone but the group's organizers. */
-  name(category: string, id: string): string;
   /** True for a signed-in account and for a participant who joined by invite link. */
   signedIn(): boolean;
   /** False until the first answer from the server. */

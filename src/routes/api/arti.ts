@@ -55,15 +55,16 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   const before=await checkedSeal(secret,a.sealId,mode,parsed.data.messages);
   if(before===null)return reply(409,{error:'This conversation could not be checked. Start over to keep going.',code:'restart'},cookies);
   // If the counter cannot be read, the question is refused.
-  let state,left=0;try{state=await reserve(a);if(state==='ok')left=(await questionsLeft(a)).left}catch{console.error('Arti counter unavailable');if(state==='ok')await giveBack(a);return reply(503,{error:OFF},cookies)}
-  if(state!=='ok')return reply(429,{error:'limit',code:state,left:0},cookies);
+  let state,quota;try{state=await reserve(a);quota=await questionsLeft(a)}catch{console.error('Arti counter unavailable');if(state==='ok')await giveBack(a);return reply(503,{error:OFF},cookies)}
+  if(state!=='ok')return reply(429,{error:'limit',code:state,...quota,left:0,limit:state==='shared'?ARTI_LIMITS.inviteLinkTotal:ARTI_LIMITS.memberPerPerson,scope:state==='shared'?'shared':'personal'},cookies);
+  const quotaHeaders={'X-Arti-Left':String(quota.left),'X-Arti-Limit':String(quota.limit),'X-Arti-Scope':quota.scope};
   const asked=turns[turns.length-1]?.content??'';
   try{
    const {readAtlas}=await import('@/lib/atlas.server');
    const {raw,groups,organizerOf,invitedTo}=await readAtlas(a.viewer);
    const view=buildView(raw,groups,a.viewer,organizerOf,a.joined??invitedTo);
    const hidden=hiddenReply(view,at,asked);
-   if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
+   if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store',...quotaHeaders});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});
    const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens+ARTI_LIMITS.thinkingTokens,thinking:{type:'adaptive'},output_config:{effort:ARTI_LIMITS.effort},system:`${mode==='ask'?artiAskProtocol:artiProtocol}${DEPTH}${LENGTH}`,messages:withDetails(artiFacts(view,at),turns)});
    const encoder=new TextEncoder(),who=a;
@@ -73,7 +74,7 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
     // Only a complete answer is sealed and counted.
     if(text.trim())controller.enqueue(encoder.encode(SEAL_MARK+await sealReply(secret,who.sealId,mode,before,asked,text)));else await giveBack(who);controller.close()}
     catch(error){console.error('Arti stream failed',error instanceof Anthropic.APIError?`${error.status} ${error.name}`:'stream');await giveBack(who);controller.error(new Error('Arti could not finish the answer'))}}});
-   const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);
+   const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store',...quotaHeaders});for(const c of cookies)h.append('Set-Cookie',c);
    return new Response(out,{headers:h});
   }catch(error){console.error('Arti unavailable',error instanceof Anthropic.APIError?`${error.status} ${error.name}`:'request');await giveBack(a);return reply(503,{error:OFF},cookies)}
  }}}});

@@ -2,6 +2,12 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: aliases for organizers too
+
+- Organizers now see "Person 3" in their own list, as everyone else does. Before, that list showed real names. The server no longer sends them.
+- The note people read before they join says so. Names are still saved with each entry.
+- To mark a test entry or link an old one, an organizer has to ask the person which entry is theirs.
+
 ## 2027-01-01: a new home page video
 
 - The video on the home page is now "Every town has a Dee", 45 seconds. The words beside it and its opening picture match. The file is in `public/video`.

@@ -181,9 +181,13 @@ describe('aliases in place of names',()=>{
   const orders=new Set(Array.from({length:12},(_,n)=>{const rows=['x','y','z','w'].map((w,i)=>({id:`${w}${n}`,owner_id:`${w}${n}`,data:resp(w),is_test:false}));return buildView({...raw,responses:rows},groups,`x${n}`,new Set()).responses.map(r=>r.alias).join()}));
   expect(orders.size).toBeGreaterThan(4);
  });
- it('sends an organizer the real name apart from the answer, and nobody else',()=>{
-  const v=buildView(raw,groups,'olga',new Set(['room:pa-2']));
-  expect(v.responses.map(r=>r.name)).toEqual(people);expect(v.responses.every(r=>/^Person \d$/.test((r.data as {who:string}).who))).toBe(true);
-  expect(buildView(raw,groups,'alice',new Set()).responses.some(r=>'name' in r)).toBe(false);
+ it('sends an organizer aliases only, before and after the result shows (DR-06)',()=>{
+  const old={id:'r8',owner_id:null,data:resp('Zelda'),is_test:false},test={id:'r9',owner_id:'yan',data:resp('Yannick'),is_test:true};
+  for(const g of [groups,groups.map(x=>({...x,shown:[]}))]){
+   const v=buildView({...raw,responses:[...raw.responses,old,test]},g,'olga',new Set(['room:pa-2','rank:PA']));
+   expect(v.responses).toHaveLength(6);expect(v.ranks).toHaveLength(4);
+   for(const r of [...v.responses,...v.ranks])expect((r.data as {who:string}).who).toBe(`Person ${r.alias}`);
+   for(const name of [...people,'Zelda','Yannick'])expect(JSON.stringify(v)).not.toContain(name);
+  }
  });
 });

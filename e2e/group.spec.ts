@@ -78,8 +78,8 @@ test("a group ranks, sees its order, answers, and starts again after a new optio
   await expect(page.locator("#main")).not.toContainText(/Ben|Cal\b|Dee|Eli\b/);
   await page.screenshot({ path: test.info().outputPath("aliases.png"), fullPage: true });
   await as(page, "Olive");
-  await expect(page.locator("#org")).toContainText("Ben");
-  await expect(page.locator("#live")).not.toContainText("Ben");
+  await expect(page.locator("#org")).toContainText("Person 1");
+  await expect(page.locator("#main")).not.toContainText(/Ana|Ben|Cal\b|Dee|Eli\b/);
   await page.screenshot({ path: test.info().outputPath("aliases-organizer.png"), fullPage: true });
 
   // A visitor gets totals and no names.

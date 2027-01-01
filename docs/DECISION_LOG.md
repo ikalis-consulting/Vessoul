@@ -27,5 +27,6 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2027-01-01 | The insights engine calls `groupOrder` for the current method, and normalized Borda is a second choice for comparison only | The order of real decisions must come from one function (`DR-09`), and changing it is Joe's decision | Making Borda the default |
 | 2027-01-01 | Guests see a result only on a made-up question of its own | Made-up people never sit beside a real, open decision (`CON-04`) | Filling a real question with example people |
 | 2027-01-01 | Reasons from Quick Rank are listed by question, in alphabetical order, without names | The order they were saved in could show who wrote what (`DR-06`) | Showing them beside each ranking |
+| 2027-01-01 | Organizers see aliases too. Nobody in a group is shown a real name. This replaces "Only organizers see names" above. | The owner decided. A "No" is easier to give when no one can trace it (`DR-06`). An organizer can no longer tell whose an old or test entry is, so the person has to say. | Names in one list for organizers |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

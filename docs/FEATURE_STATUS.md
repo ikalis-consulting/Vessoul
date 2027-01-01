@@ -1,6 +1,6 @@
 # Feature status
 
-What each part of VESSOUL does in this repository today. **Checked December 29, 2026.** Row 22 was added December 30.
+What each part of VESSOUL does in this repository today. **Checked December 29, 2026.** Row 22 was added December 30, and rows 4, 23 and 24 were updated January 1, 2027.
 
 | Status | Meaning |
 |---|---|
@@ -15,7 +15,7 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 1 | Community Atlas | Functional | Six pages. Saving to the real database wasn't tested here. | Keep |
 | 2 | 3D bookshelf | Functional | Six books that open and turn, drawn with CSS. Arrow keys work and reduced motion is respected. | Keep |
 | 3 | Community questions on the map | Functional | County figures, HUD's 2027 rents by town or area, ready-made questions and "Find my county". | Keep |
-| 4 | Individual ranking | Functional | Tap, keyboard and arrow buttons. One ranking each. | Keep |
+| 4 | Individual ranking | Functional | Quick Rank: five steps with picture cards that can be dragged, tapped or moved by keyboard, with undo. One ranking each. | Watch three people use it |
 | 5 | Collective ranking | Functional | One function, used by the page and the server. Needs three people. | Joe decides |
 | 6 | Decision rooms | Functional | Rank, reveal, answer, new round. | Improve |
 | 7 | Ask Arti | Unverified | Server facts, limits and seals are tested. Real answers weren't tried here. | Improve |
@@ -34,5 +34,7 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 20 | Onboarding | Partial | A clear headline, the challenge and a join form. No help for a first-time organizer. | Yes, small |
 | 21 | Garage prices decision | Functional | `/garage`: one real decision, for a group sharing one device. Nothing is saved or sent. Not tried with a real group. | Try it with three people first |
 | 22 | Home page example | Simulated | Five made-up people and three plans, in sections 03 and 04. A visitor compares a vote with the full rankings and drafts a fourth plan. Nothing is saved. | Watch new visitors use it |
+| 23 | Group Workspace | Functional | The grid, result and tools that were there before Quick Rank. Organizers start here. | Keep |
+| 24 | Insights | Functional | Seven fixed rules, no AI, shown only to people who can already see the group's rankings. The cut-offs are our guesses. | Check the cut-offs after a pilot |
 
 For each required rule, see [Conformance](CONFORMANCE.md). For problems, see [Known issues](KNOWN_ISSUES.md).

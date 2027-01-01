@@ -15,4 +15,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Quick Rank loads dragging only when it is needed. Without this, the development server finds it late and reloads the page.
+  vite: { optimizeDeps: { include: ["@dnd-kit/dom", "@dnd-kit/dom/sortable"] } },
 });

@@ -420,89 +420,25 @@ footer{padding-bottom:72px}
 /* Tablets and phones held sideways: the site name, the pages and Sign in fit on one row. */
 @media(min-width:700px) and (max-width:1040px){.acct-who{display:none}.top .in{gap:6px 8px}.top nav a{padding-inline:8px}}
 @media(min-width:700px) and (max-width:939px){.top .in{gap:6px 8px}.artim,.acct-b{padding-inline:12px}.top nav{gap:0;flex-wrap:nowrap}.top nav a{padding-inline:7px;font-size:15px;white-space:nowrap}}
-/* Phones: the Ask Arti conversation grows with the answer, up to most of the screen, so an answer can be read without a tiny scrolling window. */
-@media(max-width:699px){.appanel .alog{flex:0 0 auto;max-height:60dvh}}
-/* Ask Arti panel: roomier on desktop, question chips in an even grid, and the two sides of the conversation told apart by position and label, not color alone. */
-.appanel{width:min(460px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 90px));padding:clamp(14px,2vw,20px);border-top:6px solid var(--primary)}
-.appanel .aphead{position:sticky;top:calc(-1 * clamp(14px,2vw,20px));z-index:1;background:var(--bg);padding-block:6px;margin-block:-6px}
-#apctx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch}
-#apctx .chip{width:100%;border-radius:var(--radius);line-height:1.25;display:flex;align-items:center}
-.appanel .amsg{padding:12px 14px}.appanel .amsg.gd{border-left:5px solid var(--primary)}
-.appanel .amsg.grp{margin-left:auto;max-width:88%;background:var(--panel)}
-.appanel .amsg p{font-size:16px;line-height:1.5}
-.appanel #apf input{flex:1 1 auto;min-width:0;min-height:48px;font-size:16px}.appanel #apf .b{min-height:48px}
-.apsign{display:grid;gap:10px;justify-items:start;background:var(--panel);border:1.5px solid var(--ctl);border-radius:var(--radius);padding:14px 16px}.apsign p{margin:0;font-size:16px}.apsign .b{min-height:48px;padding-inline:22px}
-@media(max-width:699px){.appanel{padding:16px}.appanel .aphead{position:static;margin-block:0;padding-block:0}#apctx .row{grid-template-columns:repeat(2,minmax(0,1fr))}#apctx .chip{font-size:15px;padding:8px 10px}.apsign .b{width:100%;justify-content:center}}
-@media(max-width:359px){#apctx .row{grid-template-columns:1fr}}
-/* Desktop: a taller panel, so the conversation keeps a readable height under the question chips. */
-@media(min-width:700px){.appanel{max-height:min(840px,calc(100dvh - 90px))}.appanel .alog{flex:1 1 260px;min-height:min(220px,30dvh)}}
 
-/* January 1, 2027: the VESSOUL logo, fluid sizes for very small and very large screens, and quiet depth on controls.
-   New names: --lm and --lw are the logo's symbol and name, with lighter copies for dark backgrounds; --fs-* are type sizes that grow
-   past 1440px; --page is the widest a page gets; --quick and --ease time every transition (DES-06: after an action, under 400 ms). */
-:root{--lm:url("/brand/mark.png");--lw:url("/brand/word.png");
---fs-body:clamp(16px,calc(10px + .4167vw),18px);--fs-h1:clamp(32px,4.4vw,max(48px,calc(30px + 1.25vw)));--fs-h2:clamp(24px,2.6vw,max(32px,calc(20px + .83vw)));--fs-h3:clamp(20px,calc(14px + .4167vw),22px);
---page:clamp(1240px,78vw,1520px);--gap:clamp(10px,1.2vw,18px);--quick:160ms;--ease:cubic-bezier(.2,.7,.2,1);
---shadow-lift:0 6px 14px -6px color-mix(in srgb,var(--shadow-color) 28%,transparent)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lm:url("/brand/mark-dark.png");--lw:url("/brand/word-dark.png")}}
-:root[data-theme=dark],.dark{--lm:url("/brand/mark-dark.png");--lw:url("/brand/word-dark.png")}
-.brand{gap:10px}.bm,.bw{display:inline-block;flex:none;background:center/contain no-repeat}.bm{width:40px;height:34px;background-image:var(--lm)}.bw{width:116px;height:18px;background-image:var(--lw)}
-@media(max-width:419px){.brand{gap:8px}.bm{width:33px;height:28px}.bw{width:90px;height:14px}}@media(max-width:359px){.top .bw{display:none}}
-.fbrand{display:flex;align-items:center;gap:10px;margin-bottom:12px}.fbrand .bm{width:33px;height:28px}.fbrand .bw{width:90px;height:14px}
-p.opening{display:flex;align-items:center;gap:10px;min-height:34px}
-body{font-size:var(--fs-body)}h1{font-size:var(--fs-h1)}h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-h3)}.in{max-width:var(--page)}
-/* Controls answer a pointer or a press at once. */
-.b,.chip,input,textarea,select,.top nav a{transition:background-color var(--quick) var(--ease),border-color var(--quick) var(--ease),box-shadow var(--quick) var(--ease),transform var(--quick) var(--ease)}
-@media(hover:hover){.b:not([disabled],[aria-disabled=true]):hover{box-shadow:var(--shadow-lift);transform:translateY(-1px)}.b:not(.p,[disabled],[aria-disabled=true]):hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
-.chip:not([aria-pressed=true],[disabled]):hover{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--bg))}input:hover,textarea:hover,select:hover{border-color:var(--ink)}}
-.b:not([disabled],[aria-disabled=true]):active,.chip:active{transform:translateY(1px);box-shadow:none}
-.box{box-shadow:0 1px 0 var(--line)}
-/* Fictional example on the narrowest phones: four steps to a row, so every step stays 44px wide. */
-@media(max-width:359px){.steps{grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px}}
-/* Ask Arti: a new message eases in once, and the question box stays in view above a phone keyboard. */
-@keyframes amsgin{from{opacity:0;transform:translateY(6px)}}.amsg.wait{animation:amsgin 220ms var(--ease)}
-#apq,#apf{scroll-margin-block:96px}.appanel .alog{scroll-behavior:smooth;overscroll-behavior:contain}
-@media(prefers-reduced-motion:reduce){.appanel .alog{scroll-behavior:auto}}
-
-/* January 1, 2027: editorial layer. Same words, colors, font and controls; what changes is scale and rhythm.
-   Headlines are larger and tighter, sections open under an ink rule with their number as a small label, key figures are set as
-   pull figures, and labels inside cards are small capitals. Tokens only; no shadows, so depth still belongs to the books (DES-04).
-   New names: --track is the tightening on large headings, --rule the ink rule that opens a section, --kick the small-capital label. */
-:root{--track:-.028em;--rule:3px solid var(--ink);--kick:700 14px/1.3 var(--font-sans)}
-h1,h2,h3,.fig,.tally,.jnq,.featq{text-wrap:balance}h1,h2,.fig,.tally{letter-spacing:var(--track)}h3{letter-spacing:-.012em}
-main p,main li,main dd{text-wrap:pretty}
-/* Home: the opening */
-.wall:has(.hero){padding-top:clamp(28px,6vw,96px)}
-.hero .herotx h1{font-size:clamp(36px,6.6vw,max(88px,calc(30px + 3.4vw)));line-height:1.02;max-width:15ch}
-.herotx .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:clamp(12px,1.6vw,22px)}.herotx .eyebrow::before{content:"";flex:none;width:clamp(28px,4vw,56px);height:3px;background:var(--ink)}
-.hero .herotx>p:not(.eyebrow){font-size:clamp(18px,1.9vw,24px);line-height:1.4;max-width:46ch;margin-top:clamp(14px,1.8vw,24px)}.hero .herotx .row{margin-top:clamp(18px,2.4vw,32px)}
-/* Home: each numbered section opens under a rule, number above the title */
-.hh{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border-top:var(--rule);padding-top:14px;font-size:clamp(28px,4.4vw,max(56px,calc(24px + 2.2vw)));line-height:1.05}
-.hh span{font:var(--kick);letter-spacing:.14em;color:var(--ink)}
-.hs{padding-block:clamp(44px,7vw,112px)}.hsub{margin-top:clamp(12px,1.6vw,22px)}.hsub p{font-size:clamp(17px,1.7vw,22px);line-height:1.45}
-.local{margin-top:clamp(26px,3.4vw,48px)}.local li{border-left-width:6px;padding-left:clamp(14px,1.6vw,22px)}.local h3{font-size:clamp(21px,2.1vw,30px);line-height:1.12}
-.lplace{font:var(--kick);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-.local li>p>strong:first-child{display:block;font:700 clamp(30px,3.2vw,46px)/1 var(--slab);letter-spacing:var(--track);margin-bottom:8px}
-.hres h3,.hnew h3{font-size:clamp(22px,2.4vw,32px);line-height:1.12}.hend{border-top:1.5px solid var(--ink);padding-top:clamp(18px,2vw,28px)}.hend p{font-size:clamp(20px,2vw,26px)}
-.hlab>div>p:first-of-type::first-letter{float:left;font:700 3.5em/.82 var(--slab);padding:.06em .1em 0 0}
-.hlinks li{border-top:1.5px solid var(--ink)}.hlinks a{font-size:clamp(20px,1.9vw,26px)}
-.vid{padding-block:clamp(44px,7vw,112px)}.vid h2{font-size:clamp(28px,4.4vw,max(56px,calc(24px + 2.2vw)));line-height:1.05;max-width:18ch}.vid .eyebrow{font:var(--kick);letter-spacing:.14em;color:var(--ink);margin-bottom:12px}
-/* Page headers: a full-width band with a large question and, beside it, the figure set off by a rule */
-.band .in{padding-block:clamp(28px,5.4vw,84px);gap:clamp(20px,3vw,40px) clamp(28px,5vw,80px)}
-.band h1{font-size:clamp(32px,5.2vw,max(68px,calc(28px + 2.8vw)));line-height:1.03}
-.band .back{font:var(--kick);letter-spacing:.14em;text-transform:uppercase;text-decoration-thickness:2px}
-.band .in>div:last-child:not(:first-child){border-left:3px solid var(--ci);padding-left:clamp(16px,2.4vw,32px)}
-.fig{font-size:clamp(40px,4.6vw,max(64px,calc(26px + 2.6vw)));line-height:1;margin-bottom:12px}.band p{font-size:clamp(16px,1.35vw,19px)}
-@media(max-width:760px){.band .in>div:last-child:not(:first-child){border-left:0;padding-left:0;border-top:3px solid var(--ci);padding-top:16px}}
-.mapv h1{font-size:clamp(32px,5.2vw,max(68px,calc(28px + 2.8vw)));line-height:1.03}
-/* Panels and cards: an ink rule on top, small-capital labels inside */
-.box{border-top:var(--rule)}.box>h2:first-child{font-size:clamp(24px,3vw,40px)}
-.room{gap:clamp(36px,4.6vw,64px)}.room>section:not(.box)>h2{border-top:var(--rule);padding-top:14px;font-size:clamp(26px,3.6vw,48px);line-height:1.05}
-.op strong{font-size:clamp(20px,1.7vw,24px);letter-spacing:-.012em}.op dt{font:var(--kick);letter-spacing:.12em;text-transform:uppercase;margin-top:10px}.op dd{font-size:16px}
-.sum b{font-size:clamp(40px,5vw,68px);letter-spacing:var(--track)}.tally{font-size:clamp(34px,4.6vw,60px)}
-.amsg>b{letter-spacing:.12em}
-/* Footer: a colophon under a rule */
-footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
-@media(min-width:900px){footer .in{display:grid;grid-template-columns:auto minmax(0,62ch);justify-content:space-between;gap:16px 48px;align-items:start}footer .fbrand{margin:0}}
-/* Narrowest phones: the longest place name stays on one line under its book. */
-@media(max-width:359px){.pl{padding-inline:0;letter-spacing:-.03em}}
+/* ---------- Quick Rank: five steps, picture cards, and what the rankings show ---------- */
+.qmodes{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.qmodes .soft{font-size:15px}.quick{display:grid;gap:28px;min-width:0}.quick>section{min-width:0}.quick h2:focus{outline:0}.qlead{margin-top:6px}
+.qsteps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.qsteps button{width:100%;min-height:48px;padding:8px 2px 6px;text-align:left;background:none;border:0;border-top:4px solid var(--ctl);border-radius:0;color:var(--ink);font-size:15px}.qsteps b{font-family:var(--slab)}
+.qsteps button[aria-current=step]{border-top-color:var(--cm);font-weight:700}.qsteps button:disabled{color:var(--soft);border-top-color:var(--line);cursor:default}
+.qcards{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}.qcard{position:relative;display:grid;grid-template-columns:auto 132px minmax(0,1fr) 40px;gap:12px 20px;align-items:center;background:var(--panel);border:2px solid var(--ctl);border-radius:var(--radius);padding:16px}.qcard[data-a]{cursor:pointer}.qcard.on{border-color:var(--cm)}
+.still .qcard{grid-template-columns:132px minmax(0,1fr);border-color:var(--line)}
+.qnum{width:56px;height:56px;padding:0;border-radius:50%;border:2px dashed var(--soft);background:var(--bg);color:var(--ink);display:grid;place-items:center;font:700 26px/1 var(--slab)}.qnum[aria-pressed=true]{background:var(--cm);color:var(--bg);border:0}.qnum:hover{border-color:var(--ink)}
+.qart{background:var(--c);border-radius:calc(var(--radius) - 2px);display:grid;place-items:center;aspect-ratio:1;padding:10px;align-self:start}.qpic{width:100%;height:auto;display:block;overflow:visible;fill:var(--paper);stroke:var(--night);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.qtx{min-width:0}.qtx h3{font:700 22px/1.2 var(--slab)}.qtx>p{margin-top:6px}.qfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin:10px 0 0;font-size:15px;line-height:1.45}.qfacts dt{font-weight:700}.qfacts dd{margin:0;color:var(--soft)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}.qctl .b{min-width:48px;min-height:44px;padding:0;font-size:20px;line-height:1}.qcard .lnk{margin:0}.still .lnk{margin-top:4px}
+.qgrip{align-self:stretch;min-height:56px;cursor:grab;touch-action:none;border-radius:calc(var(--radius) - 2px);background:radial-gradient(circle,var(--soft) 2px,transparent 2.5px) calc(50% + 5px) 50%/10px 10px;clip-path:inset(calc(50% - 25px) 10px)}
+.qcard[data-dnd-dragging]{cursor:grabbing;border-color:var(--ink);box-shadow:var(--shadow-card);z-index:5}
+.qmore{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;font-size:15px;cursor:auto}.qmore p+p{margin-top:6px}
+.qgo{margin-top:22px}.qkeys{font-size:15px;margin-top:12px}@media(hover:none){.qkeys{display:none}}.qjoin{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:22px;padding:16px 18px;border:1.5px dashed var(--ctl);border-radius:var(--radius)}.qjoin p{flex:1 1 300px}
+.qwhy textarea{min-height:76px}.qwhy small{display:block;margin-bottom:6px}.qwhy .lab{font-weight:600;margin-bottom:8px}.qmine{list-style:decimal;margin:10px 0 0;padding-left:1.4em;font-weight:600}.qmine li+li{margin-top:4px}.quick .ask,.quick section>.box{margin-top:18px}.ask .qmine{margin-bottom:18px}
+.qpanel{margin-top:30px}.qins{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.qin{background:var(--bg);border:1.5px solid var(--line);border-top:4px solid var(--cm);border-radius:var(--radius);padding:16px 18px;min-width:0}.qin h3{font-size:20px}.qin p{margin-top:6px}
+.qnums{list-style:none;margin:10px 0 0;padding:0;font-size:15px}.qnums li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--line)}.qnums span{color:var(--soft);flex:0 1 auto;min-width:40%}.qnums b{text-align:right}
+.qpanel summary,.qall summary{min-height:44px;display:list-item;padding:10px 0;font-weight:600;cursor:pointer}.qall{margin-top:12px;border-top:1px solid var(--line)}.qall h4{margin-top:16px;font-size:16px}.qpairs{list-style:disc;margin:6px 0 0;padding-left:1.2em}.qall>p{margin-top:8px}.qtab td{white-space:nowrap}
+@media(max-width:699px){.qsteps span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.qsteps ol{gap:6px;padding-bottom:0}.qsteps button[aria-current=step] span{position:static;width:auto;height:auto;clip-path:none}.qsteps li:has([aria-current=step]){min-width:max-content}.qsteps ol{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto}
+.qcard{grid-template-columns:52px minmax(0,1fr) 32px;gap:10px 12px;padding:12px;align-items:start;grid-template-rows:auto 1fr}.qcard .qnum{width:52px;height:52px;grid-row:1}.qcard:not(.still *) .qart{grid-column:1;grid-row:2;padding:6px;width:52px}.qcard .qtx{grid-column:2;grid-row:1/span 2}.qcard .qgrip{grid-column:3;grid-row:1/span 2;clip-path:inset(calc(50% - 25px) 6px)}
+.still .qcard{grid-template-columns:76px minmax(0,1fr)}.still .qcard .qtx{grid-row:1}.still .qart{padding:8px}.qtx h3{font-size:20px}.qfacts{grid-template-columns:minmax(0,1fr)}.qfacts>div{display:grid;grid-template-columns:48px minmax(0,1fr)}.qgo .b.p{flex:1 1 auto}}

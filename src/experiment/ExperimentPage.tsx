@@ -1,12 +1,19 @@
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { optionOrder } from "@/atlas/option-order";
 import { Acceptance, Discover, Group, Rank, Share, Story } from "./before";
 import { DisagreementMap, History, MorphStudio, Rerank, AcceptAgain } from "./after";
+import { SiteTop } from "./SiteTop";
 import { begin, finishedStep, STEPS, update, type Action, type State } from "./state";
 import type { Scenario } from "./story";
 
 // “The Option Nobody Chose”: one visitor, one made-up town, ten steps.
+// The address names the step (#map), so the browser's Back and Forward buttons move between steps.
 // Answers stay in memory: AGENTS.md rules out browser storage, and nothing is sent.
+
+/** Step 1 has no name in the address. Anything else after the # is step 0, which doesn't exist. */
+const hashOf = (step: number) => (step > 1 ? STEPS[step - 1]!.toLowerCase() : "");
+const stepOf = (hash: string) => (hash ? STEPS.findIndex((_, i) => hashOf(i + 1) === hash) + 1 : 1);
 
 export type StepProps = { s: Scenario; state: State; act: Dispatch<Action> };
 
@@ -21,18 +28,7 @@ export function ExperimentPage({ scenario: s }: { scenario: Scenario }) {
   const [visit, setVisit] = useState(0);
   return (
     <div className="ng U">
-      <header className="top">
-        <div className="in">
-          <a className="brand" href="/">
-            <span className="bm" aria-hidden="true" />
-            <span className="bw" aria-hidden="true" />
-            <span className="sronly">Vessoul</span>
-          </a>
-          <a className="b ng-home" href="/">
-            <span aria-hidden="true">←</span> Bookshelf
-          </a>
-        </div>
-      </header>
+      <SiteTop />
       <Steps
         key={visit}
         s={s}
@@ -58,7 +54,33 @@ export function ExperimentPage({ scenario: s }: { scenario: Scenario }) {
 function Steps({ s, state, act, onReset }: StepProps & { onReset: () => void }) {
   const main = useRef<HTMLElement>(null);
   const shown = useRef(state.step);
+  const now = useRef(state);
+  now.current = state;
   const { step, reached } = state;
+  const navigate = useNavigate();
+  const hash = useLocation({ select: (l) => l.hash });
+  const inAddress = useRef(hash);
+  const write = useRef((_step: number, _replace: boolean) => {});
+  write.current = (to, replace) => {
+    inAddress.current = hashOf(to);
+    void navigate({
+      to: ".",
+      hash: hashOf(to),
+      replace,
+      resetScroll: false,
+      hashScrollIntoView: false,
+    });
+  };
+
+  // Back, Forward or a typed address. A step not reached yet can't open, so the address returns to the step on the page.
+  useEffect(() => {
+    inAddress.current = hash;
+    const to = stepOf(hash);
+    const { step, reached } = now.current;
+    if (to === step && hash === hashOf(to)) return;
+    if (to >= 1 && to <= reached) act({ do: "go", step: to });
+    else write.current(step, true);
+  }, [hash, act]);
 
   // Drawn only in the browser, so a random order can't differ from the server's HTML. It stays the same after a reload (DR-10).
   useEffect(() => {
@@ -78,6 +100,7 @@ function Steps({ s, state, act, onReset }: StepProps & { onReset: () => void }) 
   useEffect(() => {
     if (shown.current === step) return;
     shown.current = step;
+    if (inAddress.current !== hashOf(step)) write.current(step, false);
     main.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [step]);

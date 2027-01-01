@@ -21,7 +21,7 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 16 | 10 | 2 | 1 | 5 |
+| 34 | 17 | 9 | 2 | 1 | 5 |
 
 The strongest part is protecting answers: who can change one, and when a result can be seen. The weakest is what happens after a "No".
 
@@ -110,7 +110,7 @@ Details that could help someone misuse the site aren't written here. They go to 
 | Rule | Status | What the code does | Where |
 |---|---|---|---|
 | `A11Y-01` | ❔ Not checked | An automated scan of every page finds nothing. It still needs a person with a keyboard and a screen reader. | [`axe.ts`](../e2e/axe.ts) |
-| `A11Y-02` | 🟡 Partly | Ranking cards, the shelf and map zoom have buttons. Moving around the map needs a drag, although every place is also in a list. | [`engine.js`](../src/atlas/engine.js) |
+| `A11Y-02` | ✅ Met | Ranking cards, the shelf, and zooming and moving the map all have buttons. Tested with a keyboard. | [`engine.js`](../src/atlas/engine.js), [`app.spec.ts`](../e2e/app.spec.ts) |
 | `A11Y-03` | 🟡 Partly | No sideways page scrolling at 360 px, and Decision room buttons are at least 44 px tall. Tested. The Rank page still shows a grid on phones. | [`app.spec.ts`](../e2e/app.spec.ts) |
 | `A11Y-04` | ❔ Not checked | Moving a card is announced as text. It needs a screen reader to confirm. | [`engine.js`](../src/atlas/engine.js) |
 

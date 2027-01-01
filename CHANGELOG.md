@@ -2,6 +2,16 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: a clearer map
+
+- Choosing a county shows its name and figure right under the map on phones, where before the change was off screen.
+- The full map has one pin per place with its number of questions. Choosing it zooms in to the questions. Every pin has a 44px target, and none overlap.
+- The map can be moved with buttons as well as by dragging (`A11Y-02`).
+- Loading and "could not be loaded" messages appear inside the map and are announced to screen readers.
+- The chosen county stands out on every color. The color key sits with the map, and questions come before rents and council meetings.
+
+Addresses, permissions, ranking and data did not change.
+
 ## 2027-01-01: Quick Rank and insights
 
 ### Added

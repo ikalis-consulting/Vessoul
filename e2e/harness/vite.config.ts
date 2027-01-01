@@ -14,5 +14,6 @@ export default defineConfig({
       { find: "@", replacement: at("../../src") },
     ],
   },
+  optimizeDeps: { include: ["@dnd-kit/dom", "@dnd-kit/dom/sortable"] },
   server: { fs: { allow: [at("../..")] } },
 });

@@ -2,6 +2,22 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: Quick Rank and insights
+
+### Added
+
+- **Quick Rank** on the Rank page and in every Decision room: five steps, from reading the options to thinking again. Each option is a picture card with one sentence, who it helps, what it costs and its sources. Cards can be dragged, tapped into place, moved with arrows or placed with number keys, and moves can be undone.
+- Three optional questions after ranking: why the first choice, what worries you about the last one, and what might change your mind. The last two are new fields on a saved ranking in a Decision room, and the concern is new on a Rank board. No database change is needed.
+- A made-up question that visitors can rank to see what a result looks like. It never appears beside a real question's answers, and nothing in it is saved.
+- **What the rankings show**: seven insights worked out by fixed rules, in Quick Rank and in the Group Workspace, for people who can already see the group's rankings. See [docs/INSIGHTS.md](docs/INSIGHTS.md).
+
+### Changed
+
+- The pages that were there before are now the **Group Workspace**, one tap away. Nothing was removed from them. Organizers start there.
+- "How firm is it?" says "It wins every pair" where it used to say "Firm", because the new stability check can find that taking one ranking away would change what leads.
+
+The group's ranking rule did not change (`DR-09`).
+
 ## 2026-12-30: a shorter name and a new example
 
 - The name in the top left corner of every page is now "Vessoul". Browser tabs and shared links still say "VESSOUL Community Atlas".

@@ -39,6 +39,9 @@ use the editor.
 - Failed saves wait in `S.retry`, one per entry. `handOver` clears everything personal from the page when someone signs out.
 - `src/atlas/option-order.ts` keeps one random number per browser tab for card order. No participant content goes in browser storage.
 - `src/atlas/home-example.ts` holds the home page's opening and the made-up example that sections 03 and 04 share, used by both the server and the engine, so keep the catalog out of it. Sections 02 to 05 are in `src/atlas/home.ts`. County data loads only when needed, through `loadPlaces`.
+- Quick Rank (`src/atlas/quick-rank.js`) opens first on /rank and /decision-room; the older pages are the Group Workspace. `S.mode` picks one, and an organizer starts in the workspace. Engine tests open the workspace unless they pass `mode: "quick"`.
+- `src/atlas/insights` is pure: no saving, no server, no AI. Its `legacy` method must keep calling `groupOrder` (DR-09), and it must only be given rankings the reader was already sent. New cut-offs go in `THRESHOLDS`. See docs/INSIGHTS.md.
+- Made-up people never appear beside a real question (CON-04): Quick Rank's demonstration is a question of its own (`S.qdemo`).
 - Tests: see TESTING.md. Reproduce a page bug in `src/test/atlas-engine.test.ts` before fixing it.
 - Keep the imported atlas engine in src/atlas, mounted and disposed by the TanStack home route, to preserve the supplied interface.
 - Store participant content in Lovable Cloud shared collections; never persist it in browser storage.

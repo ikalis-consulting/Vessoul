@@ -22,5 +22,10 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2026-12-29 | Extend `roadmap.md`; don't add `ROADMAP.md` | The two names are the same file on Mac and Windows | Two roadmaps |
 | 2026-12-29 | Only signed-in or invited people can ask Arti | Protects the owner's AI costs | Open to guests |
 | 2026-12-31 | Invited people keep Arti, with one shared daily total per invite link | One link can be used to join many times, so the total caps the cost | Sign-in only |
+| 2027-01-01 | Quick Rank opens first, and the earlier pages stay as the Group Workspace | One question at a time is easier for a first visit. Groups that use the grid lose nothing. | Replacing the grid |
+| 2027-01-01 | dnd-kit's plain-page version (`@dnd-kit/dom`) for dragging, loaded only on the ranking step | The atlas engine draws pages from text, so the React version would need a second React tree inside it. The plain version works on the same cards. | Writing our own dragging; `@dnd-kit/core` |
+| 2027-01-01 | The insights engine calls `groupOrder` for the current method, and normalized Borda is a second choice for comparison only | The order of real decisions must come from one function (`DR-09`), and changing it is Joe's decision | Making Borda the default |
+| 2027-01-01 | Guests see a result only on a made-up question of its own | Made-up people never sit beside a real, open decision (`CON-04`) | Filling a real question with example people |
+| 2027-01-01 | Reasons from Quick Rank are listed by question, in alphabetical order, without names | The order they were saved in could show who wrote what (`DR-06`) | Showing them beside each ranking |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

@@ -59,10 +59,21 @@ Together they lead to a fourth: **what could we create that nobody originally pr
 | --- | --- |
 | **Living Bookshelf** | Open a place like a book and explore its questions |
 | **Map** | See local figures and pick a question |
-| **Independent ranking** | Set your own order before you see anyone else's |
+| **Quick Rank** | Put picture cards in your own order, one step at a time |
+| **Group Workspace** | See the whole group at once: the spreadsheet grid, the result and the tools |
 | **Decision room** | See the group's order and say what you can live with |
 | **Ask Arti** | Get the method explained by an AI guide |
 | **Morphs** | Combine plans to meet more people's needs |
+
+### Quick Rank
+
+**01 Understand → 02 Rank → 03 Explain → 04 Discover → 05 Reconsider**
+
+[![Quick Rank, step 2: three picture cards about sharing a waterfront. Each says what the option does, who it helps and what it costs. Two have a place, and the third is still waiting for one.](docs/images/quick-rank.jpg)](https://ikalis.site/decision-room)
+
+Drag a card, tap its circle, use the arrows, or press a number key. Undo takes back the last move. Then say why, if you like: what put your favorite first, what worries you about your last choice, and what might change your mind.
+
+Other people's rankings stay hidden until the organizer shows the result. You can try it without signing in, and there is a made-up question that shows what a result looks like. To save a real ranking, join or sign in first.
 
 Arti and Morphs are built, but their real AI answers haven't been checked yet. **VVorld**, the story world, is on [vessoul.ai](https://vessoul.ai) and not in this app.
 
@@ -103,6 +114,22 @@ That points to a **fourth option**: keep the meters until 10 pm, and give reside
 | **Protect the absent** | A missing answer is shown as missing. It is never a yes. |
 | **One answer, one plan** | If the plan changes, everyone is asked again. |
 | **Keep decisions human** | AI can explain and draft. It never ranks, votes or picks a side. |
+
+### What the rankings show
+
+Once a result is showing, the Atlas points at what is worth talking about. These are fixed rules, not AI: the same rankings always give the same answer.
+
+| Insight | It appears when |
+| --- | --- |
+| **Hidden compromise** | Most people put an option in their top two, but few put it first |
+| **Divided preferences** | An option is a favorite for some and the last choice for others |
+| **Unstable result** | Taking away one person's ranking changes what leads |
+| **Ranking conflict** | The leader loses when compared with one other option |
+| **Unresolved objection** | At least one person said they can't live with the result |
+| **Acceptance gap** | An option leads, but fewer than half have said they can live with it |
+| **Missing perspectives** | Someone the group expected hasn't ranked |
+
+Each one shows its numbers, how it was worked out, what it doesn't prove, and a question to ask next. This is an experimental Community Atlas method, separate from VESSOUL's own methodology. See [every calculation and cut-off](docs/INSIGHTS.md).
 
 Read the full [rules](docs/RULES.md), or see [where an average can mislead you](docs/METHOD.md#four-things-an-average-can-hide).
 
@@ -164,10 +191,11 @@ Progress means the same people, asked about a better plan, and more of them sayi
 
 | Works today | Still to do |
 | --- | --- |
-| Private ranking, then a shared result | A first test with a real group |
+| Private ranking with Quick Rank, then a shared result | A first test with a real group |
 | "Can you live with it?" for one exact plan | A check of Arti's real answers |
 | Invite links that need no email | A written reply to each objection |
 | Aliases in place of other people's names | The full history of earlier rounds |
+| Seven insights worked out by fixed rules | Cut-offs tested against real groups |
 
 "Works" means automated tests cover it, not that a real group has tried it. See [feature status](docs/FEATURE_STATUS.md) and [known issues](docs/KNOWN_ISSUES.md).
 
@@ -187,7 +215,7 @@ Open the address it prints and go to `/example`, which works without a database.
 | To… | Read |
 | --- | --- |
 | Run it with a real group | [Pilot guide](docs/PILOT.md) |
-| Understand the code | [Architecture](docs/ARCHITECTURE.md) and [testing](TESTING.md) |
+| Understand the code | [Architecture](docs/ARCHITECTURE.md), [insights engine](docs/INSIGHTS.md) and [testing](TESTING.md) |
 | Suggest or make a change | [Contributing](CONTRIBUTING.md) and [design](DESIGN.md) |
 | Report a security problem | [Security](SECURITY.md). Please don't open a public issue. |
 

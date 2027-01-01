@@ -153,9 +153,27 @@ export function createHome({ S, render }: Deps) {
     if (e) e.textContent = text;
   };
   return {
-    hero,
+    hero: () => hero(st().order),
     below: () => below(st()),
     actions: {
+      /* Moves one plan up or down in the lifeguard's ranking. The other four people never change. */
+      hmove(v: string) {
+        const s = st(),
+          [i, d] = v.split(":").map(Number) as [number, number],
+          j = i + d;
+        if (!(i in s.order) || !(j in s.order)) return;
+        const order = [...s.order];
+        [order[i], order[j]] = [order[j]!, order[i]!];
+        s.order = order;
+        s.asked = false;
+        render();
+        const at = (dir: number) =>
+          document.querySelector<HTMLButtonElement>(`[data-a="hmove"][data-v="${j}:${dir}"]:not(:disabled)`);
+        (at(d) ?? at(-d))?.focus({ preventScroll: true });
+        say(
+          `${label(order[j]!)} is now number ${j + 1} for the lifeguard. ${document.querySelector("#hxr h3")?.textContent ?? ""}.`,
+        );
+      },
       hmore() {
         st().page++;
         render();

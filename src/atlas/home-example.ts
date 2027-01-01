@@ -87,5 +87,17 @@ export const piece = (id: string) =>
 /* ---------- the opening ---------- */
 export const TAG = '<p class="exb">Simulated example. Made-up people.</p>';
 
-export const hero = () =>
-  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>`;
+/** The example beside the headline: five made-up people, three plans, and one ranking the visitor can change. */
+export const preview = (order: Plan[]) => {
+  const { people, group, leader, without } = collective(order);
+  const tied = group.filter((g) => g.place === 1);
+  const head =
+    tied.length > 1
+      ? `A tie: ${tied.map((g) => `“${label(g.id)}”`).join(" and ")}`
+      : `“${label(leader.id)}” leads the group’s order`;
+  return `<div class="heroex" role="group" aria-labelledby="hxt">${TAG}<h2 id="hxt">The town pool is leaking. Five people rank three plans.</h2><ul class="hxp">${people.map((p) => `<li>${piece(p.id)}<span>${p.who}</span><small>1st: ${label(p.order[0]!)}</small></li>`).join("")}</ul><h3 id="hxl">Change the lifeguard’s ranking</h3><ol class="hxo" aria-labelledby="hxl">${order.map((id, i) => `<li><b>${i + 1}</b><span>${label(id)}<small>Helps ${PLANS[id].h}, costs ${PLANS[id].c}</small></span><button class="b" data-a="hmove" data-v="${i}:-1" aria-label="Move ${label(id)} up"${i ? "" : " disabled"}>↑</button><button class="b" data-a="hmove" data-v="${i}:1" aria-label="Move ${label(id)} down"${i < order.length - 1 ? "" : " disabled"}>↓</button></li>`).join("")}</ol><div class="hxr" id="hxr"><h3>${head}</h3><ol class="bars">${group.map((g) => `<li><b>${g.place}</b><div class="t"><span>${label(g.id)}</span><span>average place ${g.avg.toFixed(1)}</span></div><i style="width:${Math.max(3, ((3 - g.avg) / 2) * 100)}%"></i></li>`).join("")}</ol><p>${without} of ${people.length} people did not get their first choice. The order does not say who can live with it.</p></div></div>`;
+};
+
+export const hero = (order: Plan[] = newHome().order) =>
+
+  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>${preview(order)}`;

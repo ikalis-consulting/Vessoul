@@ -49,6 +49,7 @@ test("the map draws its counties and offers local questions", async ({ page }) =
   await page.goto("/map");
   await expect(page.locator("#svg .cty")).not.toHaveCount(0);
   await expect(page.locator("#info")).toContainText("Questions that fit");
+  await page.getByRole("tab", { name: "Ideas" }).click();
   await page.locator('[data-a="lquse"]').first().click();
   await expect(page.locator("#f-q")).not.toHaveValue("");
   await expect(page.locator("#f-c")).not.toHaveValue("");
@@ -64,6 +65,7 @@ for (const size of SIZES)
       // A map pin covers the middle of the county, so the click is sent to the county itself.
       await page.locator('#svg .cty[data-v="23031"]').dispatchEvent("click");
       await expect(page.locator(".lq-rent h3")).toContainText("York County");
+      await page.getByRole("tab", { name: "Rents" }).click();
       // Chosen by keyboard, in the better menu that replaces the plain one.
       await expect(page.locator("button#lqr-t")).toBeVisible();
       await biddeford.focus();
@@ -536,6 +538,8 @@ for (const width of MAP_WIDTHS)
           ].filter((e) => {
             // The plain menus behind the better ones are hidden from everyone.
             if (e.matches("select") && e.closest("[hidden], [aria-hidden=true]")) return false;
+            // Buttons in a closed tab are measured with that tab open, in the tabs test below.
+            if (!e.getClientRects().length) return false;
             const b = e.getBoundingClientRect();
             return b.height < 43.5 || b.width < 43.5;
           });
@@ -635,3 +639,74 @@ test("the map's plain menus still work if the better ones cannot load", async ({
   await county.selectOption({ value: "42133" });
   await expect(page.locator("#card h2")).toHaveText("York County, Pennsylvania");
 });
+
+for (const size of SIZES)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`the map's county details are in tabs, ${size.width}px, ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/map");
+      const tab = (name: string) => page.getByRole("tab", { name });
+      await expect(page.getByRole("tab")).toHaveText(["Questions", "Ideas", "Rents", "Meetings"]);
+      await expect(page.locator(".iq")).toBeVisible();
+      await expect(page.locator(".lq-rent")).toBeHidden();
+      for (const t of await page.getByRole("tab").all()) {
+        await t.click();
+        await expect(t).toHaveAttribute("aria-selected", "true");
+        for (const b of [
+          t,
+          ...(await page.locator(".mt-p button:visible, .mt-p summary:visible").all()),
+        ])
+          expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+      }
+      // Arrow keys move between tabs, and go around at the ends.
+      await tab("Questions").click();
+      await page.keyboard.press("ArrowLeft");
+      await expect(tab("Meetings")).toBeFocused();
+      await expect(page.locator(".lq-meet")).toBeVisible();
+      await page.keyboard.press("ArrowLeft");
+      await expect(tab("Rents")).toBeFocused();
+      await expect(page.locator(".lq-rent")).toBeVisible();
+      await expectAccessible(page);
+      // Another county keeps the tab, and has no tab for a part it lacks.
+      await page.locator('#svg .cty[data-v="42133"]').dispatchEvent("click");
+      await expect(page.locator("#card h2")).toHaveText("York County, Pennsylvania");
+      await expect(tab("Rents")).toHaveAttribute("aria-selected", "true");
+      await expect(tab("Meetings")).toHaveCount(0);
+    });
+
+for (const [width, height] of [
+  [768, 1024],
+  [1024, 768],
+  [1440, 900],
+] as const)
+  test(`the opening fits about one screen, with no cover on top of another, ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator("#h05")).toBeVisible();
+    const r = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const parts = [
+        ...document.querySelectorAll(".hero-cover-art, .hero-cover-place, .hero-book"),
+      ];
+      const hits = parts.flatMap((a, i) =>
+        parts.slice(0, i).filter((b) => {
+          if (a.parentElement === b.parentElement) return false;
+          const [p, q] = [box(a), box(b)];
+          return (
+            p.left < q.right - 1 &&
+            q.left < p.right - 1 &&
+            p.top < q.bottom - 1 &&
+            q.top < p.bottom - 1
+          );
+        }),
+      );
+      return { hits: hits.length, tall: box(document.querySelector(".hero")!).height };
+    });
+    expect(r.hits).toBe(0);
+    expect(r.tall).toBeLessThan(1040);
+  });

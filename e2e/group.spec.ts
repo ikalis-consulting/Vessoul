@@ -141,3 +141,37 @@ test.describe("on a phone", () => {
     await page.screenshot({ path: test.info().outputPath("rank-phone.png"), fullPage: true });
   });
 });
+
+for (const width of [390, 1440])
+  test(`a question someone wrote has its own map marker that opens it, ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() =>
+      (window as unknown as Harness).atlas.add("questions", "ferry", "Ana", {
+        q: "How should the ferry run in winter?",
+        o: ["Daily", "Weekdays", "Weekends"],
+        f: "23005",
+      }),
+    );
+    await as(page, "Ana", "/map");
+    const marker = page.locator('#svg .pin[data-v="u-ferry"]');
+    await expect(marker).toHaveAttribute("aria-label", "Community question in Cumberland");
+    await expect(page.getByRole("button", { name: "Maine, 5 questions" })).toBeVisible();
+    for (const place of ["all", "ME"]) {
+      await page.locator(`button[data-a="zoom"][data-v="${place}"]`).click();
+      const gap = await page.evaluate(() => {
+        const at = [...document.querySelectorAll("#svg .pin circle:first-child")].map((e) => {
+          const b = e.getBoundingClientRect();
+          return [b.x + b.width / 2, b.y + b.height / 2, b.width] as const;
+        });
+        return Math.min(
+          ...at.flatMap((a, i) => at.slice(0, i).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))),
+          ...at.map((a) => a[2]),
+        );
+      });
+      expect(gap, place).toBeGreaterThan(43.5);
+    }
+    await marker.click();
+    await expect(page.locator("#main")).toContainText("How should the ferry run in winter?");
+  });

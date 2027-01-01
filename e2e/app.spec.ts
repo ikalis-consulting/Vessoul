@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { expectAccessible } from "./axe";
 
 const PAGES = ["/", "/map", "/rank", "/decision-room", "/results", "/example"];
@@ -436,4 +436,133 @@ test("a Quick Rank card can be dragged, and Undo puts it back", async ({ page })
   await expect(page.locator("#hlive")).toContainText("Your order: 1, ");
   await page.locator('[data-a="qkundo"]').click();
   await expect.poll(order).toEqual(before);
+});
+
+const MAP_WIDTHS = [360, 390, 768, 1024, 1440];
+const mapReady = async (page: Page) => {
+  await page.goto("/map");
+  await expect(page.locator("#svg .cty")).not.toHaveCount(0);
+};
+
+for (const width of [360, 390])
+  test(`choosing a county on a phone shows its name without scrolling, ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await mapReady(page);
+    await page.locator("#svg").evaluate((e) => e.scrollIntoView({ block: "start" }));
+    const before = await page.evaluate(() => scrollY);
+    await page.locator('#svg .cty[data-v="23005"]').dispatchEvent("click");
+    const name = page.getByRole("heading", { name: "Cumberland County, Maine" });
+    await expect(name).toBeInViewport({ ratio: 1 });
+    // The map's land spills past its box, and must not cover the county card.
+    expect(
+      await name.evaluate((h) => {
+        const b = h.getBoundingClientRect();
+        return [0.02, 0.25, 0.5].every((x) =>
+          h.contains(document.elementFromPoint(b.x + b.width * x, b.y + b.height / 2)),
+        );
+      }),
+    ).toBe(true);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await expect(page.locator("#maplive")).toContainText("Cumberland County, Maine");
+  });
+
+test("a map that cannot load says so inside the map, and Try again works", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  let broken = true;
+  await page.route(/geo\.json/, (r) => (broken ? r.abort() : r.continue()));
+  await page.goto("/map");
+  const again = page.locator("#mapbox").getByRole("button", { name: "Try again" });
+  await expect(again).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#maplive")).toContainText("could not be loaded");
+  await expectAccessible(page);
+  await expect(page.locator("#mapbox")).not.toContainText("reload the page");
+  await again.click();
+  await expect(page.locator("#mapbox")).toContainText("reload the page");
+  broken = false;
+  await again.click();
+  await expect(page.locator("#svg .cty")).not.toHaveCount(0);
+  await expect(page.locator("#mapbox")).toBeFocused();
+});
+
+test("a place chosen while the map is loading still shows its county", async ({ page }) => {
+  let go = () => {};
+  const wait = new Promise<void>((done) => (go = done));
+  await page.route(/geo\.json/, async (r) => {
+    await wait;
+    await r.continue();
+  });
+  await page.goto("/map");
+  await expect(page.locator("#mapbox")).toContainText("Loading the map");
+  await page.getByRole("button", { name: "Maine", exact: true }).click();
+  go();
+  await expect(page.getByRole("heading", { level: 2, name: /County, Maine/ })).toBeVisible();
+});
+
+for (const width of MAP_WIDTHS)
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`map pins and buttons are 44px and never overlap, ${width}px, ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme });
+      await mapReady(page);
+      for (const place of ["all", "ME", "MA", "NJ", "PA", "DC"]) {
+        await page.locator(`button[data-a="zoom"][data-v="${place}"]`).click();
+        await expect(page.locator("#svg .pin")).toHaveCount(place === "all" ? 5 : 4);
+        const r = await page.evaluate(() => {
+          const pins = [...document.querySelectorAll("#svg .pin")].map((e) =>
+            e.querySelector("circle")!.getBoundingClientRect(),
+          );
+          const map = document.querySelector("#svg")!.getBoundingClientRect();
+          const mid = (b: DOMRect) => [b.x + b.width / 2, b.y + b.height / 2] as const;
+          const gaps = pins.flatMap((a, i) =>
+            pins.slice(0, i).map((b) => Math.hypot(mid(a)[0] - mid(b)[0], mid(a)[1] - mid(b)[1])),
+          );
+          const small = [
+            ...document.querySelectorAll(".mapv button, .mapv select, .mapv summary"),
+          ].filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.height < 43.5 || b.width < 43.5;
+          });
+          return {
+            size: Math.min(...pins.map((p) => p.width)),
+            gap: Math.min(...gaps),
+            outside: pins.filter(
+              (p) =>
+                p.left < map.left - 1 ||
+                p.right > map.right + 1 ||
+                p.top < map.top - 1 ||
+                p.bottom > map.bottom + 1,
+            ).length,
+            small: small.map((e) => e.textContent),
+            wide: document.documentElement.scrollWidth - innerWidth,
+          };
+        });
+        expect(r.size, place).toBeGreaterThan(43.5);
+        expect(r.gap, place).toBeGreaterThan(43.5);
+        expect(r.outside, place).toBe(0);
+        expect(r.small, place).toEqual([]);
+        expect(r.wide, place).toBeLessThanOrEqual(0);
+      }
+      await expectAccessible(page);
+    });
+
+test("the map can be moved and zoomed with only the keyboard", async ({ page }) => {
+  await mapReady(page);
+  const at = () => page.locator("#svg > g").getAttribute("transform");
+  const start = await at();
+  await page.getByRole("button", { name: "Move map left" }).focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(at).not.toBe(start);
+  await page.getByRole("button", { name: "Reset map" }).focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(at).toBe(start);
+  await page.getByRole("button", { name: "Maine, 4 questions" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Maine", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: /Working waterfront, Biddeford/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/decision-room/);
 });

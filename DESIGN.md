@@ -229,6 +229,8 @@ Design for a 360px phone first, then 768px, then 1240px.
 
 Depth belongs to the books. Everything else is flat, separated by panels and dividers. Never raise one option above another.
 
+One exception, approved by IK on January 1, 2027: the Map page has flat cut-paper layers. The land and its county panels repeat their own shape a few pixels down and to the right, in one flat color with no blur. It is used nowhere else, and never on an option.
+
 ## Shapes
 
 Use `sm` for buttons and fields, `md` for notes, `lg` for panels and options, and `full` for choice chips.
@@ -351,9 +353,4 @@ Not checked against this file yet: the Google sign-in button keeps Google's own 
 - Dec 29 2026: `.myord` (ranked order list with 44px up and down buttons) and `.artinote` (14px note beside Arti's question box) added; both use existing tokens (`--ctl`, `--panel`, `--slab`).
 - Dec 29 2026: Arti waiting state: `.amsg.wait` (78px minimum, the height of a one-line answer, so the page does not jump), `.awaitp` in `--soft`, `.b[aria-disabled=true]` matching `.b[disabled]`, and `.sronly` for a screen-reader status line. Text only, no motion. Arti's bubbles are headed "Arti · AI".
 - Jan 1 2027: editorial layer, at the end of `src/styles.css`. Same colors, font, words and controls. Large headings are tighter (`--track`) and bigger on wide screens; each home section and each Decision room step opens under an ink rule (`--rule`) with its number as a small label above the title; the figure in a page header and in "Explore a real disagreement" is set as a pull figure; labels inside cards ("Helps", "Costs", the place) are small capitals (`--kick`); panels carry an ink rule on top; the footer sits under a rule with the logo left and the note right from 900px. No shadows or motion were added. Checked at 320, 390, 768, 1440 and 1920 wide, light and dark.
-
-- Jan 1 2027: Decision Review adds stacked recorded versions, anonymous conditions, append-only written owner responses and revision drafts using existing tokens. Earlier wording without a snapshot is explicitly not recorded. No result, option or participant answer is changed automatically.
-
-- Jan 1 2027: Quick Rank and Decision Review presentation moved into reusable React views over the existing Atlas action hooks. Ranking order, saving, permissions and reveal rules are unchanged. The decision-tree mockup's branch, wait and outcome nodes are not implemented.
-
-- Jan 1 2027: Mobile home opening keeps one functional bookshelf: the duplicate hero cover ring is hidden below 700px, the open book uses tighter token-based spacing, and both hero actions are full-width 48px targets. Desktop cover selection and all book content are unchanged.
+- Jan 1 2027: map page. The chosen county's name and figure sit in a card (`#card`) under the map up to 860px and at the top of the side panel above that. The full map has one 44px pin per place (`PLACE_PINS`) with its number of questions; zoomed in, each question has its own pin with a 44px target. The chosen county has an ink line inside a wider page-color line, so one of the two stands out on every map color. Move buttons sit beside the zoom buttons. Loading and error messages are inside the map. `--under` is the flat paper edge, mixed from `--foreground` and `--sea` (`--night` in dark). Checked at 360, 390, 768, 1024 and 1440 wide, light and dark.

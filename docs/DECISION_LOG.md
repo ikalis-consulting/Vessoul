@@ -22,5 +22,6 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2026-12-29 | Extend `roadmap.md`; don't add `ROADMAP.md` | The two names are the same file on Mac and Windows | Two roadmaps |
 | 2026-12-29 | Only signed-in or invited people can ask Arti | Protects the owner's AI costs | Open to guests |
 | 2026-12-31 | Invited people keep Arti, with one shared daily total per invite link | One link can be used to join many times, so the total caps the cost | Sign-in only |
+| 2027-01-01 | Arti reasons harder before answering; answers stay within 300 tokens | Deeper answers were wanted, and the owner accepted the higher cost per answer | Longer answers |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

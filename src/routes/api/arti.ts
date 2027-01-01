@@ -3,7 +3,7 @@ import { z } from 'zod';
 import Anthropic from '@anthropic-ai/sdk';
 import { artiProtocol, artiAskProtocol } from '@/atlas/arti-protocol';
 import { artiPlace, artiFacts, hiddenReply } from '@/atlas/arti-facts';
-import { ARTI_LIMITS, ARTI_TEXT } from '@/atlas/arti-limits';
+import { ARTI_LIMITS, ARTI_TEXT, fitAnswer } from '@/atlas/arti-limits';
 import { buildView } from '@/atlas/view';
 import { checkedSeal, sealReply, SEAL_MARK } from '@/lib/arti-seal.server';
 
@@ -15,8 +15,16 @@ function withDetails(facts:string,messages:Turn[]):Turn[]{
 }
 const reply=(status:number,body:Record<string,unknown>,cookies:string[]=[])=>{const h=new Headers({'Content-Type':'application/json','Cache-Control':'no-store'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(JSON.stringify(body),{status,headers:h})};
 const OFF='Arti is unavailable. Try again later.';
-// The model's own working-out counts toward the answer limit, so the real room for words is about half of it.
-const LENGTH='\nYour answer is cut off after about 100 words, and a table uses that space twice as fast. Finish your last sentence inside that limit. If something will not fit, give the most useful part and offer the rest as a follow-up question.';
+// Arti's working-out has its own room (thinkingTokens), so the whole answer limit is left for words. The server still cuts an answer that runs past it.
+const LENGTH='\nKeep your answer under 170 words; a table uses that space twice as fast. Finish your last sentence inside that limit. If something will not fit, give the most useful part and offer the rest as a follow-up question.';
+// How to reason. It changes the depth of an answer, never the rules above it.
+const DEPTH=`\nBefore you answer, work through the decision details carefully and privately:
+- For each plan, who gains, who pays, and what it leaves unsolved.
+- Where two needs truly conflict, and where they only seem to because of wording or a missing fact.
+- Which roles, costs, dates or facts the details do not hold, and who could supply them.
+- What a stated objection or condition is really asking for, and the smallest change that would meet it.
+- What follows from the facts that nobody has said yet, such as a cost that lands on a role not at the table.
+Then give only the one or two points that matter most for what was asked, each with its reason and the fact it rests on. Prefer a specific point about this decision to a general one that fits any decision. Say plainly when a point is your reading and not something the details state. This reasoning never lets you rank the plans, recommend one, predict a winner or hint at a hidden result.`;
 const CUT='\n\n(This answer reached its length limit. Ask Arti to continue.)';
 const body=z.object({mode:z.enum(['guide','ask']).default('guide'),at:artiPlace,human:z.string().max(4000).optional(),messages:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().min(1).max(6000),seal:z.string().regex(/^[0-9a-f]{64}$/).optional()})).min(1).max(41)});
 
@@ -57,9 +65,9 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
    const hidden=hiddenReply(view,at,asked);
    if(hidden){const h=new Headers({'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Arti-Left':String(left)});for(const c of cookies)h.append('Set-Cookie',c);return new Response(hidden+SEAL_MARK+await sealReply(secret,a.sealId,mode,before,asked,hidden),{headers:h})}
    const client=new Anthropic({apiKey,timeout:60_000,maxRetries:1});
-   const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens,thinking:{type:'adaptive'},output_config:{effort:'low'},system:`${mode==='ask'?artiAskProtocol:artiProtocol}${LENGTH}`,messages:withDetails(artiFacts(view,at),turns)});
+   const stream=client.messages.stream({model:'claude-sonnet-5-6',max_tokens:ARTI_LIMITS.answerTokens+ARTI_LIMITS.thinkingTokens,thinking:{type:'adaptive'},output_config:{effort:ARTI_LIMITS.effort},system:`${mode==='ask'?artiAskProtocol:artiProtocol}${DEPTH}${LENGTH}`,messages:withDetails(artiFacts(view,at),turns)});
    const encoder=new TextEncoder(),who=a;
-   const out=new ReadableStream<Uint8Array>({async start(controller){let text='';try{for await(const event of stream){if(event.type==='content_block_delta'&&event.delta.type==='text_delta'){const t=event.delta.text.replaceAll(SEAL_MARK,'');text+=t;controller.enqueue(encoder.encode(t))}
+   const out=new ReadableStream<Uint8Array>({async start(controller){let text='';try{for await(const event of stream){if(event.type==='content_block_delta'&&event.delta.type==='text_delta'){const f=fitAnswer(text,event.delta.text.replaceAll(SEAL_MARK,''));text+=f.add;controller.enqueue(encoder.encode(f.add));if(f.cut){text+=CUT;controller.enqueue(encoder.encode(CUT));stream.abort();break}}
      // An answer that ran into the length limit says so, instead of stopping mid-sentence without a word.
      else if(event.type==='message_delta'&&event.delta.stop_reason==='max_tokens'&&text.trim()){text+=CUT;controller.enqueue(encoder.encode(CUT))}}
     // Only a complete answer is sealed and counted.

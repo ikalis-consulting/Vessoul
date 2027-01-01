@@ -2,6 +2,11 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: better menus on the map
+
+- The county and town menus can be searched: type a few letters instead of scrolling through 119 counties. The closed county menu names the state too, because ten county names are in more than one state.
+- The map's three menus now look the same on every device, in light and dark. They are built with React Aria and load only on the map. If they cannot load, the browser's own menus stay.
+
 ## 2027-01-01: a new home page video
 
 - The video on the home page is now "Every town has a Dee", 45 seconds. The words beside it and its opening picture match. The file is in `public/video`.

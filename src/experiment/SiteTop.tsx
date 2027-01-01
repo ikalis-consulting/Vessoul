@@ -8,6 +8,7 @@ export const PAGES = [
   ["/decision-room", "Decision room"],
   ["/results", "Results"],
   ["/experiment/common-ground", "Experiment"],
+  ["/studio", "Studio"],
 ] as const;
 const HERE = "/experiment/common-ground";
 

@@ -18,7 +18,11 @@ export default defineConfig({
     launchOptions: existsSync(installed) ? { executablePath: installed } : {},
   },
   projects: [
-    { name: "app", testMatch: ["app.spec.ts", "experiment.spec.ts"], use: { baseURL: APP } },
+    {
+      name: "app",
+      testMatch: ["app.spec.ts", "experiment.spec.ts", "studio.spec.ts"],
+      use: { baseURL: APP },
+    },
     { name: "group", testMatch: "group.spec.ts", use: { baseURL: HARNESS } },
   ],
   webServer: [

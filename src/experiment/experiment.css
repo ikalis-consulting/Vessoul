@@ -934,6 +934,7 @@
 }
 .ng-copy {
   display: grid;
+  justify-items: start;
   gap: 8px;
 }
 .ng summary {

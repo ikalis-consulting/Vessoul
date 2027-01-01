@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { expectAccessible } from "./axe";
 
@@ -149,6 +150,12 @@ for (const width of [360, 375, 768, 1440])
         await expect(page.locator(".ng-copy pre")).toContainText("Ranking 3:");
         await expectAccessible(page);
 
+        const saving = page.waitForEvent("download");
+        await tap(page, "Download it");
+        const saved = await saving;
+        expect(saved.suggestedFilename()).toBe("the-option-nobody-chose.txt");
+        expect(readFileSync(await saved.path(), "utf8")).toContain("Parking");
+
         expect(
           await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
         ).not.toContain("Parking");
@@ -262,7 +269,7 @@ test("an address for a step that isn't open yet starts at the story", async ({ p
   await expect(page).toHaveURL(/\/experiment\/common-ground$/);
 });
 
-for (const width of [360, 700, 1440])
+for (const width of [360, 1100, 1440])
   test(`the map and every menu lead to the experiment and back, ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const wide = () =>
@@ -272,7 +279,7 @@ for (const width of [360, 700, 1440])
     // Until the page has taken over, the Menu button does nothing, so press it until it opens.
     const menu = async () => {
       const button = page.getByRole("button", { name: "Menu", exact: true });
-      if (width >= 700) return;
+      if (width >= 1100) return;
       await expect(async () => {
         if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
         await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 500 });

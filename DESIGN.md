@@ -337,6 +337,8 @@ Ordinary controls (links, buttons, chips, fields) change color, border and shado
 
 The app's stylesheet is `src/styles.css`. The theme's own variables (`--background`, `--primary` and the rest) are at the top. The atlas's shorter names below are made from them, so changing the theme changes everything. Components use a variable, never the hex value.
 
+Decision Studio is the exception. The first block of `src/studio/studio.css` gives the same variables green, ivory and amber values on its own pages.
+
 | Token | CSS variable |
 | --- | --- |
 | `surface` | `--bg` |

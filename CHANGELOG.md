@@ -2,12 +2,25 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-01: the experiment is in the menu and on the map page
+## 2027-01-01: the experiment and Decision Studio are in the menu
 
-- Every page's menu has a new item, Experiment, which opens "The Option Nobody Chose". The map page shows it as a button beside Biddeford's garage prices, labeled as a made-up town. It isn't a pin, because the pins are real places (`CON-04`).
+- The menu has two new items: Experiment, which opens "The Option Nobody Chose", and Studio, which opens Decision Studio. With seven items, it folds behind a Menu button on tablets as well as phones, up to 1099 px wide.
+- The map page shows it as a button beside Biddeford's garage prices, labeled as a made-up town. It isn't a pin, because the pins are real places (`CON-04`).
 - The experiment has the same menu as the other pages. Before, it had only a link to the bookshelf.
 - The browser's Back and Forward buttons move between the experiment's steps and keep the answers. Before, Back left the page.
 - `/experiment` opens the experiment. Before, it said "not found".
+- The last step can download the decision record as a text file.
+
+## 2027-01-01: Decision Studio for organizers
+
+- New pages: a workspace at `/studio`, a decision builder at `/studio/new`, a dashboard at `/dashboard/:id` and a report at `/report/:id`. See [Decision Studio](docs/STUDIO.md).
+- It is for trying out. It holds three made-up examples, and decisions written in one browser with test answers. Nobody can be invited, and nothing is sent.
+- The dashboard asks what would need to change for more people to accept a plan. Every number is worked out from the answers.
+- The group order says "unavailable" until Joe's approved method is connected. No other method takes its place.
+- The report prints, saves as a PDF from the print window, and downloads as CSV or a web page.
+- These pages use forest green, ivory and amber. The rest of the site keeps its theme.
+
+No other page, address, permission, ranking rule or data changed.
 
 ## 2027-01-01: an experiment, "The Option Nobody Chose"
 

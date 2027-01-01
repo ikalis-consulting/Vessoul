@@ -38,7 +38,30 @@ export function artiMessage(error:unknown):string{
 // Bot protection: Cloudflare Turnstile, which shows nothing unless the visit looks suspicious.
 type Turnstile={render:(el:HTMLElement,o:Record<string,unknown>)=>string;remove:(id:string)=>void};
 let loading:Promise<Turnstile>|null=null;
-const turnstile=()=>loading??=new Promise<Turnstile>((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{const t=(window as unknown as {turnstile?:Turnstile}).turnstile;if(t)ok(t);else no(new ArtiError('human'))};s.onerror=()=>{loading=null;no(new ArtiError('human'))};document.head.appendChild(s)});
+function turnstile():Promise<Turnstile>{
+ if(loading)return loading;
+ const script=document.createElement('script');
+ const pending=new Promise<Turnstile>((resolve,reject)=>{
+  const fail=()=>{clearTimeout(timer);reject(new ArtiError('human'))};
+  const timer=setTimeout(fail,30_000);
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async=true;
+  script.onload=()=>{
+   const api=(window as unknown as {turnstile?:Turnstile}).turnstile;
+   if(typeof api?.render!=='function')return fail();
+   clearTimeout(timer);
+   resolve(api);
+  };
+  script.onerror=fail;
+  document.head.appendChild(script);
+ });
+ loading=pending.catch(error=>{
+  script.remove();
+  loading=null;
+  throw error;
+ });
+ return loading;
+}
 async function humanToken(siteKey:string):Promise<string>{
  const t=await turnstile(),box=document.createElement('div');box.className='artihuman';document.body.appendChild(box);
  return new Promise<string>((ok,no)=>{let id='';const end=()=>{clearTimeout(timer);try{t.remove(id)}catch{/* already gone */}box.remove()};const timer=setTimeout(()=>{end();no(new ArtiError('human'))},90_000);
@@ -53,7 +76,19 @@ export async function sampleGuide(conversation:{mode?:'guide'|'ask';at:ArtiPlace
  if(!response.body)throw new ArtiError('off');
  const quota={left:Number(response.headers.get('X-Arti-Left')),limit:Number(response.headers.get('X-Arti-Limit')),scope:response.headers.get('X-Arti-Scope')};
  const reader=response.body.getReader();const decoder=new TextDecoder();let text='';
- for(;;){const {done,value}=await reader.read();if(done)break;text+=decoder.decode(value,{stream:true});options.onText({text:text.split(MARK)[0]??''})}text+=decoder.decode();
+ let visibleLength=0;
+ for(;;){
+  const {done,value}=await reader.read();
+  if(done)break;
+  text+=decoder.decode(value,{stream:true});
+  const boundary=text.indexOf(MARK,visibleLength);
+  const end=boundary===-1?text.length:boundary;
+  if(end>visibleLength){
+   visibleLength=end;
+   options.onText({text:text.slice(0,end)});
+  }
+ }
+ text+=decoder.decode();
  const [answer='',seal='']=text.split(MARK);if(!seal){void artiStatus();throw new ArtiError('off')}
  if(Number.isFinite(quota.left)&&Number.isFinite(quota.limit)){answered++;updateQuota(quota)}
  return{text:answer,seal};

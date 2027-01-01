@@ -29,7 +29,9 @@ export const Route=createFileRoute('/api/arti')({staticData:{sitemap:false},serv
   catch{return reply(503,{error:OFF})}
  },
  POST:async({request})=>{
-  const {whoAsks,questionsLeft,reserve,giveBack}=await import('@/lib/arti-access.server');
+  const {whoAsks,questionsLeft,reserve,giveBack,fromThisSite}=await import('@/lib/arti-access.server');
+  // Another website must not be able to spend someone's questions through their browser, so only this site's own pages may ask.
+  if(!fromThisSite(request))return reply(403,{error:'Ask Arti from this site.',code:'origin'});
   const parsed=body.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return reply(400,{error:'Invalid question',code:'invalid'});
   const {mode,at}=parsed.data,turns=parsed.data.messages.map(({role,content})=>({role,content}));

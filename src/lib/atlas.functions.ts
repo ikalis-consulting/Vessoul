@@ -88,8 +88,12 @@ export const setResultShown = createServerFn({ method: 'POST' })
     const args = { p_group: data.group, p_actor: context.userId, p_round: data.round };
     if (data.shown) {
       // Never show a "group" order made from one or two people's answers.
+      // The organizer check comes first, so the count below cannot tell a stranger how many people took part.
+      const { data: allowed, error: roleError } = await supabaseAdmin.rpc('atlas_is_organizer', { p_group: data.group, p_user: context.userId });
+      if (roleError) throw new Error('Could not check the organizer role.');
+      if (!allowed) throw new Error('Only an organizer of this group can do this.');
       const { raw, groups } = await readAtlas(null);
-      const finished = buildView(raw, groups, null, new Set()).groups[data.group]?.rounds[data.round]?.count ?? 0;
+      const finished = buildView(raw, groups, context.userId, new Set([data.group])).groups[data.group]?.rounds[data.round]?.count ?? 0;
       if (finished < MIN_RESULT) throw new Error(`A group result needs at least ${MIN_RESULT} finished rankings. This round has ${finished}.`);
     }
     const { error } = data.shown ? await supabaseAdmin.rpc('atlas_show_result', args) : await supabaseAdmin.rpc('atlas_hide_result', args);
@@ -212,18 +216,18 @@ export const inviteInfo = createServerFn({ method: 'POST' })
   .validator((input) => z.object({ token: z.string().max(100) }).parse(input))
   .handler(async ({ data }) => {
     if (!TOKEN.test(data.token)) return { group: null };
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { data: invite, error } = await supabaseAdmin.from('atlas_invites').select('group_id,revoked_at').eq('token_hash', await hashToken(data.token)).maybeSingle();
-    if (error) throw new Error('Could not check that invite link.');
-    return { group: invite && !invite.revoked_at ? invite.group_id : null };
+    const { liveInvite } = await import('./atlas.server');
+    return { group: await liveInvite(await hashToken(data.token)) };
   });
 
 export const joinGroup = createServerFn({ method: 'POST' })
   .validator((input) => z.object({ token, name: z.string().trim().min(1).max(30), role: z.string().trim().max(100) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { refusal, signalChange } = await import('./atlas.server');
+    const { refusal, signalChange, liveInvite } = await import('./atlas.server');
     const { remember, visitorKey } = await import('./atlas-join.server');
+    // A link stops working when the organizer who made it no longer organizes the group.
+    if (!(await liveInvite(await hashToken(data.token)))) throw new Error('This invite link is not active.');
     const key = newToken();
     const visitor = await visitorKey();
     // The generated type marks the visitor as required; the database accepts none and then skips the speed limit.
@@ -242,12 +246,12 @@ export const joinWithAccount = createServerFn({ method: 'POST' })
   .validator((input) => z.object({ token }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const { refusal, signalChange, standing } = await import('./atlas.server');
+    const { refusal, signalChange, standing, liveInvite } = await import('./atlas.server');
     const { visitorKey } = await import('./atlas-join.server');
-    const { data: invite, error: readError } = await supabaseAdmin.from('atlas_invites').select('group_id,revoked_at').eq('token_hash', await hashToken(data.token)).maybeSingle();
-    if (readError) throw new Error('Could not check that invite link.');
-    if (!invite || invite.revoked_at) throw new Error('This invite link is not active.');
-    const group = invite.group_id, now = await standing(context.userId, group);
+    // A link stops working when the organizer who made it no longer organizes the group.
+    const group = await liveInvite(await hashToken(data.token));
+    if (!group) throw new Error('This invite link is not active.');
+    const now = await standing(context.userId, group);
     if (now.organizer || now.invited) return { group };
     const visitor = await visitorKey();
     const { error } = await supabaseAdmin.rpc('atlas_join', { p_token_hash: await hashToken(data.token), p_name: 'Signed-in person', p_role: '', p_return_hash: await accountHash(context.userId, group), p_visitor: visitor as string });

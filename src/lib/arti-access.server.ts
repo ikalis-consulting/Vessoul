@@ -12,6 +12,15 @@ const cookie = (request: Request, name: string): string | undefined => {
   for (const part of (request.headers.get('cookie') ?? '').split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim(); }
   return undefined;
 };
+/** Whether a request came from this site's own pages. A browser sets Sec-Fetch-Site itself, so another website cannot fake it;
+ *  a caller that sends neither header is not a browser and carries no one else's cookies. */
+export function fromThisSite(request: Request): boolean {
+  const site = request.headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin';
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try { const host = new URL(origin).host; return host === new URL(request.url).host || host === request.headers.get('x-forwarded-host') || host === request.headers.get('host'); } catch { return false; }
+}
 export class CounterError extends Error {}
 export type Asker =
   | { kind: 'member'; id: string; viewer: string; joined: string | null; sealId: string; keys: string[]; max: number[]; cookies: string[]; day: string }

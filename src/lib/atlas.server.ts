@@ -67,6 +67,16 @@ export async function standing(account: string, group: string): Promise<{ organi
   return { organizer: !!organizer.data, invited: invited.data.length > 0 };
 }
 
+/** The group an invite link opens, or null when the link is unknown, switched off, or was made by someone who no longer organizes that group. */
+export async function liveInvite(tokenHash: string): Promise<string | null> {
+  const { data: invite, error } = await supabaseAdmin.from('atlas_invites').select('group_id,revoked_at,created_by').eq('token_hash', tokenHash).maybeSingle();
+  if (error) throw new Error('Could not check that invite link.');
+  if (!invite || invite.revoked_at) return null;
+  const { data: still, error: roleError } = await supabaseAdmin.rpc('atlas_is_organizer', { p_group: invite.group_id, p_user: invite.created_by });
+  if (roleError) throw new Error('Could not check that invite link.');
+  return still ? invite.group_id : null;
+}
+
 /** Whether this account finished a ranking of a question that is open to everyone. With `round`, only that round counts. */
 export async function rankedIn(account: string, group: string, round?: string): Promise<boolean> {
   if (inviteOnly(group) || !group.startsWith('room:')) return false;

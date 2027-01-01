@@ -6,7 +6,7 @@ import { ArtiError, artiMessage } from "@/atlas/guide";
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("@/lib/atlas-join.server", () => ({ participantByToken: vi.fn() }));
 vi.mock("@/lib/atlas.server", () => ({ viewerId: vi.fn() }));
-const { inviteLimits, limitCode } = await import("@/lib/arti-access.server");
+const { inviteLimits, limitCode, fromThisSite } = await import("@/lib/arti-access.server");
 
 describe("Arti's shared cap for one invite link", () => {
   it("counts two people from the same link against one shared counter", () => {
@@ -25,5 +25,19 @@ describe("Arti's shared cap for one invite link", () => {
     expect(limitCode("member", 1)).toBe("member");
     expect(limitCode("member", 2)).toBe("shared");
     expect(artiMessage(new ArtiError("shared"))).toBe(ARTI_TEXT.shared);
+  });
+});
+
+describe("Arti requests from another website", () => {
+  const ask = (headers: Record<string, string>) => fromThisSite(new Request("https://ikalis.site/api/arti", { method: "POST", headers }));
+  it("accepts this site's own pages and callers that are not browsers", () => {
+    expect(ask({ "sec-fetch-site": "same-origin" })).toBe(true);
+    expect(ask({ origin: "https://ikalis.site" })).toBe(true);
+    expect(ask({})).toBe(true);
+  });
+  it("refuses a page on another site, even a neighbouring address", () => {
+    expect(ask({ "sec-fetch-site": "cross-site", origin: "https://ikalis.site" })).toBe(false);
+    expect(ask({ "sec-fetch-site": "same-site" })).toBe(false);
+    expect(ask({ origin: "https://example.com" })).toBe(false);
   });
 });

@@ -5,7 +5,7 @@ import { saveRefusal, governs, alreadyRanked } from './ownership';
 import type { GroupView } from './view';
 import { saveAtlasRecord, loadAtlas, setResultShown, setGroupClosed, markEntryTest, linkOldEntry, answerEntryOffer, createInvite, listInvites, revokeInvite, inviteInfo, joinGroup, joinWithAccount, openReturnLink, replaceReturnLink, deleteMyAnswers, leaveDevice, loadDecisionReview, saveOwnerResponse, ATLAS_CHANNEL } from '@/lib/atlas.functions';
 // The server sends only what this reader may see, with "mine" and "locked" in place of account ids.
-type Known={mine:boolean;locked:boolean;test:boolean;alias?:number|undefined;name?:string|undefined;data:unknown};
+type Known={mine:boolean;locked:boolean;test:boolean;alias?:number|undefined;data:unknown};
 type Me={kind:'account'}|{kind:'participant';name:string;role:string;group:string}|null;
 let signedIn=false;let me:Me=null;let ready=false;let reload:()=>void=()=>{};let reloadNow:()=>Promise<void>=async()=>{};
 const stored:Record<string,Record<string,Known>>={};
@@ -37,7 +37,6 @@ export const atlasStorage:AtlasStorage={
  locked(collection,id){return !!stored[collection]?.[id]?.locked},
  isTest(collection,id){return !!stored[collection]?.[id]?.test},
  alias(collection,id){return stored[collection]?.[id]?.alias??0},
- name(collection,id){return stored[collection]?.[id]?.name??''},
  signedIn(){return signedIn},
  // False until the first answer from the server: before that, nobody is known to be signed in or joined.
  loaded(){return ready},
@@ -81,7 +80,7 @@ export const atlasStorage:AtlasStorage={
    me=view.me;signedIn=!!me;groups=view.groups;offers=view.offers;
    for(const key of kinds){const entries:Record<string,unknown>={};
     const known:Record<string,Known>={};stored[key]=known;
-    for(const row of view[key]){known[row.id]={mine:row.mine,locked:row.locked,test:row.test,alias:row.alias,name:row.name,data:row.data};const parsed=recordSchemas[key].safeParse(row.data);entries[row.id]=parsed.success?parsed.data:null;}
+    for(const row of view[key]){known[row.id]={mine:row.mine,locked:row.locked,test:row.test,alias:row.alias,data:row.data};const parsed=recordSchemas[key].safeParse(row.data);entries[row.id]=parsed.success?parsed.data:null;}
     collections[key]=entries;}
    ready=true;
   };

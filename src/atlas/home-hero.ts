@@ -18,7 +18,7 @@ const BOOKS: readonly (readonly [string, string])[] = [
 export function heroScene(selected: string, turnAt: number) {
   const elapsed = turnAt ? Math.max(0, Date.now() - turnAt) : 400;
   const turning = elapsed < 350;
-  return `<div class="hero-scene" aria-label="Explore the community books" role="region">
+  return `<section class="hero-scene" aria-label="Explore the community books">
     <div class="hero-orbit${turning ? " turning" : ""}" data-turn-at="${turnAt}"${turning ? ` style="--hero-delay:-${elapsed}ms"` : ""}>
       <div class="hero-path" aria-hidden="true"></div>
       ${BOOKS.map(([id, place], i) => `<button class="hero-cover ${id} hc${i}" data-a="book" data-v="${id}" aria-label="${coverTitle(id)} ${place} — Open this book" aria-pressed="${selected === id}"><span class="hero-cover-art">${cover(id, "hero")}</span> <span class="hero-cover-place">${place}</span></button>`).join("")}
@@ -27,5 +27,5 @@ export function heroScene(selected: string, turnAt: number) {
       <div class="hero-book-left ME"><span class="hero-chapter">Maine / Working waterfront</span><h2 id="hero-question">${WATERFRONT.question}</h2><div class="hero-waterfront" aria-hidden="true">${cover("ME", "preview")}</div><p>Options are drafts for discussion, not official proposals.</p></div>
       <div class="hero-book-right"><ol>${WATERFRONT.options.map(([name, helps, costs]) => `<li><h3>${name}</h3><p><strong>Helps</strong> ${helps}</p><p><strong>Costs</strong> ${costs}</p></li>`).join("")}</ol></div>
     </article>
-  </div>`;
+  </section>`;
 }

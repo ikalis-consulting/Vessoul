@@ -459,9 +459,11 @@ describe("Aliases (DR-06)", () => {
     expect(text("#live")).toContain("the wording can still give someone away");
   });
 
-  it("gives an organizer names only in the organizer list, away from the answers", async () => {
+  it("shows an organizer aliases everywhere, their own list included", async () => {
     await open(atlas, "Olive", "/decision-room#me-1");
-    for (const who of people) expect(text("#org")).toContain(who);
+    for (const who of people) expect(document.body.innerHTML).not.toMatch(new RegExp(`\\b${who}\\b`));
+    expect(text("#org")).toMatch(/Person 1.*Person 2.*Person 3/s);
+    expect(document.querySelector('[data-a="orgtest"]')!.getAttribute("aria-label")).toBe("Mark Person 1 as a test");
     expect(text("#org")).not.toContain("Condition");
     expect(text("#live")).toContain("Condition 1");
     expect(text("#live")).not.toMatch(/Ana|Ben|Cal\b/);

@@ -2,6 +2,10 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: a new home page video
+
+- The video on the home page is now "Every town has a Dee", 45 seconds. The words beside it and its opening picture match. The file is in `public/video`.
+
 ## 2027-01-01: a clearer map
 
 - Choosing a county shows its name and figure right under the map on phones, where before the change was off screen.

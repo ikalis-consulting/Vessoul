@@ -103,6 +103,23 @@ export const acceptanceIn = (d: Decision, a: Answers, roundId: string): Acceptan
     .filter((o) => a.acceptance.some((r) => r.round === roundId && r.option === o))
     .map((o) => acceptance(a, roundId, o));
 
+/** The rounds whose results have been shown, with only their answers. Null when there are none (DR-03). */
+export function shownBefore(d: Decision, a: Answers): { d: Decision; a: Answers } | null {
+  const rounds = d.rounds.filter((r) => r.state === "closed");
+  if (!rounds.length) return null;
+  const ids = new Set(rounds.map((r) => r.id));
+  const past = { ...d, rounds };
+  const said = {
+    ...a,
+    rankings: a.rankings.filter((r) => ids.has(r.round)),
+    acceptance: a.acceptance.filter((r) => ids.has(r.round)),
+    // Scores carry no round, and some may come from the one still open.
+    statements: [],
+    ratings: [],
+  };
+  return canShow(past, said) ? { d: past, a: said } : null;
+}
+
 /** People grouped by what they put first in round 1, before anything was revised. */
 export function firstChoiceGroups(d: Decision, a: Answers) {
   const first = d.rounds[0];
@@ -169,6 +186,8 @@ export const unanswered = (d: Decision, a: Answers): Concern[] =>
 export type Priority = {
   statement: Statement;
   groups: { option: string; important: number; rated: number; size: number }[];
+  /** Everyone who scored it, whatever they chose first. */
+  important: number;
   rated: number;
   kind: "shared" | "different" | "mixed" | "few";
 };
@@ -196,6 +215,7 @@ export function priorities(d: Decision, a: Answers): Priority[] {
         : Math.max(...shares) - low >= CUTOFFS.gap
           ? "different"
           : "mixed";
-    return { statement, groups: counted, rated: rows.length, kind };
+    const important = rows.filter((r) => r.score >= CUTOFFS.important).length;
+    return { statement, groups: counted, important, rated: rows.length, kind };
   });
 }

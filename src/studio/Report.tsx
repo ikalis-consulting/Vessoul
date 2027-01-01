@@ -68,6 +68,7 @@ function Report({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
   const split = f.priorities.filter((p) => p.kind === "different");
   const steps = nextSteps(d, f);
   const simulated = d.source === "example";
+  const others = f.concerns.filter((c) => c.about !== f.focus?.option);
   return (
     <>
       <div className="st-head rp-tools">
@@ -322,6 +323,21 @@ function Report({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
                 ? `Nobody asked for a change to ${f.focus.name} in round ${round?.n}.`
                 : "No single alternative had the most yes answers, so concerns are not listed against one."}
             </p>
+          )}
+          {others.length > 0 && (
+            <>
+              <h3>About other alternatives</h3>
+              <ul>
+                {others.map((c) => (
+                  <li key={c.id}>
+                    <b>“{c.text}”</b> About {name(c.about)}.
+                    <span className="rp-reply">
+                      {d.replies[c.id] ? `Reply: ${d.replies[c.id]}` : "No reply yet."}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           <p>A reply records an answer. It does not mean the person is satisfied.</p>
         </Part>

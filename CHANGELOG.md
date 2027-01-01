@@ -2,6 +2,15 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: Decision Studio, a second round
+
+- Before ranking, each person can write one thought and score other people's. That gives an organizer's own decision the same common ground section as the examples. Small groups see one count for everyone, from three scores up.
+- A Morph Studio on the dashboard: drag or add parts of the alternatives into a revised one, say which concerns it answers, and open the next round with it. Earlier rounds stay as they were and can still be read.
+- A map, and a list with the same links, show what led to what. Every link comes from an answer or a revision.
+- Fixed: the report left out concerns about alternatives other than the one it leads with, and their replies.
+
+Nothing new is saved outside the organizer's own browser. No other page, address, permission, ranking rule or data changed, and no new package was added.
+
 ## 2027-01-01: Decision Studio for organizers
 
 - New pages: a workspace at `/studio`, a decision builder at `/studio/new`, a dashboard at `/dashboard/:id` and a report at `/report/:id`. See [Decision Studio](docs/STUDIO.md).

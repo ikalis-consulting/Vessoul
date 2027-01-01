@@ -8,6 +8,7 @@ import {
   CUTOFFS,
   firstChoiceGroups,
   inFocus,
+  MIN_TO_SHOW,
   participation,
   preferences,
   priorities,
@@ -167,7 +168,16 @@ export function csv(d: Decision, f: Findings): string {
         rows.push(["Could live with it", round.n, name(r.option), "No answer", r.none, r.of]);
       }
     }
-    for (const p of f.priorities)
+    for (const p of f.priorities) {
+      if (p.rated >= MIN_TO_SHOW)
+        rows.push([
+          "Priority",
+          "",
+          p.statement.text,
+          "Important to everyone who scored it",
+          p.important,
+          p.rated,
+        ]);
       for (const g of p.groups.filter((x) => x.rated >= CUTOFFS.minGroup))
         rows.push([
           "Priority",
@@ -177,6 +187,7 @@ export function csv(d: Decision, f: Findings): string {
           g.important,
           g.rated,
         ]);
+    }
     const round = latestRound(d)?.n ?? "";
     for (const n of f.focus?.needs ?? [])
       rows.push([

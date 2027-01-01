@@ -2,6 +2,12 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-01: aliases for organizers too
+
+- Organizers now see "Person 3" in their own list, as everyone else does. Before, that list showed real names. The server no longer sends them.
+- The note people read before they join says so. Names are still saved with each entry.
+- To mark a test entry or link an old one, an organizer has to ask the person which entry is theirs.
+
 ## 2027-01-01: a shorter opening, county tabs and tidier tablets
 
 - The home page opening on tablets and computers is about a quarter shorter. Three covers stand on each side of the open book, and each sentence of the headline has its own line.

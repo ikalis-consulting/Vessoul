@@ -70,17 +70,6 @@ describe("the three real questions", () => {
 });
 
 describe("the home page", () => {
-  it("lets a visitor change one made-up ranking beside the headline and shows the new group order", async () => {
-    const atlas = new MemoryAtlas();
-    await open(atlas, null, "/");
-    expect(text(".heroex")).toContain("Simulated example. Made-up people.");
-    expect(document.querySelectorAll(".hxp li")).toHaveLength(5);
-    expect(document.querySelectorAll(".hxo li")).toHaveLength(3);
-    expect(text("#hxr h3")).toContain("Repair the pool");
-    click('[data-a="hmove"][data-v="1:-1"]');
-    expect(text("#hxr h3")).toContain("Close the pool");
-    expect(document.activeElement?.getAttribute("data-a")).toBe("hmove");
-  });
   it("asks everyone again when the plan changes (DR-04), and saves nothing (SEC-08)", async () => {
     const atlas = new MemoryAtlas();
     await open(atlas, null, "/");

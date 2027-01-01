@@ -463,3 +463,46 @@ body{font-size:var(--fs-body)}h1{font-size:var(--fs-h1)}h2{font-size:var(--fs-h2
 @keyframes amsgin{from{opacity:0;transform:translateY(6px)}}.amsg.wait{animation:amsgin 220ms var(--ease)}
 #apq,#apf{scroll-margin-block:96px}.appanel .alog{scroll-behavior:smooth;overscroll-behavior:contain}
 @media(prefers-reduced-motion:reduce){.appanel .alog{scroll-behavior:auto}}
+
+/* January 1, 2027: editorial layer. Same words, colors, font and controls; what changes is scale and rhythm.
+   Headlines are larger and tighter, sections open under an ink rule with their number as a small label, key figures are set as
+   pull figures, and labels inside cards are small capitals. Tokens only; no shadows, so depth still belongs to the books (DES-04).
+   New names: --track is the tightening on large headings, --rule the ink rule that opens a section, --kick the small-capital label. */
+:root{--track:-.028em;--rule:3px solid var(--ink);--kick:700 14px/1.3 var(--font-sans)}
+h1,h2,h3,.fig,.tally,.jnq,.featq{text-wrap:balance}h1,h2,.fig,.tally{letter-spacing:var(--track)}h3{letter-spacing:-.012em}
+main p,main li,main dd{text-wrap:pretty}
+/* Home: the opening */
+.wall:has(.hero){padding-top:clamp(28px,6vw,96px)}
+.hero .herotx h1{font-size:clamp(36px,6.6vw,max(88px,calc(30px + 3.4vw)));line-height:1.02;max-width:15ch}
+.herotx .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:clamp(12px,1.6vw,22px)}.herotx .eyebrow::before{content:"";flex:none;width:clamp(28px,4vw,56px);height:3px;background:var(--ink)}
+.hero .herotx>p:not(.eyebrow){font-size:clamp(18px,1.9vw,24px);line-height:1.4;max-width:46ch;margin-top:clamp(14px,1.8vw,24px)}.hero .herotx .row{margin-top:clamp(18px,2.4vw,32px)}
+/* Home: each numbered section opens under a rule, number above the title */
+.hh{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border-top:var(--rule);padding-top:14px;font-size:clamp(28px,4.4vw,max(56px,calc(24px + 2.2vw)));line-height:1.05}
+.hh span{font:var(--kick);letter-spacing:.14em;color:var(--ink)}
+.hs{padding-block:clamp(44px,7vw,112px)}.hsub{margin-top:clamp(12px,1.6vw,22px)}.hsub p{font-size:clamp(17px,1.7vw,22px);line-height:1.45}
+.local{margin-top:clamp(26px,3.4vw,48px)}.local li{border-left-width:6px;padding-left:clamp(14px,1.6vw,22px)}.local h3{font-size:clamp(21px,2.1vw,30px);line-height:1.12}
+.lplace{font:var(--kick);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.local li>p>strong:first-child{display:block;font:700 clamp(30px,3.2vw,46px)/1 var(--slab);letter-spacing:var(--track);margin-bottom:8px}
+.hres h3,.hnew h3{font-size:clamp(22px,2.4vw,32px);line-height:1.12}.hend{border-top:1.5px solid var(--ink);padding-top:clamp(18px,2vw,28px)}.hend p{font-size:clamp(20px,2vw,26px)}
+.hlab>div>p:first-of-type::first-letter{float:left;font:700 3.5em/.82 var(--slab);padding:.06em .1em 0 0}
+.hlinks li{border-top:1.5px solid var(--ink)}.hlinks a{font-size:clamp(20px,1.9vw,26px)}
+.vid{padding-block:clamp(44px,7vw,112px)}.vid h2{font-size:clamp(28px,4.4vw,max(56px,calc(24px + 2.2vw)));line-height:1.05;max-width:18ch}.vid .eyebrow{font:var(--kick);letter-spacing:.14em;color:var(--ink);margin-bottom:12px}
+/* Page headers: a full-width band with a large question and, beside it, the figure set off by a rule */
+.band .in{padding-block:clamp(28px,5.4vw,84px);gap:clamp(20px,3vw,40px) clamp(28px,5vw,80px)}
+.band h1{font-size:clamp(32px,5.2vw,max(68px,calc(28px + 2.8vw)));line-height:1.03}
+.band .back{font:var(--kick);letter-spacing:.14em;text-transform:uppercase;text-decoration-thickness:2px}
+.band .in>div:last-child:not(:first-child){border-left:3px solid var(--ci);padding-left:clamp(16px,2.4vw,32px)}
+.fig{font-size:clamp(40px,4.6vw,max(64px,calc(26px + 2.6vw)));line-height:1;margin-bottom:12px}.band p{font-size:clamp(16px,1.35vw,19px)}
+@media(max-width:760px){.band .in>div:last-child:not(:first-child){border-left:0;padding-left:0;border-top:3px solid var(--ci);padding-top:16px}}
+.mapv h1{font-size:clamp(32px,5.2vw,max(68px,calc(28px + 2.8vw)));line-height:1.03}
+/* Panels and cards: an ink rule on top, small-capital labels inside */
+.box{border-top:var(--rule)}.box>h2:first-child{font-size:clamp(24px,3vw,40px)}
+.room{gap:clamp(36px,4.6vw,64px)}.room>section:not(.box)>h2{border-top:var(--rule);padding-top:14px;font-size:clamp(26px,3.6vw,48px);line-height:1.05}
+.op strong{font-size:clamp(20px,1.7vw,24px);letter-spacing:-.012em}.op dt{font:var(--kick);letter-spacing:.12em;text-transform:uppercase;margin-top:10px}.op dd{font-size:16px}
+.sum b{font-size:clamp(40px,5vw,68px);letter-spacing:var(--track)}.tally{font-size:clamp(34px,4.6vw,60px)}
+.amsg>b{letter-spacing:.12em}
+/* Footer: a colophon under a rule */
+footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
+@media(min-width:900px){footer .in{display:grid;grid-template-columns:auto minmax(0,62ch);justify-content:space-between;gap:16px 48px;align-items:start}footer .fbrand{margin:0}}
+/* Narrowest phones: the longest place name stays on one line under its book. */
+@media(max-width:359px){.pl{padding-inline:0;letter-spacing:-.03em}}

@@ -241,7 +241,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 @media(max-width:760px){.obook{grid-template-columns:minmax(0,1fr);padding:8px}.pgl{border-radius:6px 6px 0 0;box-shadow:inset 0 -18px 16px -14px color-mix(in srgb,var(--shadow-color) 18%,transparent)}.pgr{border-radius:0 0 6px 6px;box-shadow:none}.obook.opening .pgl,.obook.closing .pgl{animation:none}.obook.opening .pgr{animation:none}}
 .ch{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
 .ch li{display:flex;flex-direction:column;align-items:flex-start;border-top:2px solid var(--line);padding:18px 0 16px}
-.ch li>button:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;width:100%;text-align:left;background:none;border:0;padding:0;align-content:start}.ch li>button:first-child:hover h3{text-decoration:underline;text-underline-offset:4px}
+.ch li>button:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;width:100%;text-align:left;background:none;border:0;padding:0;align-content:start}.chq{font:700 var(--fs-h3,20px)/1.2 var(--slab);letter-spacing:-.012em;text-wrap:balance}.ch li>button:first-child:hover .chq{text-decoration:underline;text-underline-offset:4px}
 /* "Arti's introduction" sits on its own line under its question, in line with the question text. */
 .lnk{margin:12px 0 0 60px;min-height:44px;padding:0;background:none;border:0;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-align:left}
 .ch li>button:first-child{grid-template-rows:auto 1fr}.ch b{font:700 30px/1 var(--slab);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--c);color:var(--ci);font-size:21px;grid-row:span 3}.ch em{font-style:normal;color:var(--soft);font-size:15px}
@@ -263,7 +263,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .mm-l{flex:1;min-height:0;max-height:min(380px,60vh);overflow:auto;overscroll-behavior:contain;padding:6px;outline:0}.mm-l p{padding:10px}/* A list with a search box keeps its height, so it does not jump to the other side of its button while someone types. */.mm-s~.mm-l{flex:none;height:min(330px,42vh)}
 .mm-h{position:sticky;top:-6px;z-index:1;padding:10px 10px 6px;background:var(--bg);color:var(--soft);font-size:14px;font-weight:700}
 .mm-i{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 10px;border-radius:calc(var(--radius) - 4px);cursor:pointer;outline:0}.mm-i[data-hovered],.mm-i[data-focused]{background:color-mix(in srgb,var(--ink) 10%,var(--bg))}.mm-i[data-focus-visible]{box-shadow:inset 0 0 0 3px var(--focus)}.mm-i[data-selected]{font-weight:700}
-.side dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin:14px 0 24px}.side dt{color:var(--soft);font-size:15px}.side dd{margin:0;font-weight:700;text-align:right}#info>.b{margin-top:12px}
+.side dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin:14px 0 24px}.side dt{color:var(--soft);font-size:15px}.side dd{margin:0;font-weight:700;text-align:right}.iq>.b{margin-top:12px}
 .side ul{list-style:none;padding:0;margin:8px 0 0}.side li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;min-height:44px;font-weight:600}.side li button:hover{text-decoration:underline}
 .leg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;font-size:14px;margin-top:6px}.leg i{display:block;height:12px;margin-bottom:3px}
 .cty{stroke:var(--bg);stroke-width:.5;cursor:pointer}.cty:hover{stroke:var(--ink);stroke-width:2}.papr{fill:var(--under);pointer-events:none}.pin{cursor:pointer}.pin .dot{fill:var(--c,var(--chart-5));stroke:var(--bg);stroke-width:2.5}.pin:hover .dot,.pin:focus-visible .dot{stroke:var(--ink);stroke-width:3}.pin text{font-family:var(--slab);font-weight:700;fill:var(--ci);text-anchor:middle}
@@ -276,7 +276,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 @media(max-width:760px){.band .in{grid-template-columns:minmax(0,1fr)}}
 .room{padding-block:28px 56px;display:grid;gap:36px}.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
 .op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-content:start;text-align:left;background:var(--panel);border:2px solid var(--ctl);border-radius:var(--radius);padding:18px}.op:hover{border-color:var(--ink)}.op[aria-pressed=true]{border-color:var(--cm);background:var(--bg);box-shadow:inset 0 0 0 2px var(--cm)}
-.op>b{width:46px;height:46px;border-radius:50%;border:2px dashed var(--soft);display:grid;place-items:center;font:700 23px/1 var(--slab)}.op[aria-pressed=true]>b{background:var(--cm);color:var(--bg);border:0}.op strong{font:700 20px/1.2 var(--slab);align-self:center}.op dl{grid-column:1/-1;margin:0;font-size:15px;line-height:1.45}.op dt{font-weight:700;margin-top:6px}.op dd{margin:0;color:var(--soft)}
+.op>b{width:46px;height:46px;border-radius:50%;border:2px dashed var(--soft);display:grid;place-items:center;font:700 23px/1 var(--slab)}.op[aria-pressed=true]>b{background:var(--cm);color:var(--bg);border:0}.op strong{font:700 20px/1.2 var(--slab);align-self:center}.xl,.xt,.xd,.chq{display:block}.op :is(dl,.xl){grid-column:1/-1;margin:0;font-size:15px;line-height:1.45}.op :is(dt,.xt){font-weight:700;margin-top:6px}.op :is(dd,.xd){margin:0;color:var(--soft)}
 .you{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;margin-top:20px}.you>.w{grid-column:1/-1}@media(max-width:640px){.you{grid-template-columns:minmax(0,1fr)}}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px)}
 .bars{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}.bars li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;align-items:center}.bars li>b{font:700 26px/1 var(--slab)}.bars .t{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bars .t span:last-child{color:var(--soft);font-weight:400;font-size:15px;white-space:nowrap;flex:none}.bars i{grid-column:2;display:block;height:14px;border-radius:3px;background:var(--cm);margin-top:5px}
@@ -519,7 +519,7 @@ main p,main li,main dd{text-wrap:pretty}
 /* Panels and cards: an ink rule on top, small-capital labels inside */
 .box{border-top:var(--rule)}.box>h2:first-child{font-size:clamp(24px,3vw,40px)}
 .room{gap:clamp(36px,4.6vw,64px)}.room>section:not(.box)>h2{border-top:var(--rule);padding-top:14px;font-size:clamp(26px,3.6vw,48px);line-height:1.05}
-.op strong{font-size:clamp(20px,1.7vw,24px);letter-spacing:-.012em}.op dt{font:var(--kick);letter-spacing:.12em;text-transform:uppercase;margin-top:10px}.op dd{font-size:16px}
+.op strong{font-size:clamp(20px,1.7vw,24px);letter-spacing:-.012em}.op :is(dt,.xt){font:var(--kick);letter-spacing:.12em;text-transform:uppercase;margin-top:10px}.op :is(dd,.xd){font-size:16px}
 .sum b{font-size:clamp(40px,5vw,68px);letter-spacing:var(--track)}.tally{font-size:clamp(34px,4.6vw,60px)}
 .amsg>b{letter-spacing:.12em}
 /* Footer: a colophon under a rule */
@@ -539,22 +539,23 @@ footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
 @media(min-width:700px) and (max-width:900px){.brand .bw{display:none}}
 
 /* Orbit-inspired opening. Depth belongs to the existing books, never to ranked options. */
-.hero .herotx{text-align:center;max-width:940px;margin-inline:auto}.hero .herotx h1{max-width:21ch;margin-inline:auto;font-size:clamp(34px,5.2vw,68px);line-height:1.04;letter-spacing:-.035em}
+.hero .herotx{text-align:center;max-width:940px;margin-inline:auto}.hero .herotx h1{max-width:13em;margin-inline:auto;font-size:clamp(34px,4.6vw,58px);line-height:1.04;letter-spacing:-.035em}
 .hero .herotx>p{margin-inline:auto}.hero .herotx .row{justify-content:center;gap:12px}
-.hero-scene{position:relative;isolation:isolate;margin:36px auto 0;max-width:1160px;min-height:1000px;padding:280px 230px 280px}
-.hero-path{position:absolute;inset:80px 48px 30px;border:1px solid var(--ctl);border-radius:50%;transform:rotate(-7deg);pointer-events:none;opacity:.45}
+/* Three covers stand on each side of the open book, close enough that the whole opening reads as one picture. */
+.hero-scene{--cover:104px;--in:64px;position:relative;isolation:isolate;margin:24px auto 0;max-width:1120px;min-height:620px;padding:16px calc(var(--cover) + var(--in) + 28px);display:grid;align-items:center}
+.hero-path{position:absolute;inset:46px calc(var(--cover)/2);border:1px solid var(--ctl);border-radius:50%;transform:rotate(-7deg);pointer-events:none;opacity:.45}
 .hero-orbit{position:absolute;inset:0;pointer-events:none}.hero-orbit.turning{animation:hero-turn 350ms ease-out both;animation-delay:var(--hero-delay,0ms)}
-.hero-cover{position:absolute;pointer-events:auto;width:clamp(100px,12vw,150px);display:grid;gap:8px;padding:0;background:none;border:0;color:var(--ink);text-align:center;cursor:pointer;z-index:2}
+.hero-cover{position:absolute;pointer-events:auto;width:var(--cover);display:grid;gap:8px;padding:0;background:none;border:0;color:var(--ink);text-align:center;cursor:pointer;z-index:2}
 .hero-cover-art{display:block;border:2px solid var(--ctl);border-radius:4px;overflow:hidden;box-shadow:6px 6px 0 var(--panel);transform:rotate(var(--tilt,-6deg));transition:transform 200ms ease}
-.hero-cover svg{display:block;width:100%;height:auto}.hero-cover-place{font-size:14px;font-weight:700;min-height:44px;display:grid;place-items:center;line-height:1.25}
+.hero-cover svg{display:block;width:100%;height:auto}.hero-cover-place{font-size:14px;font-weight:700;line-height:22px;white-space:nowrap;justify-self:center}
 .hero-cover:hover .hero-cover-art,.hero-cover:focus-visible .hero-cover-art{transform:rotate(0deg) translateY(-4px)}.hero-cover[aria-pressed=true] .hero-cover-art{outline:3px solid var(--ink);outline-offset:4px}.hero-cover[aria-pressed=true] .hero-cover-place::before{content:'✓';margin-right:4px}
-.hc0{left:4%;top:130px;--tilt:-10deg}.hc1{left:22%;top:0;--tilt:-6deg}.hc2{right:22%;top:0;--tilt:7deg}.hc3{right:3%;top:160px;--tilt:10deg}.hc4{right:13%;bottom:0;--tilt:6deg}.hc5{left:12%;bottom:0;--tilt:-8deg}
+.hc0{left:0;top:50%;translate:0 -50%;--tilt:-8deg}.hc1{left:var(--in);top:0;--tilt:-5deg}.hc2{right:var(--in);top:0;--tilt:5deg}.hc3{right:0;top:50%;translate:0 -50%;--tilt:8deg}.hc4{right:var(--in);bottom:0;--tilt:5deg}.hc5{left:var(--in);bottom:0;--tilt:-6deg}
 .hero-book{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--bg);border:2px solid var(--ctl);border-radius:8px;transform:rotate(-2deg);box-shadow:0 8px 0 var(--panel);min-width:0}
 .hero-book-left,.hero-book-right{padding:22px;min-width:0}.hero-book-left{border-right:2px solid var(--line)}.hero-chapter{display:block;font-size:14px;font-weight:700;color:var(--soft)}.hero-book h2{font-size:clamp(20px,2vw,26px);line-height:1.12;margin-top:10px}
 .hero-waterfront{height:128px;margin:20px 0 14px;overflow:hidden;border-radius:4px;background:var(--c)}.hero-waterfront svg{width:100%;height:230px;transform:translateY(-96px)}
 .hero-book-left>p{font-size:14px;line-height:1.45}.hero-book-right ol{list-style:none;margin:0;padding:0;counter-reset:hero-options}.hero-book-right li{counter-increment:hero-options;padding-block:14px;border-top:1px solid var(--ctl)}.hero-book-right li:first-child{border-top:0;padding-top:0}.hero-book h3{font-size:18px;line-height:1.2}.hero-book h3::before{content:'0' counter(hero-options) ' / ';color:var(--soft);font-size:14px}.hero-book-right p{font-size:14px;line-height:1.4;margin-top:6px}.hero-book-right strong{font-weight:700}
 @keyframes hero-turn{from{rotate:-3deg}to{rotate:0deg}}
-@media(max-width:1099px) and (min-width:700px){.hero-scene{padding:230px 160px 240px;min-height:980px}.hero-cover{width:112px}.hc0{left:1%}.hc3{right:1%}.hero-book-left,.hero-book-right{padding:16px}.hero-book{grid-template-columns:minmax(0,1fr)}.hero-book-left{border-right:0;border-bottom:1px solid var(--line)}.hero-waterfront{display:none}.hero-book-left>p{margin-top:12px}.hc4{right:17%}.hc5{left:17%}}
+@media(max-width:1099px) and (min-width:700px){.hero-scene{--cover:clamp(88px,11.5vw,104px);--in:clamp(16px,3vw,32px)}.hero-book-left,.hero-book-right{padding:16px}.hero-book{grid-template-columns:minmax(0,1fr)}.hero-book-left{border-right:0;border-bottom:1px solid var(--line)}.hero-waterfront{display:none}.hero-book-left>p{margin-top:12px}}
 @media(max-width:699px){.hero-scene{display:flex;flex-direction:column;gap:24px;padding:0;min-height:0;margin-top:28px}.hero-orbit{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;order:2;padding:8px 4px}.hero-path{display:none}.hero-cover{position:static;width:auto;max-width:120px;justify-self:center}.hero-cover-art{transform:rotate(0deg)}.hero-cover-place{font-size:14px}.hero-book{transform:none;grid-template-columns:minmax(0,1fr);order:1}.hero-book-left{border-right:0;border-bottom:1px solid var(--ctl);display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px 14px}.hero-chapter,.hero-book h2,.hero-book-left>p{grid-column:1}.hero-book h2{margin:0}.hero-waterfront{grid-column:2;grid-row:1/span 3;margin:0;height:120px;align-self:center}.hero-waterfront svg{height:180px;transform:translateY(-52px)}.hero-book-left,.hero-book-right{padding:18px}.hero-book-right li{padding-block:16px}.hero .herotx .row{display:grid;grid-template-columns:minmax(0,1fr)}.hero .herotx .eyebrow{font-size:14px}.hero .herotx h1{font-size:clamp(32px,8.7vw,48px)}}
 @media(prefers-reduced-motion:reduce){.hero-orbit.turning{animation:none}.hero-cover-art{transition:none}.hero-cover:hover .hero-cover-art,.hero-cover:focus-visible .hero-cover-art{transform:none}}
 
@@ -630,3 +631,12 @@ footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
 .b:not([disabled],[aria-disabled=true]):active,.chip:not([disabled]):active{translate:0 1px}
 /* Ask Arti's sign-in note and its button need air between them. */
 .apsign{display:grid;gap:10px;justify-items:start}
+
+/* Tablets: a question card puts its photo beside the words, so one card no longer fills the screen. */
+@media(min-width:600px) and (max-width:860px){.local li.community-card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.community-card-media{aspect-ratio:auto;min-height:100%;position:relative}.community-card-photo{position:absolute;inset:0;aspect-ratio:auto}}
+/* Phones and tablets: the books on Rank are one row that scrolls sideways, like the places on the map. */
+@media(max-width:860px){.band .books{flex-wrap:nowrap;overflow-x:auto;position:relative;gap:8px;margin:0 calc(-1*max(16px,3vw));padding:6px max(16px,3vw);scrollbar-width:none;overscroll-behavior-x:contain}.band .books .chip{flex:none}}
+/* The map's county details, one part at a time (src/atlas/map-menus.tsx). The chosen tab has a bar and bolder words, not only a color. */
+.mt-l{display:flex;gap:2px;margin-top:4px;border-bottom:1.5px solid var(--ctl)}.mt-t{flex:1 1 auto;min-height:48px;display:grid;place-items:center;padding:8px 6px;font-size:15px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1.5px;border-radius:calc(var(--radius) - 4px) calc(var(--radius) - 4px) 0 0;outline:0;text-align:center}
+.mt-t[data-hovered]{color:var(--ink);border-color:var(--ctl)}.mt-t[data-selected]{color:var(--ink);font-weight:700;border-color:var(--primary)}.mt-t[data-focus-visible]{outline:3px solid var(--focus);outline-offset:-3px}
+.mt-p{outline-offset:4px}.mt-p[data-inert]{display:none}.mt-p section{margin-top:18px;padding-top:0;border-top:0}

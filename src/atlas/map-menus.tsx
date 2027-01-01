@@ -2,6 +2,7 @@
 // The engine draws plain <select> menus. Each one is hidden here and given a better menu in its place,
 // and a choice is passed back to it, so the engine's own rules still decide what happens.
 // If this file cannot load, the plain menus stay and keep working.
+// It also puts the county's details into tabs. Without it they show one after another.
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
@@ -17,6 +18,10 @@ import {
   SearchField,
   Select,
   SelectValue,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
   useFilter,
 } from "react-aria-components";
 
@@ -114,10 +119,89 @@ function MapMenu({ id, labelId, groups, value, search, choose, opened }: Props) 
   );
 }
 
+/** The parts of a county's details, in order. A part the county does not have gets no tab. */
+const PARTS = [
+  { id: "questions", name: "Questions", find: ".iq" },
+  { id: "ideas", name: "Ideas", find: ".lq:not(.lq-rent, .lq-meet)" },
+  { id: "rents", name: "Rents", find: ".lq-rent" },
+  { id: "meetings", name: "Meetings", find: ".lq-meet" },
+];
+type Part = (typeof PARTS)[number];
+
+function CountyTabs({
+  parts,
+  chosen,
+  choose,
+}: {
+  parts: Part[];
+  chosen: string;
+  choose: (id: string) => void;
+}) {
+  return (
+    <Tabs shouldFocusWrap selectedKey={chosen} onSelectionChange={(key) => choose(String(key))}>
+      <TabList aria-label="County details" className="mt-l">
+        {parts.map((p) => (
+          <Tab key={p.id} id={p.id} className="mt-t">
+            {p.name}
+          </Tab>
+        ))}
+      </TabList>
+      {/* Every part stays on the page, because the engine draws and reads it. Only the chosen one shows. */}
+      {parts.map((p) => (
+        <TabPanel key={p.id} id={p.id} shouldForceMount className="mt-p">
+          <div data-part={p.id} />
+        </TabPanel>
+      ))}
+    </Tabs>
+  );
+}
+
 /** `closed` runs when a menu shuts, so the page can draw anything that waited for it. */
 export function createMapMenus(closed: () => void) {
   const live = new Map<string, { host: HTMLElement; root: Root; select: HTMLSelectElement }>();
   let openId = "";
+  let tabs: { host: HTMLElement; root: Root } | undefined;
+  let tab = PARTS[0]!.id;
+
+  const dropTabs = () => {
+    const root = tabs?.root;
+    tabs = undefined;
+    tab = PARTS[0]!.id;
+    setTimeout(() => root?.unmount());
+  };
+  const syncTabs = (page: HTMLElement) => {
+    const info = page.querySelector<HTMLElement>("#info");
+    if (!info) {
+      if (tabs) dropTabs();
+      return;
+    }
+    const found = PARTS.flatMap((p) => {
+      const el = [...info.children].find((c) => c.matches(p.find));
+      return el ? [{ ...p, el }] : [];
+    });
+    // Already in their tabs, or nothing to show yet.
+    if (!found.length) return;
+    if (!tabs) {
+      const host = document.createElement("div");
+      tabs = { host, root: createRoot(host) };
+    }
+    const { host, root } = tabs;
+    found[0]!.el.before(host);
+    const draw = () =>
+      root.render(
+        <CountyTabs
+          parts={found}
+          // A county without the last chosen part starts at the first one.
+          chosen={found.some((p) => p.id === tab) ? tab : found[0]!.id}
+          choose={(id) => {
+            tab = id;
+            draw();
+          }}
+        />,
+      );
+    flushSync(draw);
+    for (const p of found) host.querySelector(`[data-part="${p.id}"]`)!.replaceChildren(p.el);
+  };
 
   const drop = (id: string) => {
     const root = live.get(id)?.root;
@@ -130,6 +214,7 @@ export function createMapMenus(closed: () => void) {
     isOpen: () => openId !== "",
     /** Call after the page is redrawn: puts each menu back in place of its plain one. */
     sync(page: HTMLElement) {
+      syncTabs(page);
       for (const [id, search] of Object.entries(MENUS)) {
         const select = page.querySelector<HTMLSelectElement>(`select#${id}`);
         if (!select) {
@@ -176,6 +261,7 @@ export function createMapMenus(closed: () => void) {
     },
     dispose() {
       for (const id of [...live.keys()]) drop(id);
+      if (tabs) dropTabs();
     },
   };
 }

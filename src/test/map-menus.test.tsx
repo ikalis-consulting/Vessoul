@@ -2,8 +2,7 @@ import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createMapMenus } from "@/atlas/map-menus";
 
-const PLAIN = (value = "") =>
-  `<label for="cty">County</label><select id="cty">
+const PLAIN = `<label for="cty">County</label><select id="cty">
   <optgroup label="Maine"><option value="1">York</option><option value="2">Waldo</option></optgroup>
   <optgroup label="Pennsylvania"><option value="3">York</option><option value="4">Erie</option></optgroup>
 </select>`;

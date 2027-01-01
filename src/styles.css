@@ -420,3 +420,5 @@ footer{padding-bottom:72px}
 /* Tablets and phones held sideways: the site name, the pages and Sign in fit on one row. */
 @media(min-width:700px) and (max-width:1040px){.acct-who{display:none}.top .in{gap:6px 8px}.top nav a{padding-inline:8px}}
 @media(min-width:700px) and (max-width:939px){.top .in{gap:6px 8px}.artim,.acct-b{padding-inline:12px}.top nav{gap:0;flex-wrap:nowrap}.top nav a{padding-inline:7px;font-size:15px;white-space:nowrap}}
+/* Phones: the Ask Arti conversation grows with the answer, up to most of the screen, so an answer can be read without a tiny scrolling window. */
+@media(max-width:699px){.appanel .alog{flex:0 0 auto;max-height:60dvh}}

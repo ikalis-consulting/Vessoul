@@ -39,6 +39,8 @@ export const atlasStorage:AtlasStorage={
  alias(collection,id){return stored[collection]?.[id]?.alias??0},
  name(collection,id){return stored[collection]?.[id]?.name??''},
  signedIn(){return signedIn},
+ // False until the first answer from the server: before that, nobody is known to be signed in or joined.
+ loaded(){return ready},
  account(){return me?.kind==='account'},
  me(){return me},
  reload(){reload()},

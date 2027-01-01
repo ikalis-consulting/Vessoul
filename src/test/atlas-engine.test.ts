@@ -177,6 +177,18 @@ describe("Decision room", () => {
     }
   });
 
+  it("speaks who each option helps and what it costs, with its place, on the ranking buttons", async () => {
+    await open(atlas, null, "/decision-room#me-1");
+    const spoken = (e: Element) => e.getAttribute("aria-label") ?? e.textContent ?? "";
+    for (const card of document.querySelectorAll(".op[data-a=pick]")) {
+      expect(spoken(card)).toContain("Helps");
+      expect(spoken(card)).toContain("Costs");
+      expect(spoken(card)).toContain("not ranked");
+    }
+    click(".op[data-a=pick]");
+    expect(spoken(document.querySelector(".op[data-a=pick][aria-pressed=true]")!)).toContain("ranked 1");
+  });
+
   it("gives different people different orders", async () => {
     const seen = new Set<string>();
     for (let i = 0; i < 12; i++) {
@@ -274,6 +286,16 @@ describe("The 3-minute challenge", () => {
   const next = () => click('#demostep + .row [data-a="dm"]:last-child');
   const rank = (...ids: string[]) =>
     ids.forEach((id) => click(`[data-a="dmpick"][data-v="demo-${id}"]`));
+
+  it("speaks who each made-up plan helps and what it costs on the ranking buttons", async () => {
+    await open(atlas, null, "/example");
+    next();
+    for (const card of document.querySelectorAll("[data-a=dmpick]")) {
+      const spoken = card.getAttribute("aria-label") ?? card.textContent ?? "";
+      expect(spoken).toContain("Helps");
+      expect(spoken).toContain("not ranked");
+    }
+  });
 
   it("keeps the others sealed until the visitor ranks, then shows whose ranking broke the tie", async () => {
     await open(atlas, null, "/example");

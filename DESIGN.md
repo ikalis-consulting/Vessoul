@@ -239,6 +239,8 @@ Use `sm` for buttons and fields, `md` for notes, `lg` for panels and options, an
 
 Books have a spine and page edges, stand at slightly different heights, thicknesses and angles, and lift a little on hover. The chosen book slides forward and turns to face the reader (`book-forward`). Below the shelf it lies open as two pages; changing books closes one (`book-close`) and opens the next (`book-open`). The shelf scrolls sideways by touch, trackpad or mouse drag, and the arrow buttons do the same without dragging. In Quick Rank, a card slides to its new place in 220 ms, and only after that person moved it. Turn all motion off when a person asks for reduced motion. Never animate one option, or a count of objections as answers arrive, because that could influence people or reveal who answered.
 
+Ordinary controls (links, buttons, chips, fields) change color, border and shadow in 180 ms. On hover every button and chip gains the same thin inside line in its own text color, and it sinks 1px when pressed; touch screens skip the hover line. Book covers and the hero ring are left out of this rule and keep their own motion. Reduced motion turns all of it off.
+
 ## Voice & Content Strategy
 
 - Use short, everyday sentences. Keep Joe's terms as written, and explain each one the first time.
@@ -325,6 +327,7 @@ Books have a spine and page edges, stand at slightly different heights, thicknes
 | January 1, 2027 | Playbook prompt 08 polish: spoken names for the six book buttons now include their visible cover title and place; the tablet logo link keeps a 44px minimum target. Existing artwork, colors, typography and controls preserved. | 261 tests; 90 route/theme/width scans; keyboard, Arti signed-out state, fictional flow, map draft, reduced motion and tablet breakpoint checks. |
 | January 1, 2027 | Home headline changed separately to "Rank independently. Deliberate collectively. Decide together." The rest of the opening is unchanged. | Server-rendered headline and metadata checked at 360, 390, 768 and 1440px in both themes. |
 | January 1, 2027 | Community question cards redesigned with topic-matched editorial photography, stable 16:9 image boxes, clearer place/topic hierarchy and the existing question-opening action. Existing tokens and data fields preserved; no participation statistics added. | Component regression test; rendered image, crop, alt, overflow and axe checks at 360, 390, 768, 1024 and 1440px in both themes; keyboard open and question-set change checked at 390 and 1440px. |
+| January 1, 2027 | Polish and accessibility pass: 180 ms transitions and one shared hover and press on ordinary controls; source links in the open book have a 44px target with unchanged spacing; option buttons in the Group Workspace and the fictional example are named from their own words, so who an option helps and what it costs is read aloud with its place; air between Ask Arti's sign-in note and button. No new colors, fonts or features. | 90 page scans and 80 flow states at 360, 390, 768, 1024 and 1440px in both themes; two engine tests. |
 
 ## How the app uses these tokens
 

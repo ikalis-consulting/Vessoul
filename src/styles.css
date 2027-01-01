@@ -227,7 +227,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .pg{background:var(--panel);padding:clamp(18px,3vw,38px);min-width:0}.pgl{border-radius:6px 0 0 6px;box-shadow:inset -22px 0 20px -16px color-mix(in srgb,var(--shadow-color) 22%,transparent);transform-origin:100% 50%;backface-visibility:hidden}.pgr{border-radius:0 6px 6px 0;box-shadow:inset 22px 0 20px -16px color-mix(in srgb,var(--shadow-color) 22%,transparent)}
 .pg .place{font-weight:700;font-size:15px;color:var(--soft)}.pg>h2{margin:4px 0 10px}.pgh{font:700 17px/1.3 var(--font-sans);color:var(--soft);margin-top:28px}.pgh:first-child{margin-top:0}.pgh+p,.pgh+ul{margin-top:8px}
 .pgart{width:min(150px,42%);margin-bottom:16px;border-radius:3px;overflow:hidden;box-shadow:0 4px 10px color-mix(in srgb,var(--shadow-color) 25%,transparent)}.pgart svg{display:block;width:100%;height:auto}
-.who{font-weight:600}.facts{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:15px}.facts strong{font:700 19px/1.2 var(--slab);display:block}.fsrc{display:block;color:var(--soft);font-size:14px}.fsrc a{display:inline-block;padding-block:4px}
+.who{font-weight:600}.facts{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:15px}.facts strong{font:700 19px/1.2 var(--slab);display:block}.fsrc{display:block;color:var(--soft);font-size:14px}.fsrc a{display:inline-block;padding-block:13px;margin-block:-9px}
 .pgact{margin-top:22px}.pgact+small{display:block;margin-top:12px}
 .closed{font-weight:600;color:var(--soft);max-width:none;text-align:center;padding-block:8px}
 .marks{background:var(--panel);border-radius:var(--radius);padding:clamp(16px,2.4vw,24px);margin-bottom:24px}.marks h2{font-size:22px}.marks p{margin:6px 0 12px}.marks .chip{text-align:left;border-radius:var(--radius)}
@@ -544,3 +544,11 @@ footer{padding-bottom:72px}
   #shelf .hh{margin-top:24px}
   #shelf .shelfhead{margin-top:10px}
 }
+
+/* Ordinary controls change quietly in about 180ms. The books, the hero ring and the page turn keep their own motion, and reduced motion (above) turns all of it off. */
+:where(a,button,input,select,textarea,summary):where(:not(.slot,.hero-cover)){transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,opacity .18s ease,text-decoration-color .18s ease,translate .18s ease}
+/* The same quiet hover and press on every button and chip, so no answer looks favored (DR-08). Touch screens skip hover, which would stick after a tap. */
+@media(hover:hover){.b:not([disabled],[aria-disabled=true]):hover,.chip:not([disabled]):hover{box-shadow:inset 0 0 0 1px currentColor}}
+.b:not([disabled],[aria-disabled=true]):active,.chip:not([disabled]):active{translate:0 1px}
+/* Ask Arti's sign-in note and its button need air between them. */
+.apsign{display:grid;gap:10px;justify-items:start}

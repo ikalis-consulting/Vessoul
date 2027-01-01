@@ -21,7 +21,7 @@ How the code compares with the [product rules](RULES.md), and what's still undec
 <!-- check:summary -->
 | Required rules | ✅ Met | 🟡 Partly | ❌ Differs | ⬜ Not built | ❔ Not checked |
 |---|---|---|---|---|---|
-| 34 | 17 | 9 | 2 | 1 | 5 |
+| 34 | 18 | 9 | 2 | 0 | 5 |
 
 The strongest part is protecting answers: who can change one, and when a result can be seen. Decision Review now gives the organizer a written-response workflow after a “No”; the other open differences below remain.
 

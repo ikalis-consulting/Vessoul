@@ -21,6 +21,28 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("Orbit hero book selection", () => {
+  it.each(["ME", "PA", "MA", "DC", "NJ", "U"])("opens %s without saving a ranking", async (book) => {
+      await open(atlas, null, "/");
+      click(`.hero [data-a="book"][data-v="${book}"]`);
+      await settle();
+      expect(document.querySelector(`#open.${book} #obook`)).not.toBeNull();
+      expect(document.querySelector(`.hero [data-v="${book}"]`)?.getAttribute("aria-pressed")).toBe("true");
+      expect(atlas.view(null).responses).toEqual([]);
+  });
+
+  it("keeps the chosen cover and motion clock through a data refresh", async () => {
+    await open(atlas, null, "/");
+    click('.hero [data-a="book"][data-v="PA"]');
+    const started = document.querySelector(".hero-orbit")?.getAttribute("data-turn-at");
+    expect(Number(started)).toBeGreaterThan(0);
+    atlas.add("questions", "refresh", "other", { q: "A private refresh", f: "", o: ["A", "B", "C"] });
+    await settle();
+    expect(document.querySelector(".hero-orbit")?.getAttribute("data-turn-at")).toBe(started);
+    expect(document.querySelector('.hero [data-v="PA"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
 describe("Rank page with more than ten people", () => {
   beforeEach(() => {
     // Ten people rank one way. Twelve more, who joined later, rank the opposite way.

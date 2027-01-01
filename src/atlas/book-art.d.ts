@@ -1,0 +1,1 @@
+export function cover(book: string, suffix?: string): string;

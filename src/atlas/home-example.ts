@@ -3,6 +3,7 @@
 // The five people and three plans are made up. They live in memory, and nothing here is saved, sent or counted (SEC-08).
 // The group order always comes from groupOrder, the same function real decisions use (DR-09).
 import { groupOrder } from "./ranking.js";
+import { heroScene } from "./home-hero";
 
 export type Plan = "close" | "repair" | "build";
 export type Ballot = { id: string; who: string; order: string[] };
@@ -87,5 +88,5 @@ export const piece = (id: string) =>
 /* ---------- the opening ---------- */
 export const TAG = '<p class="exb">Simulated example. Made-up people.</p>';
 
-export const hero = () =>
-  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>`;
+export const hero = (book = "", turnAt = 0) =>
+  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>What happens when nobody gets their first choice?</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>${heroScene(book, turnAt)}`;

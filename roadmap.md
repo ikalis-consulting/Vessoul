@@ -163,3 +163,7 @@ The owner decides. Evidence and finish lines are in docs/KNOWN_ISSUES.md, and id
 - [ ] Prompt 05: audit and improve Ask Arti after prompt 04 review; preserve eligible access, limits and protections.
 - [ ] Prompt 06: isolated fictional Collective Intelligence Map after prompt 05 review; no production data dependencies.
 - [x] Public page width checks at 360/390/768/1024/1440 in both themes; Quick Rank at 320–1440, signed-in 390/1440. Expanded populated groups remain unverified; unpublished.
+
+# Playbook final polish and headline (Jan 1 2027)
+- [x] Prompt 08: focused polish completed at 360/390/768/1024/1440; spoken cover names and the 44px tablet logo target fixed; 261 tests, 90 route scans and interaction checks passed; before/after screenshots saved; unpublished.
+- [x] Home headline chosen separately by Darina: "Rank independently. Deliberate collectively. Decide together." Applied after the prompt 08 polish; the rest of the hero is unchanged.

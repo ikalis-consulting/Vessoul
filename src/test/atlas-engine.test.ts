@@ -41,6 +41,17 @@ describe("Orbit hero book selection", () => {
     expect(document.querySelector(".hero-orbit")?.getAttribute("data-turn-at")).toBe(started);
     expect(document.querySelector('.hero [data-v="PA"]')?.getAttribute("aria-pressed")).toBe("true");
   });
+
+  it("includes every visible cover title and place in the book button's spoken name", async () => {
+    await open(atlas, null, "/");
+    for (const button of document.querySelectorAll<HTMLElement>(".hero-cover, .slot")) {
+      const title = [...button.querySelectorAll("svg text")].map((e) => e.textContent?.trim()).join(" ");
+      const place = button.querySelector(".hero-cover-place, .pl")?.textContent?.trim() ?? "";
+      const label = button.getAttribute("aria-label") ?? "";
+      expect(label, `${button.dataset["v"]} cover title`).toContain(title);
+      expect(label, `${button.dataset["v"]} place`).toContain(place);
+    }
+  });
 });
 
 describe("Rank page with more than ten people", () => {

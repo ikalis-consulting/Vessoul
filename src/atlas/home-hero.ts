@@ -1,4 +1,4 @@
-import { cover } from "./book-art.js";
+import { cover, coverTitle } from "./book-art.js";
 
 // A small, public preview. Kept separate from the full catalog so the opening can be server-rendered.
 // Tests compare this wording to me-1; it never supplies facts or answers to Arti.
@@ -21,7 +21,7 @@ export function heroScene(selected: string, turnAt: number) {
   return `<div class="hero-scene" aria-label="Explore the community books" role="region">
     <div class="hero-orbit${turning ? " turning" : ""}" data-turn-at="${turnAt}"${turning ? ` style="--hero-delay:-${elapsed}ms"` : ""}>
       <div class="hero-path" aria-hidden="true"></div>
-      ${BOOKS.map(([id, place], i) => `<button class="hero-cover ${id} hc${i}" data-a="book" data-v="${id}" aria-label="Open the ${place} book" aria-pressed="${selected === id}"><span class="hero-cover-art">${cover(id, "hero")}</span><span class="hero-cover-place">${place}</span></button>`).join("")}
+      ${BOOKS.map(([id, place], i) => `<button class="hero-cover ${id} hc${i}" data-a="book" data-v="${id}" aria-label="${coverTitle(id)} ${place} — Open this book" aria-pressed="${selected === id}"><span class="hero-cover-art">${cover(id, "hero")}</span> <span class="hero-cover-place">${place}</span></button>`).join("")}
     </div>
     <article class="hero-book" aria-labelledby="hero-question">
       <div class="hero-book-left ME"><span class="hero-chapter">Maine / Working waterfront</span><h2 id="hero-question">${WATERFRONT.question}</h2><div class="hero-waterfront" aria-hidden="true">${cover("ME", "preview")}</div><p>Options are drafts for discussion, not official proposals.</p></div>

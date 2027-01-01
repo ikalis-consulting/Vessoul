@@ -7,7 +7,7 @@ import {acceptCounts} from './accept';
 import {inviteOnly,INVITE_ONLY} from './ownership';
 import {optionOrder,newOptionOrder} from './option-order';
 import {createHome,heading} from './home';
-import {cover} from './book-art';
+import {cover,coverTitle} from './book-art';
 import {createQuick} from './quick-rank';
 import {createDecisionReview} from './decision-review';
 import {bearer,artiNote,artiMessage,artiStatus,ARTI_MAX} from './guide';
@@ -102,7 +102,7 @@ seen=new Set(),marks=storage.signedIn()?real('responses',all('responses')).filte
 back='<button class="b" data-a="bookclose">Return to bookshelf</button>';
 return `<section class="wall"><div class="in hero">${home.hero(S.b,S.animAt||0)}</div>
 <div class="in" id="shelf">${heading(1,'Choose a community','h01')}<div class="shelfhead"><p class="featq"><span>${NAMES[s]}</span>${esc(feat)}</p><div class="row">${open?'':'<button class="b lit" data-a="bookopen">Open this book</button>'}<button class="b lit" data-a="bookstep" data-v="-1" aria-label="Previous book">←</button><button class="b lit" data-a="bookstep" data-v="1" aria-label="Next book">→</button></div></div>
-<div class="shelf${anim&&S.pb?' anim':''}"${ad} role="group" aria-label="Books. Use the arrow keys to move along the shelf.">${BOOKS6.map(k=>`<button class="slot ${k}${anim&&k==S.pb?' was':''}" data-a="book" data-v="${k}" aria-pressed="${k==s}" aria-label="${BOOK[k]}: ${NAMES[k]}" style="--w:${VAR[k]}"><span class="bk3"><span class="bk">${cover(k)}<i class="sp"></i><i class="pp"></i></span></span><span class="pl">${NAMES[k]}</span></button>`).join('')}</div></div></section>
+<div class="shelf${anim&&S.pb?' anim':''}"${ad} role="group" aria-label="Books. Use the arrow keys to move along the shelf.">${BOOKS6.map(k=>`<button class="slot ${k}${anim&&k==S.pb?' was':''}" data-a="book" data-v="${k}" aria-pressed="${k==s}" aria-label="${coverTitle(k)} ${NAMES[k]} — Open this book" style="--w:${VAR[k]}"><span class="bk3"><span class="bk">${cover(k)}<i class="sp"></i><i class="pp"></i></span></span> <span class="pl">${NAMES[k]}</span></button>`).join('')}</div></div></section>
 <section class="open ${s}" id="open"><div class="in">${marks.length?`<div class="marks"><h2>Pick up where you left off</h2><p class="soft">You ranked these and have not yet said whether you can live with the group’s order.</p><div class="row">${marks.map(q=>`<button class="chip" data-a="open" data-v="${esc(q.id)}">${esc(q.q)}</button>`).join('')}</div></div>`:''}${!open?'<p class="closed">Choose a book on the shelf to open it.</p>':`<div class="obook${shut?' closing':anim?' opening':''}" id="obook"${shut?` style="--ad:-${cl}ms"`:ad}>${s!='U'?`<div class="pg pgl"><div class="pgart">${cover(s,'p')}</div><p class="place">Chapter ${ch} · ${NAMES[s]}</p><h2 tabindex="-1">${BOOK[s]}</h2><p>${plural(qs.length,'decision')} people in ${NAMES[s]} have to make together: ${qs.map(q=>q.t.toLowerCase()).join(', ')}.</p>
 <h3 class="pgh">Competing perspectives</h3><p>These questions are written for people who see them differently:</p><p class="who">${esc(who.join(', '))}.</p>
 <h3 class="pgh">Local context, with sources</h3><ul class="facts">${qs.filter(q=>q.fig).map(q=>`<li><strong>${esc(q.fig)}</strong> ${esc(q.fact)} <span class="fsrc">${q.src.map(([t,u])=>`<a href="${u}">${t}</a>`).join(', ')}</span></li>`).join('')}</ul></div>

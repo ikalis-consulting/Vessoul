@@ -35,7 +35,7 @@ for (const size of SIZES)
 
 test("the home page says what it is for before any script runs", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain("What happens when nobody gets their first choice?");
+  expect(html).toContain("Rank independently. Deliberate collectively. Decide together.");
   expect(html).toContain("needs JavaScript");
 });
 
@@ -123,6 +123,9 @@ test("at tablet widths the top bar stays on one row and nothing scrolls sideways
     await expect(page.locator("#h05")).toBeVisible();
     const height = await page.evaluate(() => document.querySelector("header")!.offsetHeight);
     expect(height, `${width}`).toBeLessThan(90);
+    const brand = await page.locator(".brand").boundingBox();
+    expect(brand!.width, `${width}px brand target`).toBeGreaterThanOrEqual(44);
+    expect(brand!.height, `${width}px brand target`).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });

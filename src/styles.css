@@ -445,7 +445,7 @@ footer{padding-bottom:72px}
 .still .qcard{grid-template-columns:76px minmax(0,1fr)}.still .qcard .qtx{grid-column:2;grid-row:1}.still .qart{padding:8px}.qtx h3{font-size:20px}.qfacts{grid-template-columns:minmax(0,1fr)}.qfacts>div{display:grid;grid-template-columns:48px minmax(0,1fr)}.qgo .b.p{flex:1 1 auto}}
 
 /* Prompt 02: restore the existing brand assets; reserved space prevents layout shifts. */
-.brand{gap:8px;flex:none;min-width:0}.bm,.bw{display:inline-block;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
+.brand{gap:8px;flex:none;min-width:44px}.bm,.bw{display:inline-block;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
 .bm{width:34px;height:34px;background-image:url('/brand/mark.png')}.bw{width:106px;height:30px;background-image:url('/brand/word.png')}
 @media(prefers-color-scheme:dark){.bm{background-image:url('/brand/mark-dark.png')}.bw{background-image:url('/brand/word-dark.png')}}
 :root[data-theme=dark] .bm{background-image:url('/brand/mark-dark.png')}:root[data-theme=dark] .bw{background-image:url('/brand/word-dark.png')}

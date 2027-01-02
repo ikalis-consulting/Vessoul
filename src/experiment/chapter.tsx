@@ -48,7 +48,7 @@ export function SourceBar({ s, chapter }: { s: Scenario; chapter: Chapter }) {
       <dialog
         ref={box}
         className="ng-drawer"
-        aria-labeledby={title}
+        aria-labelledby={title}
         onClick={(e) => e.target === box.current && box.current.close()}
       >
         <div>
@@ -103,7 +103,7 @@ export function SourceBar({ s, chapter }: { s: Scenario; chapter: Chapter }) {
 /** On the first step, before anyone made up has spoken. */
 export const FromLife = ({ s, chapter: { real, chair } }: { s: Scenario; chapter: Chapter }) => (
   <div className="ng-two">
-    <section aria-labeledby="real">
+    <section aria-labelledby="real">
       <h2 id="real" className="ng-rule">
         The real question: {real.place}
       </h2>
@@ -114,7 +114,7 @@ export const FromLife = ({ s, chapter: { real, chair } }: { s: Scenario; chapter
         Checked {real.checked}. From here on, everything happens in {s.town}, which is made up.
       </p>
     </section>
-    <section aria-labeledby="chair" className="ng-chair">
+    <section aria-labelledby="chair" className="ng-chair">
       <svg viewBox="0 0 90 120" aria-hidden="true">
         <path d="M20 8v104M20 62h50v50M20 8h14v54M70 62v-4H34M20 84h50" />
       </svg>
@@ -175,7 +175,7 @@ export function SplitUp(props: { s: Scenario; split: Split; state: State; act: D
   const put = (at: number, id: string | null) => at >= 0 && act({ do: "piece", at, id });
   const lines = splitLines(order, pieces, name);
   return (
-    <section className="ng-split" aria-labeledby="split">
+    <section className="ng-split" aria-labelledby="split">
       <h2 id="split" className="ng-rule">
         {split.title}
       </h2>
@@ -329,7 +329,7 @@ export const OtherMix = ({ mix }: { mix: string }) => (
 export function Elsewhere({ next }: { next: Chapter["next"] }) {
   const there = chapterOf(next.id)!;
   return (
-    <section className={`ng-voice ng-next ${there.book}`} aria-labeledby="next">
+    <section className={`ng-voice ng-next ${there.book}`} aria-labelledby="next">
       <h2 id="next">Different city. Same disagreement.</h2>
       {next.says.map((p) => (
         <p key={p}>{p}</p>

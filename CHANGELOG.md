@@ -2,6 +2,17 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-02: fixes from a full check of the site
+
+- Decision Studio no longer stops with "This page didn't load" when you reopen or copy a draft and then open round 1.
+- On a slow connection, Menu and Ask Arti work even when tapped before the page has finished loading. Before, those taps were lost.
+- On tablets, choosing a book on the home page no longer makes the page slide sideways.
+- The map no longer stops if a browser fills in a menu with a blank value.
+- The suggestions in Ask Arti have space above them.
+- One browser test that failed now and then measures the cards again on each try.
+
+No other page, address, permission, ranking rule or data changed.
+
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 
 - The menu has two new items: Experiment, which opens "The Option Nobody Chose", and Studio, which opens Decision Studio. With seven items, it folds behind a Menu button on tablets as well as phones, up to 1099 px wide.

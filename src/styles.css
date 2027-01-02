@@ -189,7 +189,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 
 
 /* Home: hero on the lit wall, then a shelf of books with real depth. Depth belongs to the books only. */
-.wall{background:radial-gradient(70% 55% at 50% 68%,var(--wall-lit),transparent 72%),linear-gradient(var(--wall),var(--wall-deep));padding-top:clamp(22px,4vw,56px)}.wall p{margin-top:8px;font-size:17px}
+.wall{overflow-x:clip;background:radial-gradient(70% 55% at 50% 68%,var(--wall-lit),transparent 72%),linear-gradient(var(--wall),var(--wall-deep));padding-top:clamp(22px,4vw,56px)}.wall p{margin-top:8px;font-size:17px}
 .hero h1{font-size:clamp(34px,5.4vw,62px)}.hero h1 span{display:block}.hero>p{font-size:clamp(17px,1.6vw,20px);margin-top:16px;max-width:52ch}.hero .row{margin-top:22px}.hero small{display:block;margin-top:10px}.b.lit{background:var(--bg)}.eyebrow{font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
 .featq{font:700 clamp(19px,2vw,24px)/1.25 var(--slab);margin:0;max-width:40ch}.featq span{display:block;font:700 15px/1.4 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
 /* Home page video: lives outside the redrawn page so it keeps playing while books change. */
@@ -465,7 +465,7 @@ footer{padding-bottom:72px}
 /* Ask Arti panel: roomier on desktop, question chips in an even grid, and the two sides of the conversation told apart by position and label, not color alone. */
 .appanel{width:min(460px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 90px));padding:clamp(14px,2vw,20px);border-top:6px solid var(--primary)}
 .appanel .aphead{position:sticky;top:calc(-1 * clamp(14px,2vw,20px));z-index:1;background:var(--bg);padding-block:6px;margin-block:-6px}
-#apctx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch}
+#apctx>*+*{margin-top:8px}#apctx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch}
 #apctx .chip{width:100%;border-radius:var(--radius);line-height:1.25;display:flex;align-items:center}
 .appanel .amsg{padding:12px 14px}.appanel .amsg.gd{border-left:5px solid var(--primary)}
 .appanel .amsg.grp{margin-left:auto;max-width:88%;background:var(--panel)}

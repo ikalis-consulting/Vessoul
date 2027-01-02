@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Scene } from "./Scene";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 /** What a card shows. Every plan gets the same rows in the same order (CON-01). */
 export type Card = {
@@ -8,7 +7,7 @@ export type Card = {
   name: string;
   does: string;
   rows: readonly (readonly [string, string])[];
-  parts: readonly string[];
+  pic: ReactNode;
 };
 
 export function CardWords({ card }: { card: Card }) {
@@ -93,9 +92,7 @@ export function RankList(props: {
           return (
             <li key={id} data-id={id}>
               <span className="ng-num">{i + 1}</span>
-              <div className="ng-pic">
-                <Scene parts={card.parts} crop />
-              </div>
+              <div className="ng-pic">{card.pic}</div>
               <div className="ng-words">
                 <h2>{card.name}</h2>
                 <CardWords card={card} />

@@ -21,7 +21,7 @@ An experimental laboratory for making decisions together.
 
 > **A vote tells you who won. What would it take to understand everyone else?**
 
-VESSOUL Community Atlas is a website that helps a small group decide something together. Everyone ranks the options alone. The group sees its combined order. Then each person answers a second question: **can you live with this?**
+VESSOUL Community Atlas is a tool (in the works) that helps a small group decide something together. Everyone ranks the options alone. The group sees its combined order. Then each person answers a second question: **can you live with this?**
 
 A "No" shows the group what the plan still has to fix.
 

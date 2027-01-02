@@ -10,14 +10,24 @@ import {
   preferences,
   priorities,
   share,
+  shownBefore,
   unanswered,
   whatWouldChange,
 } from "@/studio/analytics";
-import { safeLink, stepProblems } from "@/studio/checks";
+import { revisionProblems, safeLink, stepProblems } from "@/studio/checks";
+import { connections } from "@/studio/connections";
 import { rankingAdapter } from "@/studio/ranking-adapter";
 import { csv, findings, limitations, nextSteps, summary } from "@/studio/report";
 import { EXAMPLES, exampleAnswers } from "@/studio/samples";
-import { browserSource, closeRound, copyOf, decide, openRound, UNREADABLE } from "@/studio/source";
+import {
+  browserSource,
+  closeRound,
+  copyOf,
+  decide,
+  nextRound,
+  openRound,
+  UNREADABLE,
+} from "@/studio/source";
 import { blankDecision, type Decision } from "@/studio/types";
 
 const NOW = "2027-01-01T12:00:00.000Z";
@@ -242,6 +252,161 @@ describe("a decision made in this browser", () => {
       outcome: null,
     });
     expect(copy.alternatives).toHaveLength(3);
+  });
+});
+
+describe("thoughts people score", () => {
+  const start = async () => {
+    const { kept, storage } = memory();
+    const source = browserSource(() => storage);
+    const open = openRound(
+      { ...filled(), statements: ["Quiet matters.", " ", "Quiet matters."] },
+      NOW,
+    );
+    await source.save(open);
+    return { kept, source, open };
+  };
+  const order = ["alt-1", "alt-2", "alt-3"];
+  it("adds each person's thought for the next person, and never stores it", async () => {
+    const { kept, source, open } = await start();
+    expect(open.statements).toEqual(["Quiet matters."]);
+    await source.addAnswer("d-1", {
+      order,
+      why: "",
+      live: {},
+      thought: " Keep it private ",
+      scores: { "start-1": 5 },
+    });
+    await source.addAnswer("d-1", {
+      order,
+      why: "",
+      live: {},
+      scores: { "test-1-says": 4, nowhere: 5, "start-1": 9 },
+    });
+    const a = await source.answers("d-1");
+    expect(a.statements.map((s) => s.text)).toEqual(["Quiet matters.", "Keep it private"]);
+    expect(a.ratings).toEqual([
+      { participant: "test-1", statement: "start-1", score: 5 },
+      { participant: "test-2", statement: "test-1-says", score: 4 },
+    ]);
+    expect([...kept.values()].join()).not.toContain("private");
+  });
+  it("never counts a score for your own words, or a second score", async () => {
+    const { source, open } = await start();
+    for (const thought of ["Mine", "", ""])
+      await source.addAnswer("d-1", {
+        order,
+        why: "",
+        live: {},
+        thought,
+        scores: { "start-1": 2 },
+      });
+    await source.save(nextRound(closeRound(open, NOW), made, "alt-3", NOW));
+    await source.addAnswer("d-1", {
+      participant: "test-1",
+      order: ["alt-4", "alt-1", "alt-2"],
+      why: "",
+      live: {},
+      scores: { "test-1-says": 5, "start-1": 5 },
+    });
+    const { ratings } = await source.answers("d-1");
+    expect(ratings).toHaveLength(3);
+    expect(ratings.every((r) => r.score === 2)).toBe(true);
+  });
+  it("shows everyone's count when the groups are too small to compare", () => {
+    const rink = priorities(town, said).find((p) => p.statement.id === "s-rink")!;
+    expect([rink.important, rink.rated]).toEqual([12, 18]);
+  });
+});
+
+const made = {
+  name: "Plan D",
+  does: "Both",
+  helps: "Most",
+  costs: "Some",
+  from: [
+    { id: "alt-1", keeps: "One part" },
+    { id: "alt-2", keeps: "Another" },
+  ],
+  answers: [],
+};
+describe("a revised alternative", () => {
+  it("needs parts, the same four answers and something to replace", () => {
+    const d = closeRound(openRound(filled(), NOW), NOW);
+    expect(revisionProblems(d, made, "alt-3")).toEqual({});
+    const empty = { ...made, name: " plan a ", costs: "", from: [] };
+    expect(Object.keys(revisionProblems(d, empty, "")).sort()).toEqual([
+      "costs",
+      "from",
+      "name",
+      "out",
+    ]);
+  });
+  it("opens round 2 and leaves round 1 as it was (DR-04)", async () => {
+    const { storage } = memory();
+    const source = browserSource(() => storage);
+    const open = openRound(filled(), NOW);
+    expect(() => nextRound(open, made, "alt-3", NOW)).toThrow("Close this round");
+    await source.save(open);
+    const order = ["alt-1", "alt-2", "alt-3"];
+    for (let i = 0; i < 3; i++)
+      await source.addAnswer("d-1", {
+        order,
+        why: "",
+        live: { "alt-1": { answer: "no", note: "Too early" } },
+      });
+    const closed = closeRound(open, NOW);
+    expect(() => nextRound(closed, made, "alt-9", NOW)).toThrow("replaces");
+    const second = nextRound(closed, made, "alt-3", NOW);
+    await source.save(second);
+    expect(second.rounds[0]).toEqual(closed.rounds[0]);
+    expect(second.rounds[1]!.options).toEqual(["alt-1", "alt-2", "alt-4"]);
+    expect(second.alternatives[3]).toMatchObject({ letter: "D", name: "Plan D" });
+    expect(second.history.at(-2)?.text).toBe("D, Plan D, was made from parts of A and B");
+
+    const again = ["alt-4", "alt-1", "alt-2"];
+    await source.addAnswer("d-1", {
+      participant: "test-1",
+      order: again,
+      why: "",
+      live: { "alt-4": { answer: "live", note: "" } },
+    });
+    await expect(
+      source.addAnswer("d-1", { participant: "test-1", order: again, why: "", live: {} }),
+    ).rejects.toThrow("already answered");
+    await expect(
+      source.addAnswer("d-1", { participant: "test-9", order: again, why: "", live: {} }),
+    ).rejects.toThrow("hasn’t answered");
+    const a = await source.answers("d-1");
+    // Round 2 is open: hidden, while round 1 can still be read without anything from round 2.
+    expect(canShow(second, a)).toBe(false);
+    const past = shownBefore(second, a)!;
+    expect(past.a.rankings).toHaveLength(3);
+    expect(past.d.rounds).toHaveLength(1);
+    expect(acceptance(a, "r2", "alt-4")).toMatchObject({ accepted: 1, none: 2, of: 3 });
+    expect(shownBefore(open, a)).toBeNull();
+  });
+  it("goes back to the first three when a decision starts again", () => {
+    const d = nextRound(closeRound(openRound(filled(), NOW), NOW), made, "alt-3", NOW);
+    expect(openRound(d, NOW).alternatives.map((x) => x.id)).toEqual(["alt-1", "alt-2", "alt-3"]);
+  });
+});
+
+describe("the map", () => {
+  it("links only things people said or revisions kept", () => {
+    const { nodes, edges } = connections(town, said);
+    const ids = new Set(nodes.map((n) => n.id));
+    expect(edges.every((e) => ids.has(e.from) && ids.has(e.to))).toBe(true);
+    expect(new Set(edges.map((e) => e.id)).size).toBe(edges.length);
+    const kind = (id: string) => nodes.find((n) => n.id === id)?.kind;
+    expect(["a", "c", "d", "e"].map(kind)).toEqual(["plan", "earlier", "earlier", "morph"]);
+    expect(nodes.filter((n) => n.kind === "need").map((n) => n.id)).toEqual([
+      "s-shore",
+      "s-work",
+      "s-nature",
+    ]);
+    expect(edges.some((e) => e.from === "k-height" && e.to === "e")).toBe(true);
+    expect(nodes.find((n) => n.id === "d")?.text.at(-1)).toContain("Nobody was asked");
   });
 });
 

@@ -249,7 +249,7 @@ let pend=false;const typing=()=>menus?.isOpen()||/^(INPUT|TEXTAREA|SELECT)$/.tes
 const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(down)return soon();if(typing()){pend=true;if(S.v=='rank')patchRank();return}pend=false;render()},250)};addEventListener('focusout',()=>{if(pend)soon()});
 const pagePaths={shelf:'/',map:'/map',rank:'/rank',room:'/decision-room',results:'/results',demo:'/example',join:'/join'};
 const hash=h=>{const path=pagePaths[S.v];if(location.pathname!==path){sessionState=S;navigatePage(path,h);return;}if(location.hash!='#'+h)history.replaceState(null,'','#'+h)};
-const narrow=()=>matchMedia('(max-width:1099px)').matches,setMenu=on=>{document.querySelector('.top')?.classList.toggle('mo',on);document.getElementById('menub')?.setAttribute('aria-expanded',String(on))};
+const narrow=()=>matchMedia('(max-width:1099px)').matches,setMenu=on=>{document.querySelector('.top')?.classList.toggle('mo',on);document.getElementById('menub')?.setAttribute('aria-expanded',String(on));if(!on)document.querySelectorAll('.top details[open]').forEach(d=>d.removeAttribute('open'))};
 const go=(v,to='top')=>{setMenu(false);if(v!='rank')S.exr=false;S.qdemo=false;S.v=v;hash(v=='room'?S.q:v=='rank'?'rank-'+S.rb.toLowerCase():v);render(to)};
 const fresh=()=>{S.pick=[];S.role='';S.who='';S.why='';S.done='';S.mix=[];S.mixName='';S.ans='';S.ask='';S.qks={};S.qdemo=false};
 /* When someone signs out or leaves, nothing of theirs may greet the next person on the same device: picks, name, conversations with Arti, or changes still waiting to be saved. */

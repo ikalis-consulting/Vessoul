@@ -163,6 +163,17 @@ test("an idea can be dragged into the Morph, and a plan that is too big is refus
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
+  // Every place the first idea is ever drawn.
+  await page.addInitScript(() => {
+    const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
+    const look = () => {
+      const at = document.querySelector<HTMLElement>('.react-flow__node[data-id="homes"]')?.style
+        .transform;
+      if (at && !seen.includes(at)) seen.push(at);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await toRank(page);
   await tap(page, "This is my order");
   await tap(page, "Skip this");
@@ -171,6 +182,8 @@ test("an idea can be dragged into the Morph, and a plan that is too big is refus
   await tap(page, "Build a fourth option");
   await page.locator('.react-flow__node[data-id="homes"]').hover({ position: { x: 40, y: 20 } });
   const morph = (await page.locator('.react-flow__node[data-id="morph"]').boundingBox())!;
+  // The map opens with everything in its place, so a quick press picks up what it was aimed at.
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toHaveLength(1);
   await page.mouse.down();
   await page.mouse.move(morph.x + 100, morph.y + 200, { steps: 8 });
   await page.mouse.up();

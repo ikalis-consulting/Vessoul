@@ -266,7 +266,7 @@ export default function Reveal({ s, next }: { s: State; next: () => void }) {
     }
     return out;
   }, [mode, w, H, sel, links, narrow]);
-  const { nodes: live, onNodesChange } = useGlide(nodes);
+  const { nodes: live, onNodesChange } = useGlide(nodes, w);
   const chosen = links.find((l) => l.id === sel),
     m = MODES.find((x) => x.id === mode)!;
   const tied = `Before you, the three plans had the same average. Your order put ${plan(group[0]!.id).name.toLowerCase()} in front.`;

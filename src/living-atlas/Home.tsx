@@ -214,7 +214,7 @@ export default function Home({ play, resume }: { play: () => void; resume: boole
       });
     return e;
   }, [focus]);
-  const { nodes: live, onNodesChange } = useGlide(nodes);
+  const { nodes: live, onNodesChange } = useGlide(nodes, w);
   const f = focus && QUESTIONS[focus];
   return (
     <main>

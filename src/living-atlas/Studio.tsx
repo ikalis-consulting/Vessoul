@@ -230,7 +230,7 @@ export default function Studio({
   const edges = s.pieces.flatMap((p) =>
     asks(p).map((who) => edge(`${who}-${p}`, who, p, { look: who === "you" ? "you" : "morph" }, 1)),
   );
-  const { nodes: live, onNodesChange, settle } = useGlide(nodes);
+  const { nodes: live, onNodesChange, settle } = useGlide(nodes, w);
   const inside = (n: Node) => {
     const cx = n.position.x + (n.width ?? 0) / 2,
       cy = n.position.y + 25,

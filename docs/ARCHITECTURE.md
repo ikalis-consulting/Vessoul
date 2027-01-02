@@ -62,6 +62,7 @@ Three ideas shape the code:
 | [`src/garage`](../src/garage) | The garage prices decision at `/garage`: facts, counting rules, page and styles. Answers stay in the page. |
 | [`src/experiment`](../src/experiment) | "The Option Nobody Chose" at `/experiment/common-ground`. `story.ts` holds the made-up town, `measure.ts` the counts, `state.ts` the steps, `graph.ts` the map and `record.ts` the history. Answers stay in the page. |
 | [`src/experiment/chapters`](../src/experiment/chapters) | The chapters in the regional books, one file for each book, loaded when opened. `../shelf.ts` is the short list the bookshelf reads. See [Chapters](CHAPTERS.md). |
+| [`src/living-atlas`](../src/living-atlas/data.ts) | "The Living Atlas" at `/living-atlas`. `data.ts` holds the plans, people and answer rules, `story.ts` the words, `scene.tsx` and `art.tsx` the drawings, and `flow.tsx` the maps. Every style sits under `.la`. Answers stay in the page. |
 | [`src/studio`](../src/studio/types.ts) | Decision Studio at `/studio`, `/dashboard/:id` and `/report/:id`. See [Decision Studio](STUDIO.md). |
 | [`src/local`](../src/local) | County figures, HUD rents and local question ideas. `scripts/hud-rents.mjs` refreshes the rents once a year. |
 | [`drizzle/migrations`](../drizzle/migrations) | Database history. Lovable manages it, so don't edit it by hand. |

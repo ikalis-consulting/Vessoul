@@ -12,6 +12,16 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 Nothing is saved or sent. No permission, ranking rule or data changed.
 
+## 2027-01-02: a playable story, "The Living Atlas"
+
+- A new page at `/living-atlas`. One visitor and four made-up people decide what an old pier should become, in eight steps: leave something on the bench, rank, give reasons, say what you could accept, unwrap four stories, see the group, build a fourth plan, and see what changed.
+- The four made-up people answer every plan by fixed rules, and the page says so. A changed plan is a new version, and everyone is asked again. An answer left blank is never a yes.
+- The home page links to it, below the video. Search engines are asked to skip it. Nothing is saved or sent, and reloading clears it.
+- Two other challenges, The School Bell and The Last Green Space, are shown as not playable yet.
+- It adds no package. The maps use React Flow and the cards use dnd-kit, as the site already does.
+
+No other page's address, permission, ranking rule or data changed.
+
 ## 2027-01-02: the evidence behind the experiment
 
 - The README says why the experiment exists, with figures checked at their sources. It also explains the group order, shows how a result would be reported, and separates automated tests from usability tests and real decisions.

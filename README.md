@@ -219,7 +219,7 @@ Progress means the same people, asked about a better plan, and more of them sayi
 | Didn't answer | 3 | 3 |
 | **Acceptance** | **55%** | **80%** |
 
-That would be a rise of 25 points. It wouldn't prove that the process caused it, and it would count for nothing if people felt pushed to agree, so we ask about that too.
+That would be a rise of 25 points. It wouldn't prove that the process caused it, and it would count for nothing if people felt pushed to agree, so a test should [ask about that too](docs/research/metrics.md#two-questions-to-ask-beside-them).
 
 **Real results so far: none.**
 
@@ -236,9 +236,10 @@ That would be a rise of 25 points. It wouldn't prove that the process caused it,
 | --- | --- |
 | Private ranking with Quick Rank, then a shared result | A first test with a real group |
 | "Can you live with it?" for one exact plan | A check of Arti's real answers |
-| Invite links that need no email | A written reply to each objection |
+| Invite links that need no email | New people trying it without help |
 | Aliases in place of other people's names | The full history of earlier rounds |
 | Seven insights worked out by fixed rules | Cut-offs tested against real groups |
+| The organizer's written reply to each objection | A date for deleting saved answers |
 
 Three kinds of check answer three different questions:
 

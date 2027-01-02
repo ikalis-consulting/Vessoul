@@ -193,6 +193,8 @@ Two are still taking shape. Experiment 002 could test Joe's proposed proxy, a cl
 | Washington, DC | Who should public space serve? |
 | Newark, NJ | Which neighborhood improvement should come first? |
 
+You can play a chapter about each of these in its regional book: a made-up place, modeled on the real question, with its sources. There are 19 so far. See [Chapters](docs/CHAPTERS.md).
+
 Have one for your town? See [what a good question needs](docs/LAB.md#questions-about-places).
 
 ## 07 / The Research Program

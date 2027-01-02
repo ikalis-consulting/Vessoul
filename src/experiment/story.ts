@@ -40,7 +40,7 @@ export type Thought = {
 export type Source = { title: string; url: string };
 /** One documented fact. Every one has a source (CON-02). */
 export type Fact = { says: string; from: Source };
-/** The real question a chapter is modelled on. It never holds a made-up person or number (CON-04). */
+/** The real question a chapter is modeled on. It never holds a made-up person or number (CON-04). */
 export type Real = {
   place: string;
   about: string;
@@ -56,15 +56,32 @@ export type Split = {
   intro: string;
   pieces: number;
   size: number;
+  /** What one piece of land is called, when it isn’t an acre. */
+  unit?: string;
   /** What each made-up person asked for, in pieces. Together they ask for more than there is. */
   asks: { who: string; plan: string; pieces: number }[];
 };
+/** A way to look closer on the first step. Everything in it is simulated. */
+export type Look = { title: string; intro: string } & (
+  | {
+      /** Move through a day and see who wants the same spaces. `cars` goes in the order of `who`. */
+      kind: "day";
+      room: number;
+      who: string[];
+      hours: { at: string; cars: number[] }[];
+    }
+  /** Slide between the place today and each option. */
+  | { kind: "before" }
+  /** The same spot, as different people see it. */
+  | { kind: "eyes"; eyes: { who: string; says: string; sees: string[] }[] }
+);
 /** What only a chapter in a regional book has. The made-up town has none of it. */
 export type Chapter = {
   real: Real;
   /** Someone the made-up town forgot to invite. The visitor may answer from their chair. */
   chair: { who: string; says: string };
   split?: Split;
+  look?: Look;
   /** One more mix to compare with, shown only after the visitor has built their own. */
   mix: string;
   /** A chapter in another book with the same disagreement under it. */

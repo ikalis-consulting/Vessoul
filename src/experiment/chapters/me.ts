@@ -1,4 +1,5 @@
-import type { Scenario } from "../story";
+import type { Person, Scenario } from "../story";
+import { option, person, thoughts } from "./make";
 
 // Maine. Facts are documented and sourced. Towns, people, words and numbers outside `real` are made up (CON-04).
 
@@ -278,4 +279,338 @@ const stadium: Scenario = {
   },
 };
 
-export default [stadium];
+const mill: Person[] = [
+  person(
+    "tenant",
+    "the night baker",
+    "acb",
+    "home fair",
+    "I get home at four in the morning. If I can’t park, I walk nine blocks in the snow.",
+    ["home", "Two-hour limits don’t help someone who has to sleep eight hours."],
+  ),
+  person(
+    "shop",
+    "the bookshop owner",
+    "bca",
+    "shop simple",
+    "If the spaces out front stay full all day, people drive past my window and keep going.",
+    ["shop", "If residents hold every space, where does a customer stop for ten minutes?"],
+  ),
+  person(
+    "cook",
+    "the line cook",
+    "cab",
+    "fair home",
+    "My shift starts at two and ends at eleven. Every two hours I run out to move my car.",
+    ["fair", "A two-hour limit was not written by someone who works a nine-hour shift."],
+  ),
+  person(
+    "clerk",
+    "the parking clerk",
+    "bca",
+    "simple shop",
+    "I spend my day explaining signs. People aren’t breaking the rules. They can’t read them.",
+    ["simple", "Permits mean zones, and zones mean more signs. I’ve seen how that goes."],
+  ),
+];
+const parking: Scenario = {
+  id: "biddeford-parking",
+  town: "Spindle Falls",
+  title: "Two hours on Main Street",
+  sub: "Who should the nearest parking space be for?",
+  tale: [
+    "The old mills in Spindle Falls are full again. People live upstairs, cook downstairs and come in from three towns for dinner.",
+    "Everyone arrives by car, and the cars don’t arrive at the same time. The town has 200 spaces downtown and can’t build more this year.",
+    "The council has three ideas. You live here too. Say what you think first. Then find out who is circling the block at six o’clock.",
+  ],
+  question: "How should downtown parking be shared?",
+  worry: "What worries you about parking downtown?",
+  room: { has: "The rules have room for", on: "in the rules" },
+  lead: "Parking with",
+  backdrop: "street",
+  before: ["shops", "parking", "homes"],
+  needs: [
+    { id: "home", name: "A space near home at night" },
+    { id: "shop", name: "Room for a quick stop" },
+    { id: "fair", name: "Something workers can afford" },
+    { id: "simple", name: "Rules people can understand" },
+  ],
+  plans: [
+    option(
+      "A",
+      "Residential permits",
+      {
+        does: "Keep some streets for people who live there, with one permit each.",
+        helps: "Renters with no driveway of their own",
+        costs: "Visitors and workers lose those spaces",
+      },
+      [
+        ["One permit for each home", "key", "home"],
+        ["A few streets for residents after 6 PM", "homes", "home"],
+        ["A guest pass for family", "rules", "home simple"],
+      ],
+    ),
+    option(
+      "B",
+      "Short-term parking",
+      {
+        does: "Keep the two-hour limit on the main streets, and check it.",
+        helps: "Shops, and people on a quick errand",
+        costs: "Workers and residents have to move",
+      },
+      [
+        ["Two-hour spaces by the shops", "shops", "shop"],
+        ["Ten-minute spots for pickups", "hours", "shop"],
+        ["One clear sign on every block", "parking", "simple"],
+      ],
+    ),
+    option(
+      "C",
+      "Flexible pricing and sharing",
+      {
+        does: "Change the price by the hour, and open private lots at night.",
+        helps: "Anyone who can come at a quieter time",
+        costs: "Prices change, and lot owners must agree",
+      },
+      [
+        ["Cheap garage passes for shift workers", "workshops", "fair"],
+        ["A bank lot that opens to everyone at night", "parking", "home fair"],
+        ["Lower prices in quiet hours", "fund", "fair shop"],
+      ],
+    ),
+  ],
+  people: mill,
+  thoughts: thoughts(mill, [
+    ["Nobody should lose sleep over a parking space.", "home", "5454"],
+    ["A customer who can’t stop is a customer who doesn’t come back.", "shop", "2525"],
+    ["People who work downtown should be able to park downtown.", "fair", "4354"],
+    ["I want to know the rule without getting out of the car.", "simple", "4545"],
+    ["Parking should be free, always.", null, "4142"],
+    ["If you live here, you should come first.", "home", "5121"],
+    ["Ask people to walk five more minutes.", null, "1324"],
+  ]),
+  chapter: {
+    real: {
+      place: "downtown Biddeford, Maine",
+      about:
+        "Biddeford’s old mill district has filled with homes, shops and restaurants. Residents, workers and visitors share free street parking, city lots and one large garage.",
+      stands: {
+        says: "Not settled when last reported, on December 3, 2026. The city proposed raising the monthly garage price from $65 to $95, and a reserved space from $135 to $250. The City Council has to approve it.",
+        from: {
+          title: "Saco Bay News, December 2026",
+          url: "https://sacobaynews.com/monthly-rates-at-biddeford-parking-garage-could-increase.htm",
+        },
+      },
+      facts: [
+        {
+          says: "The garage has 644 spaces. Most street parking downtown is free, with a two-hour limit from 8 AM to 6 PM.",
+          from: {
+            title: "City of Biddeford, parking questions",
+            url: "https://www.biddefordmaine.org/m/faq?cat=59",
+          },
+        },
+        {
+          says: "In the city’s lots, a permit for any time costs $65 a month. Nights and weekends cost $35. Without a permit, parking there is $2 an hour.",
+          from: {
+            title: "City of Biddeford, mill district parking",
+            url: "https://www.biddefordmaine.org/2265/Downtown-Mill-District-Parking",
+          },
+        },
+        {
+          says: "The city has paid between $130,000 and $217,000 toward the garage every six months since July 2021. One councilor said a higher price would be hard on renters.",
+          from: {
+            title: "Saco Bay News, December 2026",
+            url: "https://sacobaynews.com/monthly-rates-at-biddeford-parking-garage-could-increase.htm",
+          },
+        },
+      ],
+      checked: "January 2, 2027",
+    },
+    chair: {
+      who: "A caregiver who visits at all hours",
+      says: "They look after three people downtown. No permit covers them, and two hours is never enough.",
+    },
+    look: {
+      kind: "day",
+      title: "Watch one day go by",
+      intro:
+        "Move through the hours in Spindle Falls. The same spaces are wanted by different people at different times.",
+      room: 200,
+      who: ["Residents", "Workers", "Visitors"],
+      hours: [
+        { at: "6 AM", cars: [120, 10, 5] },
+        { at: "9 AM", cars: [60, 95, 25] },
+        { at: "Noon", cars: [45, 100, 75] },
+        { at: "3 PM", cars: [50, 95, 45] },
+        { at: "6 PM", cars: [105, 25, 95] },
+        { at: "9 PM", cars: [130, 15, 70] },
+        { at: "Midnight", cars: [140, 5, 10] },
+      ],
+    },
+    mix: "Two-hour spaces by day, resident streets at night, and cheap passes for shift workers in a garage that is half empty.",
+    next: {
+      id: "pittsburgh-strip",
+      says: [
+        "You just decided who the curb is for, hour by hour.",
+        "In Pittsburgh, the same strip of street was wanted for parking, for deliveries and for bikes.",
+      ],
+    },
+  },
+};
+
+const wren: Person[] = [
+  person(
+    "driver",
+    "the ambulance driver",
+    "acb",
+    "quick safe",
+    "I have four minutes to get across town. I need to know this road won’t be stuck when it matters.",
+    ["quick", "Fewer lanes look lovely on a drawing. I’m the one behind the traffic."],
+  ),
+  person(
+    "elder",
+    "the retired teacher",
+    "bca",
+    "home green",
+    "My street used to cross here. They took the houses in the sixties, and my aunt’s was one of them.",
+    ["home", "We’ve kept this road wide for fifty years. What did this side get for it?"],
+  ),
+  person(
+    "student",
+    "the high school student",
+    "cba",
+    "safe home",
+    "I cross six lanes to get to class. The light gives me eleven seconds.",
+    ["safe", "More room for cars means they go faster. I’m the one on foot."],
+  ),
+  person(
+    "gardener",
+    "the tree warden",
+    "bca",
+    "green quick",
+    "The middle of that road has the biggest trees downtown. You can’t plant a fifty-year-old tree.",
+    ["green", "Keep the road as it is and nothing new ever grows beside it."],
+  ),
+];
+const franklin: Scenario = {
+  id: "franklin-street",
+  town: "Wren Harbor",
+  title: "The road through the middle",
+  sub: "A wide road cut a town in half. What should it become?",
+  tale: [
+    "In the 1960s, Wren Harbor knocked down a neighborhood to build a fast road to the water. It still works as a road.",
+    "It also splits the town. Now the road needs rebuilding anyway, so the town can choose its shape again.",
+    "Whatever is built will stand for fifty years. You live here too. Say what you think first. Then hear who crosses it.",
+  ],
+  question: "What should the road become?",
+  worry: "What worries you about changing the road?",
+  room: { has: "The street has room for", on: "on the street" },
+  lead: "A street with",
+  backdrop: "street",
+  before: ["trees", "crossing", "truck"],
+  needs: [
+    { id: "quick", name: "A road that keeps moving" },
+    { id: "home", name: "New homes and mended streets" },
+    { id: "safe", name: "A safe way across" },
+    { id: "green", name: "Big trees and shade" },
+  ],
+  plans: [
+    option(
+      "A",
+      "Preserve vehicle capacity",
+      {
+        does: "Keep the lanes and fix the signals, the surface and the drains.",
+        helps: "Drivers, bus riders and emergency crews",
+        costs: "The two halves of town stay apart",
+      },
+      [
+        ["Signals timed to keep traffic moving", "signal", "quick"],
+        ["A lane kept clear for ambulances", "clinic", "quick safe"],
+        ["The old trees left where they are", "trees", "green"],
+      ],
+    ),
+    option(
+      "B",
+      "Reconnect neighborhoods",
+      {
+        does: "Narrow the road, join the old streets up and build homes beside it.",
+        helps: "Neighbors on both sides, and people who need a home",
+        costs: "Slower drives, and some old trees are lost",
+      },
+      [
+        ["New homes on the land set free", "homes", "home"],
+        ["Two old streets joined up again", "quiet", "home safe"],
+        ["A small park where the houses stood", "square", "green"],
+      ],
+    ),
+    option(
+      "C",
+      "Multimodal boulevard",
+      {
+        does: "Share the width between cars, buses, bikes and wide sidewalks.",
+        helps: "People who walk, ride a bike or take the bus",
+        costs: "Nobody gets as much room as they asked for",
+      },
+      [
+        ["A bike path with its own curb", "bike", "safe"],
+        ["Short crossings with longer lights", "crossing", "safe"],
+        ["A row of new trees on each side", "trees", "green"],
+      ],
+    ),
+  ],
+  people: wren,
+  thoughts: thoughts(wren, [
+    ["A child should be able to cross without running.", "safe", "4554"],
+    ["The town owes something to the families who were moved out.", "home", "2542"],
+    ["Ambulances can’t wait for a nicer street.", "quick", "5434"],
+    ["Cut down a big tree and you wait fifty years for another.", "green", "3445"],
+    ["Build as many homes as will fit.", "home", "2441"],
+    ["Leave it alone. It works.", "quick", "4112"],
+    ["Design it for the people who will be here in 2077.", null, "3454"],
+  ]),
+  chapter: {
+    real: {
+      place: "Franklin Street in Portland, Maine",
+      about:
+        "Franklin Street is a wide road across downtown Portland. The city has planned for years to rebuild it as a narrower street with room for homes, walking and cycling.",
+      stands: {
+        says: "Approved, but not paid for. On November 16, 2026, the City Council passed the plan without a vote against. Design has $2.5 million. Building it would cost about $44.4 million, which hasn’t been found. Work could run from 2031 to 2033.",
+        from: {
+          title: "WMTW, November 2026",
+          url: "https://www.wmtw.com/article/portland-city-council-approves-franklin-street-redesign-plan/74446172",
+        },
+      },
+      facts: [
+        {
+          says: "North of Congress Street, the plan keeps two lanes each way. South of it, there would be one each way.",
+          from: {
+            title: "WMTW, November 2026",
+            url: "https://www.wmtw.com/article/portland-city-council-approves-franklin-street-redesign-plan/74446172",
+          },
+        },
+        {
+          says: "It would free more than 3.5 acres, enough for 530 to 720 homes. Residents raised concerns about losing trees, about the cost, and about traffic moving to the next street.",
+          from: {
+            title: "WMTW, November 2026",
+            url: "https://www.wmtw.com/article/portland-city-council-approves-franklin-street-redesign-plan/74446172",
+          },
+        },
+      ],
+      checked: "January 2, 2027",
+    },
+    chair: {
+      who: "Someone whose family was moved out in the 1960s",
+      says: "Their grandparents’ kitchen was where the third lane is now. Nobody has ever asked what they would put there.",
+    },
+    mix: "A narrower street with a lane that clears for ambulances, the oldest trees kept where they can be, and homes set aside for families who were moved.",
+    next: {
+      id: "allentown-streets",
+      says: [
+        "You just planned one street for the next fifty years.",
+        "In Allentown, Pennsylvania, the question is which streets to fix first, because people are being hurt on them now.",
+      ],
+    },
+  },
+};
+
+export default [parking, stadium, franklin];

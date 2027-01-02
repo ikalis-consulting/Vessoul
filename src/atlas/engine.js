@@ -97,7 +97,7 @@ const org=async(f,ok)=>{try{await f();say(ok)}catch(e){say(e?.message&&e.message
 const SHEET='<p class="in soft sheet">Local decisions on this page come from the team’s Group ranking sheet, as of December 27, 2026.</p>';
 const quickPage=(band,book)=>{const x=quick.demo();return `${x?`<section class="band ${book}"><div class="in"><div><button class="back" data-a="qkdemo">Back to the real question</button><h1>${esc(x.q)}</h1></div><div><p class="exb">Made-up question</p><p>${esc(x.place)}. Nothing you do here is saved.</p></div></div></section>`:band}<div class="in room ${book}">${quick.modes()}${quick.view()}</div>`};
 /* Plain links: a chapter is a page of its own, outside this engine. */
-const chapters=b=>{const list=chaptersIn(b);return list.length?`<h3 class="pgh">Play a chapter</h3><p>Made-up places, each modelled on a real decision in ${NAMES[b]}. One of the chairs is empty, and it’s yours.</p><ol class="ch chp">${list.map(c=>`<li><a href="/experiment/${c.id}"><b>${numberOf(c)}</b><em>${KINDS[c.kind]} · ${esc(c.place)}</em><strong class="chq">${esc(c.title)}</strong></a></li>`).join('')}</ol>`:''};
+const chapters=b=>{const list=chaptersIn(b);return list.length?`<h3 class="pgh">Play a chapter</h3><p>Made-up places, each modeled on a real decision in ${NAMES[b]}. One of the chairs is empty, and it’s yours.</p><ol class="ch chp">${list.map(c=>`<li><a href="/experiment/${c.id}"><b>${numberOf(c)}</b><em>${KINDS[c.kind]} · ${esc(c.place)}</em><strong class="chq">${esc(c.title)}</strong></a></li>`).join('')}</ol>`:''};
 const V={
 demo(){return assist.demo()},join(){return join.view()},
 shelf(){/* Opening and closing are tied to the clock, not to one drawing of the page, so a redraw while they play picks them up where they were. */

@@ -16,6 +16,7 @@ import { LiveWith, Next, OrderLine, Simulated, Title, cardOf } from "./parts";
 import { planName } from "./record";
 import { CardWords, RankList } from "./RankList";
 import { ChairChoice, FromLife, Label, SplitUp } from "./chapter";
+import { Closer } from "./look";
 import { Scene } from "./Scene";
 import { chapterKick } from "./shelf";
 import type { Scenario } from "./story";
@@ -59,6 +60,7 @@ export function Story({ s, state, act }: StepProps) {
             })}
           </div>
         </section>
+        {s.chapter?.look && <Closer s={s} look={s.chapter.look} />}
         <Next onClick={() => act({ do: "next" })}>Say what matters to you</Next>
         <p className="soft">Ten short steps. No account needed.</p>
       </div>

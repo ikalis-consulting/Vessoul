@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MORE } from "./drawings";
 import type { Backdrop, Scenario } from "./story";
 
 // Each site, drawn flat in the theme's colors. Each part has its own small drawing, so a plan, a Morph
@@ -27,6 +28,7 @@ const Tree = ({ x, h = 62 }: { x: number; h?: number }) => (
 );
 
 export const PARTS: Record<string, ReactNode> = {
+  ...MORE,
   homes: (
     <>
       <path className="wall" d="M18 150V28h62v122zM80 150V54h52v96z" />
@@ -413,6 +415,7 @@ export function Scene(props: { s: Scenario; parts?: readonly string[]; crop?: bo
     ? parts.map((id) => all.find((p) => p.id === id)?.art ?? "own")
     : s.before.filter((x) => x !== "cannery");
   const gap = 480 / Math.max(3, art.length);
+  const from = 600 - (gap * art.length) / 2;
   return (
     <svg
       className="ng-scene"
@@ -425,7 +428,7 @@ export function Scene(props: { s: Scenario; parts?: readonly string[]; crop?: bo
       {FAR[s.backdrop]}
       <path className="ground" d="M0 300h1200v32H0z" />
       {art.map((id, i) => (
-        <g key={`${id}${i}`} transform={`translate(${360 + gap * i + (gap - 150) / 2} 150)`}>
+        <g key={`${id}${i}`} transform={`translate(${from + gap * i + (gap - 150) / 2} 150)`}>
           {PARTS[id]}
         </g>
       ))}

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useId, useRef, useState, type Dispatch } from "react";
-import { given, splitLines } from "./measure";
+import { given, splitLines, upper } from "./measure";
 import { amount, planName } from "./record";
 import { chapterOf, REGIONS } from "./shelf";
 import { ownOpen, type Action, type State } from "./state";
@@ -39,7 +39,7 @@ export function SourceBar({ s, chapter }: { s: Scenario; chapter: Chapter }) {
     <div className="ng-source">
       <div className="in">
         <p>
-          <b>Made-up place, real question.</b> {s.town} is modelled on {real.place}.
+          <b>Made-up place, real question.</b> {s.town} is modeled on {real.place}.
         </p>
         <button className="b" type="button" onClick={() => box.current?.showModal()}>
           Facts and sources
@@ -60,7 +60,7 @@ export function SourceBar({ s, chapter }: { s: Scenario; chapter: Chapter }) {
           </div>
           <section>
             <Label is="Documented" />
-            <h3>{real.place}</h3>
+            <h3>{upper(real.place)}</h3>
             <p>{real.about}</p>
             <h4>Where it stood on {real.checked}</h4>
             <Documented facts={[real.stands]} />
@@ -74,8 +74,8 @@ export function SourceBar({ s, chapter }: { s: Scenario; chapter: Chapter }) {
             <ul className="ng-lines">
               <li>The place, its {s.people.length} people, their words, rankings and ratings.</li>
               <li>
-                The three options. They are drafts for this exercise, not official proposals or ballot
-                measures.
+                The three options. They are drafts for this exercise, not official proposals or
+                ballot measures.
               </li>
               {chapter.split && <li>The amounts people ask for when you share things out.</li>}
             </ul>

@@ -19,9 +19,19 @@ Nothing is saved or sent. No permission, ranking rule or data changed.
 - The recorded decision names who has the final say exactly as the organizer wrote it. It used to change capitals and add an extra "the".
 - Copying a draft without a title leaves the title empty. A preview skips links that are only half written.
 - Decision Review says "1 current condition awaits" instead of "1 current conditions await".
-- The README has new pictures of the home page and Quick Rank, the right step names, and steps for a computer without IPv6. It no longer lists the history of earlier rounds as still to do.
+- The README is rewritten and about half as long. It starts with one example, links every page you can try, and leaves the lists of insights, experiments and places to their own documents. It has new pictures, the right step names, and help for a computer without IPv6.
 
 No page, address, permission, ranking rule or saved data changed.
+
+## 2027-01-02: a playable story, "The Living Atlas"
+
+- A new page at `/living-atlas`. One visitor and four made-up people decide what an old pier should become, in eight steps: leave something on the bench, rank, give reasons, say what you could accept, unwrap four stories, see the group, build a fourth plan, and see what changed.
+- The four made-up people answer every plan by fixed rules, and the page says so. A changed plan is a new version, and everyone is asked again. An answer left blank is never a yes.
+- The home page links to it, below the video. Search engines are asked to skip it. Nothing is saved or sent, and reloading clears it.
+- Two other challenges, The School Bell and The Last Green Space, are shown as not playable yet.
+- It adds no package. The maps use React Flow and the cards use dnd-kit, as the site already does.
+
+No other page's address, permission, ranking rule or data changed.
 
 ## 2027-01-02: the evidence behind the experiment
 

@@ -20,7 +20,13 @@ export default defineConfig({
   projects: [
     {
       name: "app",
-      testMatch: ["app.spec.ts", "experiment.spec.ts", "chapters.spec.ts", "studio.spec.ts"],
+      testMatch: [
+        "app.spec.ts",
+        "experiment.spec.ts",
+        "chapters.spec.ts",
+        "living-atlas.spec.ts",
+        "studio.spec.ts",
+      ],
       use: { baseURL: APP },
     },
     { name: "group", testMatch: "group.spec.ts", use: { baseURL: HARNESS } },

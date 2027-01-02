@@ -32,6 +32,7 @@ No test reaches the real database. People in tests are made up.
 - The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
 - Menu and Ask Arti tapped before the page has loaded, and no sideways sliding when a tablet user chooses a book.
 - "The Option Nobody Chose" from step 1 to 10 at 360, 375, 768 and 1440 px: dragging, keyboard, the map and its list, and nothing left in browser storage. Back and Forward move between steps, and every menu and the map page lead there.
+- "The Living Atlas" from step 1 to 8 at 360, 390, 768 and 1440 px, light and dark: dragging, buttons, a second version that clears the answers, and nothing left in browser storage.
 - Decision Studio at 375, 768, 1024 and 1440 px, light and dark: every page, a decision taken from a blank form to a report, a reopened draft that starts its round, results hidden while a round is open, and the downloads.
 - One Ask Arti button per screen that never covers the page, and "Join to save" opening the sign-in choices.
 - The map on a phone: no blank band, no place name hidden by a pin, and a page that still scrolls.

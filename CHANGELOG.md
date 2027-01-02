@@ -12,6 +12,15 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 No other page's address, permission, ranking rule or data changed.
 
+## 2027-01-02: the evidence behind the experiment
+
+- The README says why the experiment exists, with figures checked at their sources. It also explains the group order, shows how a result would be reported, and separates automated tests from usability tests and real decisions.
+- New pages: [the problem](docs/research/problem-statement.md), [other research](docs/research/literature-review.md), [hypotheses](docs/research/hypotheses.md), [methodology](docs/research/methodology.md), [metrics](docs/research/metrics.md), [sources](docs/evidence/sources.md) and [limits](docs/evidence/limitations.md).
+- Four labels for what a reader sees: Documented, Calculated, Simulated and Contributed.
+- The docs check now reads folders inside `docs`.
+
+Nothing in the app changed.
+
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 
 - The menu has two new items: Experiment, which opens "The Option Nobody Chose", and Studio, which opens Decision Studio. With seven items, it folds behind a Menu button on tablets as well as phones, up to 1099 px wide.

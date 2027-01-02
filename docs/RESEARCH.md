@@ -2,6 +2,8 @@
 
 What is known, what is only believed, and what to try next. Everything ranked here is a **proposal**. Scores are the auditor's judgment, not user data.
 
+For outside evidence, hypotheses and measures, start with [the problem](research/problem-statement.md).
+
 **On this page:** [What we know](#what-we-know) · [Assumptions to challenge](#assumptions-to-challenge) · [Top ten](#top-ten-across-every-list) · [Three small experiments](#three-small-experiments) · [All ideas](#all-ideas)
 
 ## What we know

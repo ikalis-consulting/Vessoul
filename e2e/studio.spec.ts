@@ -104,6 +104,67 @@ async function writeDecision(page: Page) {
   await page.getByLabel("How many people do you expect?").fill("4");
 }
 
+test("pressing Open twice on a slow connection opens one round", async ({ page }) => {
+  await page.route(/\/studio\/Dashboard\.tsx/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await writeDecision(page);
+  await page.getByRole("button", { name: "Next: review" }).click();
+  const open = page.getByRole("button", { name: "Open round 1" });
+  await open.click();
+  // Gone or still there, the second press must change nothing.
+  await open.click({ timeout: 500 }).catch(() => {});
+  await expect(page.getByText("0 people have finished, of 4 expected")).toBeVisible();
+  await expect(page.locator("#history li")).toHaveCount(1);
+});
+
+test("leaving the builder on a slow connection isn’t undone by the draft being saved", async ({
+  page,
+}) => {
+  await page.route(/\/studio\/Workspace\.tsx/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.goto("/studio/new");
+  await loaded(page);
+  await page.getByLabel("Title").fill("Slow connection");
+  await page.getByRole("button", { name: "Save and close" }).click();
+  await expect(page.getByRole("link", { name: "Slow connection", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/studio\?/);
+});
+
+test("a preview lists only the links that are ready", async ({ page }) => {
+  await page.goto("/studio/new");
+  await loaded(page);
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Add a link" }).click();
+  await page.getByLabel("Name").nth(1).fill("Map");
+  await page.getByLabel("Web address").nth(1).fill("https://example.org/map");
+  await page.getByRole("button", { name: /^2\. Alternatives/ }).click();
+  await page.getByRole("button", { name: "Preview what people see" }).click();
+  const box = page.getByRole("dialog");
+  await expect(box.getByRole("heading").first()).toBeVisible();
+  // The links are on the ranking step, which may not be the first one.
+  const rank = box.getByRole("button", { name: "Next: rank the alternatives" });
+  if (await rank.isVisible()) await rank.click();
+  await expect(box.getByText("Read more:")).toHaveText("Read more: Map");
+});
+
+test.describe("in the evening in Maine", () => {
+  test.use({ timezoneId: "America/New_York" });
+  test("a change made today says today’s date", async ({ page }) => {
+    // 8 p.m. on January 1 there is already January 2 in UTC.
+    await page.clock.setFixedTime(new Date("2027-01-02T01:00:00Z"));
+    await page.goto("/studio/new");
+    await loaded(page);
+    await page.getByLabel("Title").fill("Evening");
+    await page.getByRole("button", { name: "Save and close" }).click();
+    await expect(page.locator(".st-row", { hasText: "Evening" })).toContainText(
+      "Changed Jan 1, 2027",
+    );
+  });
+});
+
 test("a draft survives a reload, and a deleted one is gone", async ({ page }) => {
   await writeDecision(page);
   await expect(page.getByText("Draft saved in this browser")).toBeVisible();
@@ -229,6 +290,7 @@ test("from a blank page to a report", async ({ page }) => {
   await page.getByLabel("Task").fill("Change the sign");
   await record.click();
   await expect(page.locator("#decision")).toContainText("Change the sign");
+  await expect(page.locator("#decision")).toContainText("Final say: Library director.");
 
   await page.getByRole("link", { name: "Open the decision report" }).click();
   await expect(page.locator(".rp")).toContainText("The decision: Nine, with a late day.");

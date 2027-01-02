@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   acceptance,
   acceptanceIn,
@@ -133,6 +133,14 @@ describe("the waterfront example", () => {
 });
 
 describe("what can be shown", () => {
+  it("counts an evening answer on the reader's own day", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    const one = { ...said.rankings[0]!, round: "late", at: "2027-01-02T01:00:00Z" };
+    expect(byDay({ ...said, rankings: [one] }, "late")).toEqual([
+      { day: "2027-01-01", finished: 1 },
+    ]);
+    vi.unstubAllEnvs();
+  });
   it("hides results while a round is open (DR-03)", () => {
     const a = exampleAnswers(school.id)!;
     expect(participation(school, a).took).toBe(41);
@@ -252,6 +260,8 @@ describe("a decision made in this browser", () => {
       outcome: null,
     });
     expect(copy.alternatives).toHaveLength(3);
+    expect(copy.title).toBe("The old cannery lot (copy)");
+    expect(copyOf(blankDecision("d-3", NOW), "d-4", NOW).title).toBe("");
   });
 });
 

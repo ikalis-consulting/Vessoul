@@ -1,6 +1,6 @@
 # Feature status
 
-What each part of VESSOUL does in this repository today. **Checked December 29, 2026.** Row 22 was added December 30, and rows 4, 23 and 24 were updated January 1, 2027.
+What each part of VESSOUL does in this repository today. **Checked December 29, 2026.** Row 22 was added December 30, rows 4, 23 and 24 were updated January 1, 2027, and rows 9, 13 and 14 January 2.
 
 | Status | Meaning |
 |---|---|
@@ -20,12 +20,12 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 6 | Decision rooms | Functional | Rank, reveal, answer, new round. | Improve |
 | 7 | Ask Arti | Unverified | Server facts, limits and seals are tested. Real answers weren't tried here. | Improve |
 | 8 | VVorld | Missing | Joe's story world lives on vessoul.ai. | No. Link to it if Joe agrees. |
-| 9 | Interactive storytelling | Simulated | The 3-minute challenge has the visitor rank and answer among made-up people. There is also a 46-second video. | Test with people first |
+| 9 | Interactive storytelling | Simulated | The 3-minute challenge has the visitor rank and answer among made-up people. There is also a 45-second video. | Test with people first |
 | 10 | Solution morphing | Unverified | Arti drafts three options and people edit them. Signed-in people taking part can also combine two by hand. | After a pilot |
 | 11 | Shared needs | Unverified | "Find common ground" sorts what people wrote and marks guesses as Arti's reading. | After a pilot |
 | 12 | Participant acceptance | Functional | Three answers. Silence is counted as silence. | Keep |
-| 13 | Unresolved objections | Partial | Listed above the counts. Nobody is asked to answer them. | **Yes, first** |
-| 14 | Decision history | Partial | Earlier rounds show only a count. | **Yes, second** |
+| 13 | Unresolved objections | Functional | Decision Review asks the organizer for a written reply to each one. A shown result can't close while one is waiting. | Keep |
+| 14 | Decision history | Functional | Decision Review keeps each shown round: its options, order, counts, conditions and replies. Rounds from before January 1, 2027 may be missing their wording. | Keep |
 | 15 | Collective memory | Missing | Nothing carries over from one decision to the next. | No. Needs finished decisions. |
 | 16 | Taking part at different times | Partial | Invite and return links let people come back. Nobody is told when a result is ready. | Yes, small |
 | 17 | Linked decision lists | Partial | "Now rank solutions for it" leads from the Rank page to a room. Nothing links back. | Later |

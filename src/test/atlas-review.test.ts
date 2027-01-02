@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { DecisionReviewView } from "@/components/DecisionReviewView";
 import {
   buildDecisionReview,
   unansweredConditions,
@@ -48,6 +50,21 @@ describe("Decision Review permission and exact-version rules", () => {
     const v = buildDecisionReview(group, [snapshot], [answer], []);
     expect(unansweredConditions(v)).toBe(1);
     expect(v.rounds[0]?.conditions[0]?.text).toBe("");
+  });
+  it("counts waiting conditions in words that fit the number", () => {
+    const page = (answers: ReviewAnswer[]) =>
+      renderToStaticMarkup(
+        DecisionReviewView({
+          question: "",
+          data: buildDecisionReview(group, [snapshot], answers, []),
+          error: "",
+          loading: false,
+          saving: "",
+          drafts: {},
+        }),
+      );
+    expect(page([answer])).toContain("1 current condition awaits a written owner response.");
+    expect(page([answer, { ...answer, id: "other" }])).toContain("2 current conditions await a");
   });
   it("a written owner reply permits closure without forcing a Yes", () => {
     const v = buildDecisionReview(

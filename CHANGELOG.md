@@ -12,6 +12,17 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 Nothing is saved or sent. No permission, ranking rule or data changed.
 
+## 2027-01-02: fixes in Decision Studio and the README
+
+- On a slow connection, "Save and close" no longer brings a person back to the form they just left. A second press on "Open round 1" does nothing.
+- Dates follow the reader's own calendar. In the evening in Maine they used to show the next day.
+- The recorded decision names who has the final say exactly as the organizer wrote it. It used to change capitals and add an extra "the".
+- Copying a draft without a title leaves the title empty. A preview skips links that are only half written.
+- Decision Review says "1 current condition awaits" instead of "1 current conditions await".
+- The README is rewritten and about half as long. It starts with one example, links every page you can try, and leaves the lists of insights, experiments and places to their own documents. It has new pictures, the right step names, and help for a computer without IPv6.
+
+No page, address, permission, ranking rule or saved data changed.
+
 ## 2027-01-02: a playable story, "The Living Atlas"
 
 - A new page at `/living-atlas`. One visitor and four made-up people decide what an old pier should become, in eight steps: leave something on the bench, rank, give reasons, say what you could accept, unwrap four stories, see the group, build a fourth plan, and see what changed.

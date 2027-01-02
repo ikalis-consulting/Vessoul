@@ -69,8 +69,8 @@ Those figures are about governments, not small groups, and they don't show that 
 | --- | --- |
 | **Living Bookshelf** | Open a place like a book and explore its questions |
 | **Map** | See local figures and pick a question |
-| **Quick Rank** | Put picture cards in your own order, one step at a time |
-| **Group Workspace** | See the whole group at once: the spreadsheet grid, the result and the tools |
+| **Rank on my own** | Put picture cards in your own order, one step at a time |
+| **See the whole group** | See the whole group at once: the spreadsheet grid, the result and the tools |
 | **Decision room** | See the group's order and say what you can live with |
 | **Ask Arti** | Get the method explained by an AI guide |
 | **Morphs** | Combine plans to meet more people's needs |

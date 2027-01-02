@@ -24,7 +24,7 @@ export function Workspace({ show, org }: { show: Show; org: string }) {
       `${d.title} ${d.question} ${d.organization} ${d.area}`.toLowerCase().includes(words),
   );
   const titles: Record<Show, string> = {
-    all: "Your decisions",
+    all: "Set up a decision for your group",
     active: "Active decisions",
     draft: "Drafts",
     completed: "Completed decisions",

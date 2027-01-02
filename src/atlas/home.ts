@@ -72,7 +72,7 @@ export const heading = (n: number, title: string, id: string) =>
   `<h2 class="hh" id="${id}"><span>0${n}</span>${title}</h2>`;
 
 const disagreement = (s: HomeState) =>
-  `<section class="hs" aria-labelledby="h02"><div class="in">${heading(2, "Explore a real disagreement", "h02")}<div class="hsub"><p>Real places, hard choices. Every option helps somebody and costs somebody else. The options are our drafts for discussion, not official proposals.</p><button class="b" data-a="hmore">Show three others</button></div><ul class="local" id="hlocal">${localQuestions(
+  `<section class="hs" aria-labelledby="h02"><div class="in">${heading(2, "See what people disagree about", "h02")}<div class="hsub"><p>Real places, hard choices. Every option helps somebody and costs somebody else. The options are our drafts for discussion, not official proposals.</p><button class="b" data-a="hmore">Show three others</button></div><ul class="local" id="hlocal">${localQuestions(
     s.page,
   )
     .map((q) => renderToStaticMarkup(CommunityQuestionCard({ question: q, place: NAMES[q.s] ?? q.s })))
@@ -87,7 +87,7 @@ const misses = (s: HomeState) => {
   const bar = (name: string, end: string, w: number, place: string | number) =>
     `<li><b>${place}</b><div class="t"><span>${name}</span><span>${end}</span></div><i style="width:${Math.max(3, w * 100)}%"></i></li>`;
   const result = s.full
-    ? `<h3>“${label(leader.id)}” leads the group’s order</h3><ol class="bars">${group.map((g) => bar(label(g.id), `average place ${g.avg.toFixed(1)}`, (3 - g.avg) / 2, g.place)).join("")}</ol><p>${tie ? `The vote put it last, with ${times(votes, "first choice")}. But nobody ranked it last, and four people had it second.` : `This time the vote agrees. What it never showed is that ${times(lasts, "person", "people")} put this plan last.`}</p>`
+    ? `<h3>“${label(leader.id)}” leads the group’s order</h3><ol class="bars">${group.map((g) => bar(label(g.id), `average place ${g.avg.toFixed(1)}`, (3 - g.avg) / 2, g.place)).join("")}</ol><p>${tie ? `The vote put it last, with ${times(votes, "first choice")}. But nobody ranked it last, and four people had it second.` : `This time the vote agrees. What it never showed is that ${times(lasts, "person", "people")} put this option last.`}</p>`
     : `<h3>${tie ? `A tie: “${label(v.winners[0]!)}” and “${label(v.winners[1]!)}”` : `“${label(v.winners[0]!)}” wins`}</h3><ol class="bars">${[
         ...v.counts,
       ]
@@ -103,7 +103,7 @@ const misses = (s: HomeState) => {
         .join(
           "",
         )}</ol><p>A vote reads 5 of the 15 places on these rankings. The other 10 are never counted.</p>`;
-  return `<section class="hs alt" aria-labelledby="h03"><div class="in">${heading(3, "Discover what voting misses", "h03")}<div class="hsub"><p>The town pool is leaking. What now? Five people ranked three plans. Count the same rankings two ways.</p><div class="row" role="group" aria-label="How to count">${(
+  return `<section class="hs alt" aria-labelledby="h03"><div class="in">${heading(3, "Discover what voting misses", "h03")}<div class="hsub"><p>The town pool is leaking. What now? Five people ranked three options. Count the same rankings two ways.</p><div class="row" role="group" aria-label="How to count">${(
     [
       ["vote", "First choices only"],
       ["rank", "Whole rankings"],
@@ -121,17 +121,17 @@ const misses = (s: HomeState) => {
 const build = (s: HomeState) => {
   const top = fourth(s.order);
   const picked = CONDITIONS.filter((_, i) => s.add.includes(i));
-  return `<section class="hs" id="hfour" aria-labelledby="h04"><div class="in">${heading(4, "Build a fourth option", "h04")}<div class="hsub"><p>With three plans, the leader is always somebody’s favorite. To reach a plan that is nobody’s first choice, a group has to write it. Start from “Repair the pool” and answer what people said.</p></div>
+  return `<section class="hs" id="hfour" aria-labelledby="h04"><div class="in">${heading(4, "Write a new option together", "h04")}<div class="hsub"><p>With three options, the leader is always somebody’s favorite. To reach an option that is nobody’s first choice, a group has to write it. Start from “Repair the pool” and answer what people said.</p></div>
 <div class="hbuild"><div>${TAG}<h3>What would have to change?</h3><ul class="hcon">${CONDITIONS.map((c, i) => `<li><button data-a="hadd" data-v="${i}" aria-pressed="${s.add.includes(i)}"><i aria-hidden="true">${s.add.includes(i) ? "✓" : "+"}</i><span>“${c.say}”<small>${s.add.includes(i) ? "Added: " : "Add: "}${c.does}</small></span></button></li>`).join("")}</ul></div>
 <div class="hnew" id="hnew"><p class="lplace">Option 4, a draft</p><h3>${s.add.length ? draft(s.add) : "Not written yet"}</h3>${picked.length ? `<dl><dt>Adds</dt>${picked.map((c) => `<dd>${c.does}</dd>`).join("")}<dt>Costs</dt>${picked.map((c) => `<dd>${c.costs}</dd>`).join("")}</dl>` : "<p>Choose at least one thing to change.</p>"}<button class="b" data-a="hask" ${s.add.length && !s.asked ? "" : "disabled"}>${s.asked ? "New round started" : "Ask everyone again"}</button>${
     s.asked
-      ? `<ul class="stood wait" aria-label="Answers to the new plan">${ballots(s.order)
+      ? `<ul class="stood wait" aria-label="Answers to the new option">${ballots(s.order)
           .map((p) => `<li>${piece(p.id)}<span>${p.who}<small>No answer yet</small></span></li>`)
           .join(
             "",
-          )}</ul><p>A new plan starts a new round. Old answers don’t carry over, and silence never counts as a yes.</p><p class="htwist"><strong>Now suppose all five rank it second, right behind their own favorite.</strong> It leads with an average place of ${top.avg.toFixed(1)}, and ${top.first === 0 ? "nobody gets their first choice" : `${times(5 - top.first, "person", "people")} would not get their first choice`}. Each of them would still have to say if they can live with it.</p>`
+          )}</ul><p>A new option starts a new round. Old answers don’t carry over, and silence never counts as a yes.</p><p class="htwist"><strong>Now suppose all five rank it second, right behind their own favorite.</strong> It leads with an average place of ${top.avg.toFixed(1)}, and ${top.first === 0 ? "nobody gets their first choice" : `${times(5 - top.first, "person", "people")} would not get their first choice`}. Each of them would still have to say if they can live with it.</p>`
       : ""
-  }</div></div><div class="hend"><p>Got a decision of your own?</p><button class="b" data-a="book" data-v="U">Write it with three options</button></div></div></section>`;
+  }</div></div><div class="hend"><p>Is your group stuck on a decision?</p><button class="b" data-a="book" data-v="U">Write it with three options</button></div></div></section>`;
 };
 
 const research = () =>

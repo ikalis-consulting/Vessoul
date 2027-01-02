@@ -15,7 +15,7 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 1 | Community Atlas | Functional | Six pages. Saving to the real database wasn't tested here. | Keep |
 | 2 | 3D bookshelf | Functional | Six books that open and turn, drawn with CSS. Arrow keys work and reduced motion is respected. | Keep |
 | 3 | Community questions on the map | Functional | County figures, HUD's 2027 rents by town or area, ready-made questions and "Find my county". | Keep |
-| 4 | Individual ranking | Functional | Quick Rank: five steps with picture cards that can be dragged, tapped or moved by keyboard, with undo. One ranking each. | Watch three people use it |
+| 4 | Individual ranking | Functional | Quick Rank, shown as "Rank on my own": five steps with picture cards that can be dragged, tapped or moved by keyboard, with undo. One ranking each. | Watch three people use it |
 | 5 | Collective ranking | Functional | One function, used by the page and the server. Needs three people. | Joe decides |
 | 6 | Decision rooms | Functional | Rank, reveal, answer, new round. | Improve |
 | 7 | Ask Arti | Unverified | Server facts, limits and seals are tested. Real answers weren't tried here. | Improve |
@@ -34,7 +34,7 @@ What each part of VESSOUL does in this repository today. **Checked December 29, 
 | 20 | Onboarding | Partial | A clear headline, the challenge and a join form. No help for a first-time organizer. | Yes, small |
 | 21 | Garage prices decision | Functional | `/garage`: one real decision, for a group sharing one device. Nothing is saved or sent. Not tried with a real group. | Try it with three people first |
 | 22 | Home page example | Simulated | Five made-up people and three plans, in sections 03 and 04. A visitor compares a vote with the full rankings and drafts a fourth plan. Nothing is saved. | Watch new visitors use it |
-| 23 | Group Workspace | Functional | The grid, result and tools that were there before Quick Rank. Organizers start here. | Keep |
+| 23 | Group Workspace, shown as "See the whole group" | Functional | The grid, result and tools that were there before Quick Rank. Organizers start here. | Keep |
 | 24 | Insights | Functional | Seven fixed rules, no AI, shown only to people who can already see the group's rankings. The cut-offs are our guesses. | Check the cut-offs after a pilot |
 | 25 | The Option Nobody Chose | Simulated | `/experiment/common-ground`: share, rate other people's thoughts, rank, see a map of the disagreement, build a Morph, rank again and answer five acceptance choices. One visitor with four made-up people, who are never asked about the new plan. Nothing is saved. | Watch three people use it |
 | 26 | Decision Studio | Simulated | `/studio`: write a decision, add test answers, revise an alternative, run another round, and read a dashboard and a report. Three made-up examples. No invitations, accounts or shared saving, and no group order. | Show it to one organizer first |

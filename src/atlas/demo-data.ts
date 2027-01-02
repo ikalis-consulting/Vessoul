@@ -3,7 +3,7 @@
 export const DEMO={
  fictional:true as const,
  q:'How should downtown handle parking?',
- place:'A made-up town centre',
+ place:'A made-up downtown',
  roles:['Resident','Business owner','City official','Future tenant'],
  options:[
   {id:'demo-a',l:'Free overnight street parking for residents',s:'Free overnight parking',h:'People who live downtown and work late',c:'Less income for the parking fund'},

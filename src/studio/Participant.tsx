@@ -34,8 +34,12 @@ export function ParticipantDialog(props: {
   who?: string | null;
   onClose: () => void;
   onAnswer?: (answer: TestAnswer) => Promise<void>;
+  /** Starts over as the next test person, without closing. */
+  onAnother?: () => void;
+  /** What the last screen says about how many answers are in. */
+  tally?: string;
 }) {
-  const { d, a, who = null, onClose, onAnswer } = props;
+  const { d, a, who = null, onClose, onAnswer, onAnother, tally } = props;
   const box = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [options] = useState(
@@ -324,8 +328,22 @@ export function ParticipantDialog(props: {
               People see no result yet. It shows once the organizer closes the round, so nobody is
               swayed by who is ahead.
             </p>
+            {tally && (
+              <p>
+                <b>{tally}</b>
+              </p>
+            )}
             <div className="st-act">
-              <button type="button" className="b p" onClick={() => box.current?.close()}>
+              {onAnother && (
+                <button type="button" className="b p" onClick={onAnother}>
+                  Add another answer
+                </button>
+              )}
+              <button
+                type="button"
+                className={onAnother ? "b" : "b p"}
+                onClick={() => box.current?.close()}
+              >
                 Close
               </button>
             </div>

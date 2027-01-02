@@ -322,7 +322,6 @@ describe("The 3-minute challenge", () => {
 
   it("speaks who each made-up plan helps and what it costs on the ranking buttons", async () => {
     await open(atlas, null, "/example");
-    next();
     for (const card of document.querySelectorAll("[data-a=dmpick]")) {
       const spoken = card.getAttribute("aria-label") ?? card.textContent ?? "";
       expect(spoken).toContain("Helps");
@@ -332,7 +331,6 @@ describe("The 3-minute challenge", () => {
 
   it("keeps the others sealed until the visitor ranks, then shows whose ranking broke the tie", async () => {
     await open(atlas, null, "/example");
-    next();
     expect(text("#demostep")).toContain("Ranking sealed");
     expect(text("#demostep")).not.toContain("I work late");
     rank("a", "c", "b");
@@ -348,7 +346,6 @@ describe("The 3-minute challenge", () => {
 
   it("counts the visitor only inside the example, and saves nothing (SEC-08)", async () => {
     await open(atlas, "p1", "/example");
-    next();
     rank("a", "b", "c");
     click('[data-a="dmseal"][data-v="mine"]');
     next();
@@ -360,7 +357,6 @@ describe("The 3-minute challenge", () => {
 
   it("never counts a visitor who would rather not say as a yes (DR-01)", async () => {
     await open(atlas, null, "/example");
-    next();
     rank("b", "a", "c");
     click('[data-a="dmseal"][data-v="mine"]');
     next();
@@ -369,12 +365,32 @@ describe("The 3-minute challenge", () => {
     expect(text("#demostep .lsum")).toContain("1 not answered");
   });
 
+  it("opens on the ranking, and says what to tap next", async () => {
+    await open(atlas, null, "/example");
+    expect(text("#dsh")).toBe("Tap your first choice");
+    expect(text("#demostep")).toContain("you’re one of them");
+    expect(document.querySelector(".dmnav")).toBeNull();
+    rank("b");
+    expect(text("#dsh")).toBe("Tap your second choice");
+    rank("a", "c");
+    expect(text("#dsh")).toBe("That’s your order");
+  });
+
+  it("shows who got their first choice only after the visitor ranks", async () => {
+    await open(atlas, null, "/example");
+    expect(text("#demostep")).not.toContain("Wanted");
+    rank("c", "b", "a");
+    click('[data-a="dmseal"][data-v="mine"]');
+    const seats = [...document.querySelectorAll(".seats li")].map((e) => e.textContent ?? "");
+    expect(seats.filter((t) => t.includes("✓ Got it"))).toHaveLength(2);
+    expect(seats[4]).toContain("YouFuture tenantWanted “New garage”Didn’t get it");
+  });
+
   it("can be read without answering", async () => {
     await open(atlas, null, "/example");
-    next();
     click('[data-a="dmseal"][data-v="watch"]');
     for (let i = 0; i < 4; i++) next();
-    expect(text("#dsh")).toBe("7. Ask again");
+    expect(text("#dsh")).toBe("6. Ask again");
   });
 });
 

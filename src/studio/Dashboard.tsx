@@ -696,10 +696,52 @@ function Participation({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
   );
 }
 
+/** One chair for each answer a result needs. It says how many are in, never who or what they chose (DR-03). */
+function Needed({ finished }: { finished: number }) {
+  return (
+    <ul className="st-need" aria-hidden="true">
+      {Array.from({ length: MIN_TO_SHOW }, (_, i) => (
+        <li key={i} data-in={i < finished}>
+          {i < finished ? "✓" : i + 1}
+        </li>
+      ))}
+      <li className="w">
+        {finished < MIN_TO_SHOW
+          ? `${MIN_TO_SHOW - finished} more and you can see results`
+          : "Enough to see results"}
+      </li>
+    </ul>
+  );
+}
+
+/** One test person. Who they are is fixed when the visit starts, so saving their answer can't swap them mid-visit. */
+function Visit(
+  props: Omit<Parameters<typeof ParticipantDialog>[0], "tally" | "onAnswer"> & {
+    finished: number;
+    onAnswer: NonNullable<Parameters<typeof ParticipantDialog>[0]["onAnswer"]>;
+  },
+) {
+  const { finished, ...rest } = props;
+  const [who] = useState(props.who ?? null);
+  const left = MIN_TO_SHOW - finished;
+  return (
+    <ParticipantDialog
+      {...rest}
+      who={who}
+      tally={
+        left > 0
+          ? `${finished} of ${MIN_TO_SHOW} answers are in. Add ${left} more to see results.`
+          : `${finished} answers are in. That is enough to close the round and see results.`
+      }
+    />
+  );
+}
+
 /** While a round is open, or when its answers are gone. Shows how many have finished and nothing else (DR-03). */
 function Waiting({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
   const client = useQueryClient();
-  const [answering, setAnswering] = useState(false);
+  /** Which visit is open. A new number is a new person, with a clean form. */
+  const [answering, setAnswering] = useState(0);
   const [problem, setProblem] = useState("");
   const round = latestRound(d);
   const yours = d.source === "yours";
@@ -750,13 +792,18 @@ function Waiting({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
                   </select>
                 </div>
               )}
+              <Needed finished={finished} />
               <div className="row">
-                <button type="button" className="b p" onClick={() => setAnswering(true)}>
+                <button
+                  type="button"
+                  className={finished < MIN_TO_SHOW ? "b p" : "b"}
+                  onClick={() => setAnswering(1)}
+                >
                   Add a test answer
                 </button>
                 <button
                   type="button"
-                  className="b"
+                  className={finished < MIN_TO_SHOW ? "b" : "b p"}
                   disabled={finished < MIN_TO_SHOW}
                   onClick={() => void save(closeRound(d, now()))}
                 >
@@ -803,12 +850,15 @@ function Waiting({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
           {problem}
         </p>
       )}
-      {answering && (
-        <ParticipantDialog
+      {answering > 0 && (
+        <Visit
+          key={answering}
           d={d}
           a={a}
           who={next}
-          onClose={() => setAnswering(false)}
+          finished={finished}
+          onClose={() => setAnswering(0)}
+          onAnother={() => setAnswering(answering + 1)}
           onAnswer={async (answer) => {
             await studio.addAnswer(d.id, answer);
             await client.invalidateQueries({ queryKey: ["studio"] });

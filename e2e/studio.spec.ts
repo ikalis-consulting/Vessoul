@@ -137,6 +137,7 @@ test("leaving the builder on a slow connection isn’t undone by the draft being
 test("a preview lists only the links that are ready", async ({ page }) => {
   await page.goto("/studio/new");
   await loaded(page);
+  await page.getByText("Add a place, background or links").click();
   for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Add a link" }).click();
   await page.getByLabel("Name").nth(1).fill("Map");
   await page.getByLabel("Web address").nth(1).fill("https://example.org/map");
@@ -163,6 +164,40 @@ test.describe("in the evening in Maine", () => {
       "Changed Jan 1, 2027",
     );
   });
+});
+
+test("a first visit offers three ways to begin, until there is a decision of one's own", async ({
+  page,
+}) => {
+  await page.goto("/studio");
+  await loaded(page);
+  const begin = page.getByRole("region", { name: "Three ways to begin" });
+  await expect(begin.getByRole("link")).toHaveCount(5);
+  await begin.getByRole("link", { name: "Share a space" }).click();
+  await expect(page.getByLabel("The question people will answer")).toHaveValue(
+    "How should we use the shared room?",
+  );
+  // What people will see follows every letter.
+  const live = page.getByRole("region", { name: "What people will see" });
+  await expect(live).toContainText("Quiet space");
+  await page.getByLabel("The question people will answer").fill("Who gets the room?");
+  await expect(live).toContainText("Who gets the room?");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Save and close" }).click();
+  await expect(page.getByRole("link", { name: "How we use the room", exact: true })).toBeVisible();
+  await expect(begin).toHaveCount(0);
+});
+
+test("choosing another starting point replaces the first, and a blank one is blank", async ({
+  page,
+}) => {
+  await page.goto("/studio/new?start=meeting");
+  await loaded(page);
+  await expect(page.getByLabel("Title")).toHaveValue("When our group meets");
+  await page.locator(".st-nav").getByRole("link", { name: "Create a decision" }).click();
+  await expect(page.getByLabel("Title")).toHaveValue("");
+  await page.getByRole("link", { name: "Spend some money" }).click();
+  await expect(page.getByLabel("Title")).toHaveValue("How we spend the money");
 });
 
 test("a draft survives a reload, and a deleted one is gone", async ({ page }) => {

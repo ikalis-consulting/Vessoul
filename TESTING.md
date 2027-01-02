@@ -28,7 +28,7 @@ No test reaches the real database. People in tests are made up.
 
 - Every public page at 360, 390 and 1440 px, light and dark: no script errors, no sideways scrolling, and no WCAG 2.2 AA problem that axe can find.
 - The 3-minute challenge, using only the keyboard.
-- Quick Rank from step 1 to 5 at 360, 390 and 1440 px, light and dark, and a card dragged with a mouse and then put back with Undo.
+- Quick Rank from step 1 to 4 at 360, 390 and 1440 px, light and dark, and a card dragged with a mouse and then put back with Undo.
 - The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
 - Menu and Ask Arti tapped before the page has loaded, and no sideways sliding when a tablet user chooses a book.
 - "The Option Nobody Chose" from step 1 to 10 at 360, 375, 768 and 1440 px: dragging, keyboard, the map and its list, and nothing left in browser storage. Back and Forward move between steps, and every menu and the map page lead there.

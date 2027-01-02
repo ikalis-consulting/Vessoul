@@ -15,6 +15,7 @@ import { Route as DecisionRoomRouteImport } from './routes/decision-room'
 import { Route as ExampleRouteImport } from './routes/example'
 import { Route as GarageRouteImport } from './routes/garage'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as LivingAtlasRouteImport } from './routes/living-atlas'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as RankRouteImport } from './routes/rank'
 import { Route as ResultsRouteImport } from './routes/results'
@@ -58,6 +59,11 @@ const GarageRoute = GarageRouteImport.update({
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LivingAtlasRoute = LivingAtlasRouteImport.update({
+  id: '/living-atlas',
+  path: '/living-atlas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapRoute = MapRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/example': typeof ExampleRoute
   '/garage': typeof GarageRoute
   '/join': typeof JoinRoute
+  '/living-atlas': typeof LivingAtlasRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/example': typeof ExampleRoute
   '/garage': typeof GarageRoute
   '/join': typeof JoinRoute
+  '/living-atlas': typeof LivingAtlasRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/example': typeof ExampleRoute
   '/garage': typeof GarageRoute
   '/join': typeof JoinRoute
+  '/living-atlas': typeof LivingAtlasRoute
   '/map': typeof MapRoute
   '/rank': typeof RankRoute
   '/results': typeof ResultsRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/example'
     | '/garage'
     | '/join'
+    | '/living-atlas'
     | '/map'
     | '/rank'
     | '/results'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/example'
     | '/garage'
     | '/join'
+    | '/living-atlas'
     | '/map'
     | '/rank'
     | '/results'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/example'
     | '/garage'
     | '/join'
+    | '/living-atlas'
     | '/map'
     | '/rank'
     | '/results'
@@ -274,6 +286,7 @@ export interface RootRouteChildren {
   ExampleRoute: typeof ExampleRoute
   GarageRoute: typeof GarageRoute
   JoinRoute: typeof JoinRoute
+  LivingAtlasRoute: typeof LivingAtlasRoute
   MapRoute: typeof MapRoute
   RankRoute: typeof RankRoute
   ResultsRoute: typeof ResultsRoute
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/living-atlas': {
+      id: '/living-atlas'
+      path: '/living-atlas'
+      fullPath: '/living-atlas'
+      preLoaderRoute: typeof LivingAtlasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/map': {
@@ -442,6 +462,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExampleRoute: ExampleRoute,
   GarageRoute: GarageRoute,
   JoinRoute: JoinRoute,
+  LivingAtlasRoute: LivingAtlasRoute,
   MapRoute: MapRoute,
   RankRoute: RankRoute,
   ResultsRoute: ResultsRoute,

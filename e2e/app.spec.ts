@@ -517,14 +517,17 @@ for (const width of [360, 390])
     const name = page.getByRole("heading", { name: "Cumberland County, Maine" });
     await expect(name).toBeInViewport({ ratio: 1 });
     // The map's land spills past its box, and must not cover the county card.
-    expect(
-      await name.evaluate((h) => {
-        const b = h.getBoundingClientRect();
-        return [0.02, 0.25, 0.5].every((x) =>
-          h.contains(document.elementFromPoint(b.x + b.width * x, b.y + b.height / 2)),
-        );
-      }),
-    ).toBe(true);
+    // The page is drawn again when saved answers arrive, which can replace the heading mid-check, so it asks again.
+    await expect
+      .poll(() =>
+        name.evaluate((h) => {
+          const b = h.getBoundingClientRect();
+          return [0.02, 0.25, 0.5].every((x) =>
+            h.contains(document.elementFromPoint(b.x + b.width * x, b.y + b.height / 2)),
+          );
+        }),
+      )
+      .toBe(true);
     expect(await page.evaluate(() => scrollY)).toBe(before);
     await expect(page.locator("#maplive")).toContainText("Cumberland County, Maine");
   });

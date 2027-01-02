@@ -2,6 +2,16 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-02: chapters to play in the regional books
+
+- Open a regional book and choose "Play a chapter". Each takes a real question, sets it in a made-up place, and uses the same ten steps as "The Option Nobody Chose". See [Chapters](docs/CHAPTERS.md).
+- The first three are Portland's waterfront, Boston's budget and the RFK campus.
+- Every chapter starts with documented facts, each with a link and the date it was checked. Four labels say what is documented, calculated, simulated or contributed.
+- Each has an empty chair the visitor can answer from, and a link to the same disagreement in another book.
+- Some chapters let the visitor share out money or land after ranking, and set that beside the ranking.
+
+Nothing is saved or sent. No permission, ranking rule or data changed.
+
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 
 - The menu has two new items: Experiment, which opens "The Option Nobody Chose", and Studio, which opens Decision Studio. With seven items, it folds behind a Menu button on tablets as well as phones, up to 1099 px wide.

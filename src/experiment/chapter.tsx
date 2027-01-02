@@ -74,7 +74,7 @@ export function SourceBar({ s, chapter }: { s: Scenario; chapter: Chapter }) {
             <ul className="ng-lines">
               <li>The place, its {s.people.length} people, their words, rankings and ratings.</li>
               <li>
-                The three plans. They are drafts for this exercise, not official proposals or ballot
+                The three options. They are drafts for this exercise, not official proposals or ballot
                 measures.
               </li>
               {chapter.split && <li>The amounts people ask for when you share things out.</li>}
@@ -273,7 +273,7 @@ export function SplitUp(props: { s: Scenario; split: Split; state: State; act: D
       </ul>
       <p className="soft">
         There isn’t enough for everything people asked for. Getting the amount doesn’t mean someone
-        accepts the whole plan.
+        accepts the whole option.
       </p>
       {!!lines.length && (
         <div aria-live="polite">

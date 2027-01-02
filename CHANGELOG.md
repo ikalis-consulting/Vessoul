@@ -4,8 +4,6 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 ## 2027-01-02: clearer names and sentences
 
-- The menu has five items: Try it, Decisions, Map, Results and For organizers. The logo opens the home page. Every address stays the same.
-- The two decision pages link to each other, as "Work on one decision" and "Pick what comes first".
 - "Quick Rank" is now "Rank on my own", "Group Workspace" is "See the whole group", and the last step is "Can you live with it?". The atlas pages say "option" instead of "plan".
 - The home page opens by saying what Vessoul is for. It no longer promises three minutes, because nobody has been timed.
 - The ranking pages say who can see a ranking before the result: organizers can, without the name. They used to say only that it was private.

@@ -1,13 +1,8 @@
 import { useState } from "react";
+import { PageLinks, PAGES } from "@/components/SiteNavigation";
 
-/** The same pages, in the same order, as the menu in src/atlas/shell.html. A test keeps the two alike. */
-export const PAGES = [
-  ["/experiment/common-ground", "Try it"],
-  ["/decision-room", "Decisions"],
-  ["/map", "Map"],
-  ["/results", "Results"],
-  ["/studio", "For organizers"],
-] as const;
+export { PAGES };
+
 const HERE = "/experiment/common-ground";
 
 // Plain links, so the browser asks before a click throws away unsaved answers.
@@ -40,11 +35,7 @@ export function SiteTop() {
         </button>
         <div className="topmenu" id="topmenu">
           <nav aria-label="Pages">
-            {PAGES.map(([href, name]) => (
-              <a key={href} href={href} aria-current={href === HERE ? "page" : undefined}>
-                {name}
-              </a>
-            ))}
+            <PageLinks current={HERE} />
           </nav>
         </div>
       </div>

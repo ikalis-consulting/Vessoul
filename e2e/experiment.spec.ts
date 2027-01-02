@@ -287,17 +287,23 @@ for (const width of [360, 1100, 1440])
     };
     const link = (name: string) =>
       page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
+    const openStudio = async () => {
+      const group = page.locator('details[data-section="studio"]');
+      if ((await group.getAttribute("open")) === null) await group.locator("summary").click();
+    };
 
     await page.goto("/map");
     await page.getByRole("link", { name: /The option nobody chose/ }).click();
     await expect(page).toHaveURL(/common-ground$/);
     await menu();
-    await expect(link("Try it")).toHaveAttribute("aria-current", "page");
+    await openStudio();
+    await expect(link("Experiment")).toHaveAttribute("aria-current", "page");
     expect(await wide()).toBeLessThanOrEqual(0);
     await link("Map").click();
     await expect(page).toHaveURL(/\/map/);
     await menu();
+    await openStudio();
     expect(await wide()).toBeLessThanOrEqual(0);
-    await link("Try it").click();
+    await link("Experiment").click();
     await expect(page).toHaveURL(/common-ground$/);
   });

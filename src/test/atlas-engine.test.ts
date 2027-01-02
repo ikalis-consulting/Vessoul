@@ -296,7 +296,7 @@ describe("Results", () => {
     atlas.add("ranks", "grid-1", "p1", { list: "ME", who: "Ana", n: places(opts) });
     atlas.group(BOARD);
     await open(atlas, null, "/results");
-    expect(text(".sum")).toContain("0 on one decision · 1 on what comes first");
+    expect(text(".sum")).toContain("0 in the Decision room · 1 on Rank");
   });
   it("says in words that no group has shared a result, and offers the made-up one", async () => {
     atlas.add("ranks", "grid-1", "p1", { list: "ME", who: "Ana", n: places(opts) });
@@ -312,19 +312,6 @@ describe("Results", () => {
     atlas.group(BOARD).shown = [round];
     await open(atlas, null, "/results");
     expect(text(".sum")).toContain("No decision here has a shared result.");
-  });
-});
-
-describe("Decisions in the menu", () => {
-  it("stays marked on both decision pages, which link to each other", async () => {
-    const current = () => text('.top nav [aria-current="page"]');
-    await open(atlas, null, "/decision-room");
-    expect(current()).toBe("Decisions");
-    expect(text('.dnav [aria-current="page"]')).toBe("Work on one decision");
-    click('.dnav [data-v="rank"]');
-    expect(current()).toBe("Decisions");
-    expect(text('.dnav [aria-current="page"]')).toBe("Pick what comes first");
-    expect(text("h1")).toContain("work on first");
   });
 });
 

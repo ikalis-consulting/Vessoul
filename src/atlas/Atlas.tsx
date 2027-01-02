@@ -10,9 +10,7 @@ export function Atlas(){
  // The page is marked as current in the first HTML sent; after that the engine keeps the mark up to date, so the markup must not change again.
  const path=useLocation({select:l=>l.pathname});
  const html=useRef('');
- // Both decision pages sit under one menu item.
- const item=path==='/rank'?'/decision-room':path;
- if(!html.current)html.current=shell.replace(`<a href="${item}" data-a="go"`,`<a href="${item}" aria-current="page" data-a="go"`).replace('<main id="main"></main>',()=>`<main id="main">${firstView(path)}</main>`);
+ if(!html.current)html.current=shell.replace(`<a href="${path}" data-a="go"`,`<a href="${path}" aria-current="page" data-a="go"`).replace('<main id="main"></main>',()=>`<main id="main">${firstView(path)}</main>`);
  const [failed,setFailed]=useState(false);
  useEffect(()=>{
    let dispose:(()=>void)|undefined;

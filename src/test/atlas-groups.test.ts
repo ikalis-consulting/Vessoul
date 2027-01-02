@@ -109,8 +109,9 @@ describe("what someone taking part is sent", () => {
       ],
     };
     const groups = [{ id: `room:${q}`, closed_at: null, shown: [round] }];
-    return (viewer: string, invited: string[] = []) =>
-      buildView(raw, groups, viewer, new Set(), invited);
+    const args = (viewer: string | null, invited: string[] = []) =>
+      [raw, groups, viewer, new Set<string>(), invited] as const;
+    return Object.assign((viewer: string, invited: string[] = []) => buildView(...args(viewer, invited)), { args });
   };
   it("follows the invite, not an entry, on a question someone wrote", () => {
     const view = at("u-q1", [{ id: "x", owner_id: "dee", data: say("Dee", "u-q1", "a|b|c|x1") }]);
@@ -122,7 +123,12 @@ describe("what someone taking part is sent", () => {
   });
   it("sends an invite-only group's totals only to the people taking part in it", () => {
     const own = at("u-q1");
-    expect(own("dee").groups["room:u-q1"]!.rounds).toEqual({});
+    // Nothing about the group reaches anyone outside it: not that it exists, is closed, or has shown a result.
+    for (const outsider of [null, "dee"] as const) {
+      const v = buildView(...own.args(outsider));
+      expect(v.groups["room:u-q1"]).toBeUndefined();
+      expect(JSON.stringify(v.groups)).not.toContain("u-q1");
+    }
     expect(own("eli", ["room:u-q1"]).groups["room:u-q1"]!.rounds[round]!.count).toBe(3);
     // A question open to everyone still shows how many have finished (DR-03).
     expect(at("pa-2")("dee").groups["room:pa-2"]!.rounds[round]!.count).toBe(3);

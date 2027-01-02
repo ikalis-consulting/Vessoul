@@ -2,15 +2,14 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-02: chapters to play in the regional books
+## 2027-01-02: the evidence behind the experiment
 
-- Open a regional book and choose "Play a chapter". Each takes a real question, sets it in a made-up place, and uses the same ten steps as "The Option Nobody Chose". See [Chapters](docs/CHAPTERS.md).
-- The first three are Portland's waterfront, Boston's budget and the RFK campus.
-- Every chapter starts with documented facts, each with a link and the date it was checked. Four labels say what is documented, calculated, simulated or contributed.
-- Each has an empty chair the visitor can answer from, and a link to the same disagreement in another book.
-- Some chapters let the visitor share out money or land after ranking, and set that beside the ranking.
+- The README says why the experiment exists, with figures checked at their sources. It also explains the group order, shows how a result would be reported, and separates automated tests from usability tests and real decisions.
+- New pages: [the problem](docs/research/problem-statement.md), [other research](docs/research/literature-review.md), [hypotheses](docs/research/hypotheses.md), [methodology](docs/research/methodology.md), [metrics](docs/research/metrics.md), [sources](docs/evidence/sources.md) and [limits](docs/evidence/limitations.md).
+- Four labels for what a reader sees: Documented, Calculated, Simulated and Contributed.
+- The docs check now reads folders inside `docs`.
 
-Nothing is saved or sent. No permission, ranking rule or data changed.
+Nothing in the app changed.
 
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 

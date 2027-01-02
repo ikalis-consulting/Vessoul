@@ -5,6 +5,7 @@ import {
   CircleCheck,
   CircleDot,
   FileText,
+  FlaskConical,
   Layers,
   Menu,
   PanelLeftClose,
@@ -114,6 +115,12 @@ export function Shell(props: { show?: Show; org?: string; children: ReactNode })
                 <Plus aria-hidden="true" />
                 <span>Create a decision</span>
               </Link>
+            </li>
+            <li>
+              <a href="/experiment/common-ground" onClick={() => setOpen(false)}>
+                <FlaskConical aria-hidden="true" />
+                <span>Experiment</span>
+              </a>
             </li>
           </ul>
         </nav>

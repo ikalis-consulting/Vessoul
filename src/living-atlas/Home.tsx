@@ -19,7 +19,7 @@ const QUESTIONS: Record<
 > = {
   pier: {
     name: "The Waterfront",
-    place: "Portland, Maine",
+    place: "Lowtide, a made-up town",
     ask: "What should we build?",
     mins: 3,
     topics: ["housing", "environment", "resources"],

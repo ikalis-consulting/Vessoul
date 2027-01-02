@@ -41,7 +41,7 @@ export function Rank({ s, set, next }: P) {
   }, [key]);
   return (
     <section className="ask-one">
-      <h1>What should Portland build?</h1>
+      <h1>What should Lowtide build?</h1>
       <p className="lead">
         There’s room for six blocks and money for ten. Put the three plans in order, the one you
         want most first. Nobody sees your order until everyone has finished.

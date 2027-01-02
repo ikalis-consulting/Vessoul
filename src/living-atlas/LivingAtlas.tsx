@@ -122,8 +122,8 @@ export function LivingAtlas() {
       </div>
       <footer className="foot">
         <p>
-          <b>A working prototype with a made-up story.</b> The pier, the plans, the costs and the
-          other four people are invented, and none of it is a real Portland proposal. Their answers
+          <b>A working prototype with a made-up story.</b> The town, the pier, the plans, the costs
+          and the other four people are invented, and none of it is a real proposal. Their answers
           follow rules we wrote. Nothing you choose is saved or sent.
         </p>
       </footer>

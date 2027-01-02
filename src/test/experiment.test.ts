@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import shell from "@/atlas/shell.html?raw";
-import { PAGES } from "@/experiment/SiteTop";
+import { PAGES, PAGE_GROUPS } from "@/components/SiteNavigation";
 import { buildGraph, linksOf } from "@/experiment/graph";
 import {
   bothImportant,
@@ -281,4 +281,13 @@ it("has the same menu as the atlas", () => {
   const nav = /<nav aria-label="Pages">(.*?)<\/nav>/s.exec(shell)?.[1] ?? "";
   const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
   expect(links).toEqual(PAGES.map((p) => [...p]));
+});
+
+
+it("nests the decision room under Rank and the experiment under Studio", () => {
+  expect(PAGE_GROUPS[0]?.links.map(({ page }) => page[0])).toEqual(["/rank", "/decision-room"]);
+  expect(PAGE_GROUPS[1]?.links.map(({ page }) => page[0])).toEqual([
+    "/studio",
+    "/experiment/common-ground",
+  ]);
 });

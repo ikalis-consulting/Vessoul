@@ -73,7 +73,10 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
  out.options=raw.options.filter(r=>r.data!==null&&open(governs('options','',r.data),r)).map(send);
  const reads=(g:GroupView,gid:string,round:string)=>g.organizer||(g.shown.includes(round)&&(invited.has(gid)||mineIn.has(`${gid}\n${round}`)));
  const group=(id:string):GroupView=>out.groups[id]??={closed:!!state.get(id)?.closed_at,shown:state.get(id)?.shown??[],organizer:!!viewer&&organizerOf.has(id),member:member.has(id),rounds:{}};
- for(const g of groups)group(g.id);
+ // An invite-only group is named only to the people in it: its id, whether it is closed and which results show all say what a private group is doing.
+ const own=new Set<string>(),hidden=(id:string)=>inviteOnly(id)&&!invited.has(id)&&!own.has(id);
+ if(viewer)for(const r of raw.questions)if(r.data!==null&&r.owner_id===viewer)own.add(`room:u-${r.id}`);
+ for(const g of groups)if(!hidden(g.id))group(g.id);
  for(const id of member)group(id);
  const alias=aliases(raw,state);
  const counted:Record<string,{collection:'responses'|'ranks';rows:Ranked[]}>={};
@@ -81,7 +84,8 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
   if(r.data===null)continue;
   if(viewer&&!r.owner_id&&r.offered_to===viewer){const w=(r.data as {who?:unknown}).who;out.offers.push({collection:c,id:r.id,who:typeof w==='string'?w:''})}
   const gid=entryGroup(c,r.data),round=entryRound(c,r.data);if(!gid||round===null)continue;
-  const g=group(gid),shown=g.shown.includes(round),mine=!!viewer&&r.owner_id===viewer;
+  const mine=!!viewer&&r.owner_id===viewer;if(mine)own.add(gid);
+  const g=group(gid),shown=g.shown.includes(round);
   // Organizers see every entry in their group; anyone else sees their own, and other people's in a round they take part in once its result shows.
   if(g.organizer||mine||(reads(g,gid,round)&&!r.is_test)){
    const sent=send(r),n=alias.get(gid)?.get(person(r));
@@ -97,5 +101,6 @@ export function buildView(raw:RawAtlas,groups:GroupRow[],viewer:string|null,orga
   // An invite-only group's totals say how active its members are, so they go only to the people taking part in it.
   if(inviteOnly(gid)&&!g.organizer&&!invited.has(gid))continue;
   g.rounds[round]={...summary(collection,rows,round,g.shown.includes(round)),...(reads(g,gid,round)?{full:true}:{})}}
+ for(const id of Object.keys(out.groups))if(hidden(id))delete out.groups[id];
  return out;
 }

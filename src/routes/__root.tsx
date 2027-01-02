@@ -15,16 +15,10 @@ import localCss from "../local/local-questions.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { AccountBar } from "@/atlas/AccountBar";
+import { PageLinks } from "@/components/SiteNavigation";
 
 function NotFoundHeader() {
   const [open, setOpen] = useState(false);
-  const pages = [
-    ["/", "Bookshelf"],
-    ["/map", "Map"],
-    ["/rank", "Rank"],
-    ["/decision-room", "Decision room"],
-    ["/results", "Results"],
-  ] as const;
   return (
     <header
       className={`top${open ? " mo" : ""}`}
@@ -48,7 +42,7 @@ function NotFoundHeader() {
         </button>
         <div className="topmenu" id="nf-menu">
           <nav aria-label="Pages">
-            {pages.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
+            <PageLinks router />
           </nav>
           <div id="acct"></div>
         </div>

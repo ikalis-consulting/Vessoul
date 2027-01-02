@@ -11,10 +11,12 @@ export const STEPS = [
   "Group",
   "Map",
   "Morph",
-  "Rerank",
+  "Rank again",
   "Accept",
   "History",
 ] as const;
+/** The address of each step. It stays the same when a step is renamed, so old links work. */
+export const SLUGS = STEPS.map((s) => (s === "Rank again" ? "rerank" : s.toLowerCase()));
 /** Step numbers, starting at 1. */
 export const AT = { share: 2, discover: 3, rank: 4, morph: 7, rerank: 8, end: 10 } as const;
 /** The lot has room for this many parts, so a Morph has to leave something out. */

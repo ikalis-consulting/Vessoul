@@ -193,7 +193,7 @@ export function findInsights(
         { label: "Said they can live with it", value: count(accepted, a.total) },
         { label: "Not answered", value: count(a.unanswered, a.total) },
       ],
-      method: "Compares the top place with explicit Live-With answers for this exact result.",
+      method: "Compares the top place with people’s own answers to “Can you live with it?” for this exact result.",
       limits: "People who have not answered are unknown. They are not a yes or a no.",
       ask: "Can you live with this result?",
     });

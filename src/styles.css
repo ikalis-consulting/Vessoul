@@ -189,7 +189,7 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 
 
 /* Home: hero on the lit wall, then a shelf of books with real depth. Depth belongs to the books only. */
-.wall{background:radial-gradient(70% 55% at 50% 68%,var(--wall-lit),transparent 72%),linear-gradient(var(--wall),var(--wall-deep));padding-top:clamp(22px,4vw,56px)}.wall p{margin-top:8px;font-size:17px}
+.wall{overflow-x:clip;background:radial-gradient(70% 55% at 50% 68%,var(--wall-lit),transparent 72%),linear-gradient(var(--wall),var(--wall-deep));padding-top:clamp(22px,4vw,56px)}.wall p{margin-top:8px;font-size:17px}
 .hero h1{font-size:clamp(34px,5.4vw,62px)}.hero h1 span{display:block}.hero>p{font-size:clamp(17px,1.6vw,20px);margin-top:16px;max-width:52ch}.hero .row{margin-top:22px}.hero small{display:block;margin-top:10px}.b.lit{background:var(--bg)}.eyebrow{font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
 .featq{font:700 clamp(19px,2vw,24px)/1.25 var(--slab);margin:0;max-width:40ch}.featq span{display:block;font:700 15px/1.4 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
 /* Home page video: lives outside the redrawn page so it keeps playing while books change. */
@@ -468,7 +468,7 @@ footer{padding-bottom:72px}
 /* Ask Arti panel: roomier on desktop, question chips in an even grid, and the two sides of the conversation told apart by position and label, not color alone. */
 .appanel{width:min(460px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 90px));padding:clamp(14px,2vw,20px);border-top:6px solid var(--primary)}
 .appanel .aphead{position:sticky;top:calc(-1 * clamp(14px,2vw,20px));z-index:1;background:var(--bg);padding-block:6px;margin-block:-6px}
-#apctx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch}
+#apctx>*+*{margin-top:8px}#apctx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:stretch}
 #apctx .chip{width:100%;border-radius:var(--radius);line-height:1.25;display:flex;align-items:center}
 .appanel .amsg{padding:12px 14px}.appanel .amsg.gd{border-left:5px solid var(--primary)}
 .appanel .amsg.grp{margin-left:auto;max-width:88%;background:var(--panel)}
@@ -637,6 +637,7 @@ footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
 @media(min-width:600px) and (max-width:860px){.local li.community-card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.community-card-media{aspect-ratio:auto;min-height:100%;position:relative}.community-card-photo{position:absolute;inset:0;aspect-ratio:auto}}
 /* Phones and tablets: the books on Rank are one row that scrolls sideways, like the places on the map. */
 @media(max-width:860px){.band .books{flex-wrap:nowrap;overflow-x:auto;position:relative;gap:8px;margin:0 calc(-1*max(16px,3vw));padding:6px max(16px,3vw);scrollbar-width:none;overscroll-behavior-x:contain}.band .books .chip{flex:none}}
+.herotx>p{text-wrap:balance}.sheet{font-size:15px;padding-bottom:32px}
 /* The map's county details, one part at a time (src/atlas/map-menus.tsx). The chosen tab has a bar and bolder words, not only a color. */
 .mt-l{display:flex;gap:2px;margin-top:4px;border-bottom:1.5px solid var(--ctl)}.mt-t{flex:1 1 auto;min-height:48px;display:grid;place-items:center;padding:8px 6px;font-size:15px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1.5px;border-radius:calc(var(--radius) - 4px) calc(var(--radius) - 4px) 0 0;outline:0;text-align:center}
 .mt-t[data-hovered]{color:var(--ink);border-color:var(--ctl)}.mt-t[data-selected]{color:var(--ink);font-weight:700;border-color:var(--primary)}.mt-t[data-focus-visible]{outline:3px solid var(--focus);outline-offset:-3px}

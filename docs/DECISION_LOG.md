@@ -4,6 +4,8 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
+| 2027-01-02 | "Morph" stays on every page for now | It is Joe's word, so Joe is asked first ([question 6](CONFORMANCE.md#questions-to-settle)) | "New option" |
+| 2027-01-02 | The ranking question still says "work on first" | People have already answered it, and new words could change what their answers mean (`DR-04`) | "come first" |
 | 2026-12-30 | The home page opens with a made-up example the visitor can change, and builds to a fourth plan | The owner asked for a page about participation and discovery. With three plans the leader is always somebody's favorite, so the headline's question is only answered in section 04. | An open book showing one real question |
 | 2026-12-30 | "Rotating" questions change once a day and when the visitor asks | Motion only follows a user action (`DES-06`) | A carousel that moves by itself |
 | 2026-12-29 | Use the "Cyberpunk" theme from 21st.dev. This replaces "Keep the current look" below. Layout, words and behavior stay. | The owner chose it | The warm wooden bookshelf look |

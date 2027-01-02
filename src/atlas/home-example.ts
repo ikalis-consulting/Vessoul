@@ -89,4 +89,4 @@ export const piece = (id: string) =>
 export const TAG = '<p class="exb">Simulated example. Made-up people.</p>';
 
 export const hero = (book = "", turnAt = 0) =>
-  `<div class="herotx"><p class="eyebrow">Community Atlas / Experiment 01</p><h1>Rank independently. Deliberate collectively. Decide together.</h1><p>Explore a real community decision, rank three possibilities, and discover what everyone might be willing to live with.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a 3-minute experiment</button><button class="b lit" data-a="toshelf">Explore the Atlas</button></div></div>${heroScene(book, turnAt)}`;
+  `<div class="herotx"><p class="eyebrow">Community Atlas, a working prototype</p><h1>Rank independently. Deliberate collectively. Decide together.</h1><p>Vessoul helps a group choose when people want different things. Everyone ranks the options alone, hears what others need, then says whether they can live with the result.</p><div class="row"><button class="b p" data-a="go" data-v="demo">Try a made-up example</button><button class="b lit" data-a="toshelf">See real decisions</button></div></div>${heroScene(book, turnAt)}`;

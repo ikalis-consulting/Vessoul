@@ -10,7 +10,7 @@ const STEPS = [
   "The group’s order",
   "Can you live with it?",
   "Common ground",
-  "Change the plan",
+  "Write a new option",
   "Ask again",
 ];
 const CHOOSE = 1,
@@ -69,7 +69,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
     `<dl><dt>Helps</dt><dd>${esc(o.h)}</dd><dt>Costs</dt><dd>${esc(o.c)}</dd></dl>`;
 
   const disagreement = (m) =>
-    `<p>A town centre has too few parking spaces in the evening. There are three plans, and each one costs somebody something.</p>
+    `<p>A downtown has too few parking spaces in the evening. There are three options, and each one costs somebody something.</p>
     <div class="ops" style="margin-top:16px">${optionOrder("demo", IDS)
       .map(
         (id) =>
@@ -77,7 +77,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       )
       .join("")}</div>
     <h3 style="margin-top:24px">Five chairs, one empty</h3>
-    <p style="margin-top:6px">Four people have ranked the plans. The future tenant’s chair is empty. Picture yourself moving into one of the new homes, then take it.</p>${table(m)}`;
+    <p style="margin-top:6px">Four people have ranked the options. The future tenant’s chair is empty. Picture yourself moving into one of the new homes, then take it.</p>${table(m)}`;
 
   const choose = (m) => {
     if (m.sealed)
@@ -92,14 +92,14 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
     const n = m.pick.length,
       left = IDS.length - n;
     return `<h3>${n === 0 ? "Tap your first choice" : left ? `Now your ${["", "second", "third"][n]} choice` : "That’s your order"}</h3>
-      <p class="soft" style="margin-top:6px">Tap a plan again to take it back. The other four rankings stay sealed until yours is in, so nobody sways you.</p>
+      <p class="soft" style="margin-top:6px">Tap an option again to take it back. The other four rankings stay sealed until yours is in, so nobody sways you.</p>
       <div class="ops">${optionOrder("demo", IDS)
         .map((id) => {
           const i = m.pick.indexOf(id);
           return `<button class="op" data-a="dmpick" data-v="${id}" aria-pressed="${i >= 0}"><b aria-hidden="true">${i >= 0 ? i + 1 : ""}</b><strong>${esc(label[id])}<span class="sronly">${i >= 0 ? `, ranked ${i + 1}` : ", not ranked"}.</span></strong>${optionFacts(byId[id])}</button>`;
         })
         .join("")}</div>${table(m)}
-      <div class="row" style="margin-top:18px"><button class="b p" data-a="dmseal" data-v="mine" ${left ? "disabled" : ""}>Add my ranking</button><button class="b" data-a="dmseal" data-v="watch">Just watch instead</button>${left ? `<small class="soft">${plural(left, "plan")} left to rank</small>` : ""}</div>`;
+      <div class="row" style="margin-top:18px"><button class="b p" data-a="dmseal" data-v="mine" ${left ? "disabled" : ""}>Add my ranking</button><button class="b" data-a="dmseal" data-v="watch">Just watch instead</button>${left ? `<small class="soft">${plural(left, "option")} left to rank</small>` : ""}</div>`;
   };
 
   const bars = (G, fresh) =>
@@ -116,7 +116,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
     return `<p>The app works out one order from all five rankings. Everyone counts equally, and the lowest average place leads.</p>${bars(r.group, Date.now() - m.at < 400)}
       ${tied.length > 1 ? `<div class="turn"><h3>${r.mine ? "You broke a tie" : "The fifth chair broke a tie"}</h3><p>Before the fifth ranking, ${tied.map((g) => `“${esc(short[g.id])}”`).join(" and ")} were level at ${tied[0].avg.toFixed(2).replace(/0$/, "")}. ${r.mine ? "Your ranking" : "Person 5’s ranking"} put “${esc(short[r.leader])}” in front.</p></div>` : ""}
       <details class="six"><summary>See all six ways this chair could have ranked</summary>
-      <div class="tw"><table><caption class="sronly">Every possible ranking for the fifth chair and the plan that would lead</caption><thead><tr><th scope="col">Ranking, best first</th><th scope="col">Leads the group order</th></tr></thead><tbody>${all.map((x) => `<tr${r.mine && x.order.join(">") === mine ? ' class="me"' : ""}><td>${x.order.map((id) => esc(short[id])).join(" › ")}${r.mine && x.order.join(">") === mine ? ' <span class="tag">Yours</span>' : ""}</td><td>${esc(short[x.leader])}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tw"><table><caption class="sronly">Every possible ranking for the fifth chair and the option that would lead</caption><thead><tr><th scope="col">Ranking, best first</th><th scope="col">Leads the group order</th></tr></thead><tbody>${all.map((x) => `<tr${r.mine && x.order.join(">") === mine ? ' class="me"' : ""}><td>${x.order.map((id) => esc(short[id])).join(" › ")}${r.mine && x.order.join(">") === mine ? ' <span class="tag">Yours</span>' : ""}</td><td>${esc(short[x.leader])}</td></tr>`).join("")}</tbody></table></div>
       ${never.length ? `<p class="soft" style="margin-top:10px">${never.map((id) => `“${esc(short[id])}”`).join(" and ")} cannot lead here, whatever this chair says.</p>` : ""}</details>
       <p class="note" style="margin-top:18px">This order shows what people prefer. It does not show that anyone can live with it. That is the next question.</p>`;
   };
@@ -126,7 +126,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       r = play(p),
       answered = !!m.live || !r.mine;
     const ask = r.mine
-      ? `<div class="ask"><p class="soft">The plan in front</p><p class="asktx">${esc(label[r.leader])}</p><h3 id="dmq">Can you live with it?</h3>
+      ? `<div class="ask"><p class="soft">The option in front</p><p class="asktx">${esc(label[r.leader])}</p><h3 id="dmq">Can you live with it?</h3>
         <div class="row" role="group" aria-labelledby="dmq">${Object.entries(d.LIVE)
           .map(
             ([k, t]) =>
@@ -136,7 +136,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
             "",
           )}<button class="lnk" data-a="dmlive" data-v="skip" aria-pressed="${m.live === "skip"}">I’d rather not say</button></div>
         ${m.live === "no" || m.live === "but" ? `<label for="dmnote">What would have to change? (optional)</label><input id="dmnote" data-dmnote maxlength="200" autocomplete="off" value="${esc(m.note)}">` : ""}</div>`
-      : `<p>The plan in front is “${esc(label[r.leader])}”. Each person is asked one more question: can you live with it?</p>`;
+      : `<p>The option in front is “${esc(label[r.leader])}”. Each person is asked one more question: can you live with it?</p>`;
     if (!answered)
       return `${ask}<p class="soft" style="margin-top:14px">There is no wrong answer, and “No” needs no reason. The other answers open after yours.</p>`;
     const c = r.counts,
@@ -150,7 +150,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       <h3 style="margin-top:20px">What the others said would have to change</h3>
       <ul class="cgl">${open.map((x) => `<li><span class="tag">${d.LIVE[x.live.v]}</span><span>${esc(x.live.note)}</span></li>`).join("")}</ul>
       <p class="soft" style="margin-top:8px;font-size:15px">Conditions are shown without names. In a group this small, the wording can still give someone away.</p>
-      <p class="note" style="margin-top:16px">Either plan that can lead leaves someone at this table saying “No”. So the work is not finding the winner. It is changing the plan.</p>`;
+      <p class="note" style="margin-top:16px">Either option that can lead leaves someone at this table saying “No”. So the work is not finding the winner. It is changing the options.</p>`;
   };
 
   const ground = (m) =>
@@ -170,9 +170,9 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       x = m.plan === "" ? null : DEMO.morphs[+m.plan],
       text = x ? (m.text[+m.plan] ?? x.description) : "";
     const edited = x && text.trim() !== x.description;
-    return `<p>${x ? "You added a plan, so this is a new version." : "You have not chosen a new plan yet. If you do, it becomes a new version."} Everyone ranks again and answers again. No earlier answer carries over.</p>
-      <div class="rounds"><section aria-labelledby="dr1"><h3 id="dr1">Round 1, kept as it was</h3><dl><dt>Plans</dt><dd>${IDS.length}</dd><dt>In front</dt><dd>${esc(label[r.leader])}</dd><dt>Can live with it</dt><dd>${c.yes + c.but} of ${c.total}${c.but ? `, ${c.but} with a concern` : ""}</dd><dt>Cannot</dt><dd>${c.no}</dd><dt>Not answered</dt><dd>${c.unanswered}</dd></dl></section>
-      <section aria-labelledby="dr2"><h3 id="dr2">Round 2, ${x ? "just opened" : "not opened"}</h3>${x ? `<dl><dt>Plans</dt><dd>${IDS.length + 1}</dd><dt>New plan</dt><dd><strong>${esc(x.title)}</strong><br>${esc(text)}${edited ? '<br><span class="tag">Edited by you</span>' : ""}</dd><dt>In front</dt><dd>Nobody has ranked yet</dd><dt>Can live with it</dt><dd>0 of ${c.total} asked so far</dd></dl>` : `<p>Go back one step to choose a plan.</p>`}</section></div>
+    return `<p>${x ? "You added an option, so this is a new version." : "You have not chosen a new option yet. If you do, it becomes a new version."} Everyone ranks again and answers again. No earlier answer carries over.</p>
+      <div class="rounds"><section aria-labelledby="dr1"><h3 id="dr1">Round 1, kept as it was</h3><dl><dt>Options</dt><dd>${IDS.length}</dd><dt>In front</dt><dd>${esc(label[r.leader])}</dd><dt>Can live with it</dt><dd>${c.yes + c.but} of ${c.total}${c.but ? `, ${c.but} with a concern` : ""}</dd><dt>Cannot</dt><dd>${c.no}</dd><dt>Not answered</dt><dd>${c.unanswered}</dd></dl></section>
+      <section aria-labelledby="dr2"><h3 id="dr2">Round 2, ${x ? "just opened" : "not opened"}</h3>${x ? `<dl><dt>Options</dt><dd>${IDS.length + 1}</dd><dt>New option</dt><dd><strong>${esc(x.title)}</strong><br>${esc(text)}${edited ? '<br><span class="tag">Edited by you</span>' : ""}</dd><dt>In front</dt><dd>Nobody has ranked yet</dd><dt>Can live with it</dt><dd>0 of ${c.total} asked so far</dd></dl>` : `<p>Go back one step to choose an option.</p>`}</section></div>
       <p class="note" style="margin-top:18px">The example stops here on purpose. These people are made up, so any ending would be too. With a real group, this is where you find out.</p>
       <div class="row" style="margin-top:18px"><button class="b p" data-a="go" data-v="shelf">Pick a real question</button><button class="b" data-a="dmredo">Play again with another ranking</button></div>`;
   };
@@ -183,7 +183,7 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       locked = (i) => i >= ORDER && !m.sealed;
     const body = [disagreement, choose, order, liveWith, ground, change, again][n](m);
     const next = n === 0 ? "Take the empty chair" : "Next";
-    return `<section class="open"><div class="in demo U"><p class="note exn" role="note">Fictional example. These people and answers are made up, and nothing here is saved or counted in Results.</p><h1 style="margin-top:18px">${esc(DEMO.q)}</h1><p class="soft" style="margin-top:6px">${esc(DEMO.place)}</p><ol class="steps" aria-label="Steps in this example">${STEPS.map((t, i) => `<li><button data-a="dm" data-v="${i}" ${i === n ? 'aria-current="step"' : ""} ${locked(i) ? "disabled" : ""}><span>${i + 1}.</span> <span class="stt">${t}</span></button></li>`).join("")}</ol><section class="box" id="demostep" tabindex="-1" aria-labelledby="dsh"><h2 id="dsh">${n + 1}. ${STEPS[n]}</h2><div style="margin-top:12px">${body}</div></section><div class="row dmnav"><button class="b" data-a="dm" data-v="${n - 1}" ${n ? "" : "disabled"}>Back</button><span class="soft">Step ${n + 1} of ${STEPS.length}</span>${n < LAST ? `<button class="b${(n === CHOOSE && !m.sealed) || (n === LIVE && !m.live && m.sealed === "mine") ? "" : " p"}" data-a="dm" data-v="${n + 1}" ${locked(n + 1) ? "disabled" : ""}>${next}</button>` : "<span></span>"}</div></div></section>`;
+    return `<section class="open"><div class="in demo U"><p class="note exn" role="note">Made-up example. These people and answers are made up, and nothing here is saved or counted in Results.</p><h1 style="margin-top:18px">${esc(DEMO.q)}</h1><p class="soft" style="margin-top:6px">${esc(DEMO.place)}</p><ol class="steps" aria-label="Steps in this example">${STEPS.map((t, i) => `<li><button data-a="dm" data-v="${i}" ${i === n ? 'aria-current="step"' : ""} ${locked(i) ? "disabled" : ""}><span>${i + 1}.</span> <span class="stt">${t}</span></button></li>`).join("")}</ol><section class="box" id="demostep" tabindex="-1" aria-labelledby="dsh"><h2 id="dsh">${n + 1}. ${STEPS[n]}</h2><div style="margin-top:12px">${body}</div></section><div class="row dmnav"><button class="b" data-a="dm" data-v="${n - 1}" ${n ? "" : "disabled"}>Back</button><span class="soft">Step ${n + 1} of ${STEPS.length}</span>${n < LAST ? `<button class="b${(n === CHOOSE && !m.sealed) || (n === LIVE && !m.live && m.sealed === "mine") ? "" : " p"}" data-a="dm" data-v="${n + 1}" ${locked(n + 1) ? "disabled" : ""}>${next}</button>` : "<span></span>"}</div></div></section>`;
   };
 
   const show = (step) => {

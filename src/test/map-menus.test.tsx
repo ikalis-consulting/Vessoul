@@ -59,3 +59,19 @@ it("passes a choice to the plain menu, and says when it is open and shut", async
   expect(menus.isOpen()).toBe(false);
   expect(closed).toHaveBeenCalled();
 });
+
+it("ignores a blank choice, which a browser's autofill can send", async () => {
+  menus = createMapMenus(() => {});
+  draw("1");
+  await act(async () => menus.sync(document.body));
+  const chosen = vi.fn();
+  const plain = document.querySelector<HTMLSelectElement>("#cty ~ select, .mm + select")!;
+  plain.addEventListener("change", () => chosen(plain.value));
+  const filled = document.querySelector<HTMLSelectElement>(".mm select")!;
+  await act(async () => {
+    filled.value = "";
+    filled.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(chosen).not.toHaveBeenCalled();
+  expect(plain.value).toBe("1");
+});

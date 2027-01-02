@@ -638,3 +638,25 @@ footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
 .mt-l{display:flex;gap:2px;margin-top:4px;border-bottom:1.5px solid var(--ctl)}.mt-t{flex:1 1 auto;min-height:48px;display:grid;place-items:center;padding:8px 6px;font-size:15px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1.5px;border-radius:calc(var(--radius) - 4px) calc(var(--radius) - 4px) 0 0;outline:0;text-align:center}
 .mt-t[data-hovered]{color:var(--ink);border-color:var(--ctl)}.mt-t[data-selected]{color:var(--ink);font-weight:700;border-color:var(--primary)}.mt-t[data-focus-visible]{outline:3px solid var(--focus);outline-offset:-3px}
 .mt-p{outline-offset:4px}.mt-p[data-inert]{display:none}.mt-p section{margin-top:18px;padding-top:0;border-top:0}
+
+/* Grouped page navigation: shadcn-style flat linked cards, using the Atlas tokens. */
+.top nav .navgroup{position:relative}
+.top nav .navgroup>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-bottom:3px solid transparent;font-weight:600;list-style:none;cursor:pointer;user-select:none}
+.top nav .navgroup>summary::marker{content:""}
+.top nav .navgroup>summary:hover{text-decoration:underline}
+.top nav .navgroup>summary .navchev{font-size:18px;line-height:1;transition:transform .18s ease}
+.top nav .navgroup[open]>summary .navchev{transform:rotate(180deg)}
+.top nav .navgroup:has(a[aria-current=page])>summary{border-color:var(--sidebar-primary)}
+.top nav .navcards{position:absolute;z-index:40;top:calc(100% + 10px);right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:400px;max-width:calc(100vw - 32px);padding:8px;border:1px solid var(--sidebar-border);border-radius:var(--radius);background:var(--popover);color:var(--popover-foreground)}
+.top nav .navcard{min-width:0;padding:8px;border-radius:calc(var(--radius) - 2px);background:var(--bg)}
+.top nav .navcard:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.top nav .navcard>a{display:flex;align-items:center;min-height:44px;padding:8px;border:0;border-radius:calc(var(--radius) - 2px);font-weight:600}
+.top nav .navcard>a:hover{background:var(--sidebar);text-decoration:none}
+.top nav .navcard>a[aria-current=page]{background:var(--sidebar);box-shadow:inset 3px 0 0 var(--sidebar-primary)}
+.top nav .navcard>span{display:block;padding:0 8px 4px;color:var(--soft);font-size:14px;line-height:1.4}
+@media(max-width:1099px){
+  .top nav .navgroup{width:100%}
+  .top nav .navgroup>summary{border-bottom:0;border-left:4px solid transparent}
+  .top nav .navcards{position:static;width:auto;max-width:none;margin:0 0 8px 12px;background:var(--bg)}
+}
+@media(max-width:699px){.top nav .navcards{grid-template-columns:minmax(0,1fr);margin-left:8px}}

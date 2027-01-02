@@ -44,5 +44,7 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2027-01-02 | A chapter has four made-up people, and the visitor takes the fifth chair | The owner asked for five points of view and one empty chair. Answering from it is a choice, not a requirement. | Five made-up people and a visitor |
 | 2027-01-02 | Chapters use four labels: Documented, Calculated, Simulated and Contributed | The owner asked for them. They tell a reader what kind of evidence each thing is. | One note at the bottom |
 | 2027-01-02 | The other suggested mix appears only after the visitor builds one | Shown earlier, it would look like the right answer (`CON-06`) | A ready-made fourth option |
+| 2027-01-02 | The problem statement uses the OECD's 2026 results, not the 2024 ones in the owner's draft | The newer survey asks the same questions: 31%, 40% and 43% | 30%, 39% and 44%, which describe 2023 |
+| 2027-01-02 | Research docs live in `docs/research` and `docs/evidence`. Experiments stay in `LAB.md`, and there is no results page yet. | Each fact has one place, and an empty results page could look like a finished pilot | A separate file for each experiment, and a blank `pilot-results.md` |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

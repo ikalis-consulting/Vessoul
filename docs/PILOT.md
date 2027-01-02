@@ -56,6 +56,8 @@ For 10 to 30 people.
 | `MEAS-05` | An objection changed the plan | Changes you can link to a condition | At least 1 |
 | `MEAS-06` | Fairness | A separate question. It never counts as acceptance. | None set |
 
+[Metrics](research/metrics.md) adds five measures that help explain acceptance, and a question about pressure. For consent and comparison groups, see [Methodology](research/methodology.md).
+
 If nobody qualifies for a measure, write "Not available". Don't write 0%.
 
 `MEAS-07` One pilot can't prove the process caused higher acceptance. Don't write copy that says it did.

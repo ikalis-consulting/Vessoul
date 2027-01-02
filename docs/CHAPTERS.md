@@ -63,4 +63,7 @@ No made-up person is shown accepting the visitor's Morph, and there is no group 
 3. Run `bun run test`. The tests check balance, sources, missing drawings and the link to another book.
 4. Play it at 390 px and 1440 px, in light and dark.
 
+Public data to start from, one place at a time. None of these has been checked for a chapter yet, so treat them as places to look, not as sources:
+[Census](https://data.census.gov), [Data.gov](https://data.gov), [OpenDataPhilly](https://opendataphilly.org), [Analyze Boston](https://data.boston.gov), [Open Data DC](https://opendata.dc.gov), [NJ Open Data](https://data.nj.gov) and the [Maine GeoLibrary](https://www.maine.gov/geolib/).
+
 Check each fact again before a pilot, and whenever a decision is made. If a source can't be confirmed, leave the fact out (`CON-03`).

@@ -158,6 +158,8 @@ Every place has a decision in it. These are prompts to start a conversation. **T
 | Washington, D.C. | Who should public space be for? |
 | Newark, New Jersey | Which neighborhood repair should come first? |
 
+Some of these have a chapter you can play in their regional book. See [Chapters](CHAPTERS.md#the-list).
+
 A good question for the Atlas has these parts:
 
 ```text

@@ -3,8 +3,10 @@ import { useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode 
 import { optionOrder } from "@/atlas/option-order";
 import { Acceptance, Discover, Group, Rank, Share, Story } from "./before";
 import { DisagreementMap, History, MorphStudio, Rerank, AcceptAgain } from "./after";
+import { SourceBar } from "./chapter";
+import { chapterOf } from "./shelf";
 import { SiteTop } from "./SiteTop";
-import { begin, finishedStep, STEPS, update, type Action, type State } from "./state";
+import { begin, finishedStep, SLUGS, STEPS, update, type Action, type State } from "./state";
 import type { Scenario } from "./story";
 
 // “The Option Nobody Chose”: one visitor, one made-up town, ten steps.
@@ -12,7 +14,7 @@ import type { Scenario } from "./story";
 // Answers stay in memory: AGENTS.md rules out browser storage, and nothing is sent.
 
 /** Step 1 has no name in the address. Anything else after the # is step 0, which doesn't exist. */
-const hashOf = (step: number) => (step > 1 ? STEPS[step - 1]!.toLowerCase() : "");
+const hashOf = (step: number) => (step > 1 ? SLUGS[step - 1]! : "");
 const stepOf = (hash: string) => (hash ? STEPS.findIndex((_, i) => hashOf(i + 1) === hash) + 1 : 1);
 
 export type StepProps = { s: Scenario; state: State; act: Dispatch<Action> };
@@ -21,13 +23,14 @@ const fresh = (s: Scenario) =>
   begin(
     s.plans.map((p) => p.id),
     s.thoughts.map((t) => t.id),
+    s.chapter?.split?.pieces,
   );
 
 export function ExperimentPage({ scenario: s }: { scenario: Scenario }) {
   const [state, act] = useReducer(update, s, fresh);
   const [visit, setVisit] = useState(0);
   return (
-    <div className="ng U">
+    <div className={`ng ${chapterOf(s.id)?.book ?? "U"}`}>
       <SiteTop />
       <Steps
         key={visit}
@@ -152,6 +155,7 @@ function Steps({ s, state, act, onReset }: StepProps & { onReset: () => void }) 
           </ol>
         </div>
       </nav>
+      {s.chapter && <SourceBar s={s} chapter={s.chapter} />}
       {pages[step - 1]}
       <div className="in ng-foot">
         {step > 1 && (

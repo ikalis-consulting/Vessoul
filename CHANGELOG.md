@@ -2,15 +2,15 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-02: a playable story, "The Living Atlas"
+## 2027-01-02: chapters to play in the regional books
 
-- A new page at `/living-atlas`. One visitor and four made-up people decide what an old pier should become, in eight steps: leave something on the bench, rank, give reasons, say what you could accept, unwrap four stories, see the group, build a fourth plan, and see what changed.
-- The four made-up people answer every plan by fixed rules, and the page says so. A changed plan is a new version, and everyone is asked again. An answer left blank is never a yes.
-- The home page links to it, below the video. Search engines are asked to skip it. Nothing is saved or sent, and reloading clears it.
-- Two other challenges, The School Bell and The Last Green Space, are shown as not playable yet.
-- It adds no package. The maps use React Flow and the cards use dnd-kit, as the site already does.
+- Open a regional book and choose "Play a chapter". Each takes a real question, sets it in a made-up place, and uses the same ten steps as "The Option Nobody Chose". See [Chapters](docs/CHAPTERS.md).
+- There are 19, at least three in each book: everyday decisions, competing interests and long-term consequences.
+- Every chapter starts with documented facts, each with a link and the date it was checked. Four labels say what is documented, calculated, simulated or contributed.
+- Each has an empty chair the visitor can answer from, and a link to the same disagreement in another book.
+- Some chapters let the visitor share out money or land after ranking, and set that beside the ranking. Four have a closer look, such as a slider that shows who wants the same parking spaces through a day.
 
-No other page's address, permission, ranking rule or data changed.
+Nothing is saved or sent. No permission, ranking rule or data changed.
 
 ## 2027-01-02: the evidence behind the experiment
 

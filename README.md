@@ -69,8 +69,8 @@ Those figures are about governments, not small groups, and they don't show that 
 | --- | --- |
 | **Living Bookshelf** | Open a place like a book and explore its questions |
 | **Map** | See local figures and pick a question |
-| **Quick Rank** | Put picture cards in your own order, one step at a time |
-| **Group Workspace** | See the whole group at once: the spreadsheet grid, the result and the tools |
+| **Rank on my own** | Put picture cards in your own order, one step at a time |
+| **See the whole group** | See the whole group at once: the spreadsheet grid, the result and the tools |
 | **Decision room** | See the group's order and say what you can live with |
 | **Ask Arti** | Get the method explained by an AI guide |
 | **Morphs** | Combine plans to meet more people's needs |
@@ -192,6 +192,8 @@ Two are still taking shape. Experiment 002 could test Joe's proposed proxy, a cl
 | Boston, MA | How can housing grow alongside historic buildings? |
 | Washington, DC | Who should public space serve? |
 | Newark, NJ | Which neighborhood improvement should come first? |
+
+You can play a chapter about each of these in its regional book: a made-up place, modeled on the real question, with its sources. There are 19 so far. See [Chapters](docs/CHAPTERS.md).
 
 Have one for your town? See [what a good question needs](docs/LAB.md#questions-about-places).
 

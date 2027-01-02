@@ -46,6 +46,8 @@ Neither city uses VESSOUL or has endorsed it.
 
 Facts about places in the Atlas belong here, one row for each fact. If the app needs the same facts, keep them in one data file and link to it from this heading.
 
+The 19 [chapters](../CHAPTERS.md) keep their facts, links and check dates with the app's own data, one file for each regional book, in [`src/experiment/chapters`](../../src/experiment/chapters).
+
 The map's rents and council meetings keep their links with the app's own data, in [`src/local`](../../src/local/rents.ts).
 
 ## Adding a source

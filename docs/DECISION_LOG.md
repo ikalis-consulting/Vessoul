@@ -4,6 +4,8 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 
 | Date | Decision | Why | Instead of |
 |---|---|---|---|
+| 2027-01-02 | "Morph" stays on every page for now | It is Joe's word, so Joe is asked first ([question 6](CONFORMANCE.md#questions-to-settle)) | "New option" |
+| 2027-01-02 | The ranking question still says "work on first" | People have already answered it, and new words could change what their answers mean (`DR-04`) | "come first" |
 | 2026-12-30 | The home page opens with a made-up example the visitor can change, and builds to a fourth plan | The owner asked for a page about participation and discovery. With three plans the leader is always somebody's favorite, so the headline's question is only answered in section 04. | An open book showing one real question |
 | 2026-12-30 | "Rotating" questions change once a day and when the visitor asks | Motion only follows a user action (`DES-06`) | A carousel that moves by itself |
 | 2026-12-29 | Use the "Cyberpunk" theme from 21st.dev. This replaces "Keep the current look" below. Layout, words and behavior stay. | The owner chose it | The warm wooden bookshelf look |
@@ -40,8 +42,10 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2027-01-01 | The Studio uses forest green, ivory and amber, set in one block of its stylesheet | The owner asked for it on these pages. Deleting the block brings back the site's theme. | The Cyberpunk theme (`DES-01`) |
 | 2027-01-01 | The report becomes a PDF through the browser's print window | It needs no new package, and the page and the PDF can't differ | `@react-pdf/renderer`, which needs a second copy of the layout |
 | 2027-01-01 | React Flow and ELK draw the disagreement map, loaded only when someone opens it | The layout engine is 1.6 MB before compression. A list with the same content sits beside the map (`A11Y-02`). | Loading it with the page |
-| 2027-01-02 | The Living Atlas has its own colors and type, and stays light in the dark theme | The owner's visual plan set them, and each scene's color tells the hour. Its styles sit under one class, so no other page changes. | The site's theme (`DES-01`, `DES-03`) |
-| 2027-01-02 | Its made-up people answer the visitor's plan, by fixed rules the page names. The experiment's people never do. | The story is about seeing a change of plan change the answers. They can also say no, and a blank is never a yes (`DR-01`). | A plan nobody answers |
+| 2027-01-02 | Each chapter happens in a made-up place modeled on a real one. The real facts sit in their own labeled section. | Most of these decisions are still open, and made-up people never appear beside a real, open decision (`CON-04`) | Made-up residents speaking in the real city |
+| 2027-01-02 | A chapter has four made-up people, and the visitor takes the fifth chair | The owner asked for five points of view and one empty chair. Answering from it is a choice, not a requirement. | Five made-up people and a visitor |
+| 2027-01-02 | Chapters use four labels: Documented, Calculated, Simulated and Contributed | The owner asked for them. They tell a reader what kind of evidence each thing is. | One note at the bottom |
+| 2027-01-02 | The other suggested mix appears only after the visitor builds one | Shown earlier, it would look like the right answer (`CON-06`) | A ready-made fourth option |
 | 2027-01-02 | The problem statement uses the OECD's 2026 results, not the 2024 ones in the owner's draft | The newer survey asks the same questions: 31%, 40% and 43% | 30%, 39% and 44%, which describe 2023 |
 | 2027-01-02 | Research docs live in `docs/research` and `docs/evidence`. Experiments stay in `LAB.md`, and there is no results page yet. | Each fact has one place, and an empty results page could look like a finished pilot | A separate file for each experiment, and a blank `pilot-results.md` |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |

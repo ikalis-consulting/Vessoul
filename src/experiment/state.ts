@@ -11,10 +11,12 @@ export const STEPS = [
   "Group",
   "Map",
   "Morph",
-  "Rerank",
+  "Rank again",
   "Accept",
   "History",
 ] as const;
+/** The address of each step. It stays the same when a step is renamed, so old links work. */
+export const SLUGS = STEPS.map((s) => (s === "Rank again" ? "rerank" : s.toLowerCase()));
 /** Step numbers, starting at 1. */
 export const AT = { share: 2, discover: 3, rank: 4, morph: 7, rerank: 8, end: 10 } as const;
 /** The lot has room for this many parts, so a Morph has to leave something out. */
@@ -48,6 +50,10 @@ export type State = {
   draft: Draft;
   versions: Version[];
   out: string | null;
+  /** True when the visitor answers from the empty chair instead of as themselves. */
+  chair: boolean;
+  /** Money or land shared out between the plans, one plan id for each piece. */
+  pieces: (string | null)[];
 };
 export type Action =
   | { do: "start"; order: string[]; queue: string[] }
@@ -64,9 +70,11 @@ export type Action =
   | { do: "part"; id: string }
   | { do: "draft"; change: Partial<Pick<Draft, "name" | "text">> }
   | { do: "keep"; text: string }
-  | { do: "out"; id: string; order: string[] };
+  | { do: "out"; id: string; order: string[] }
+  | { do: "chair"; on: boolean }
+  | { do: "piece"; at: number; id: string | null };
 
-export const begin = (order: string[], queue: string[]): State => ({
+export const begin = (order: string[], queue: string[], pieces = 0): State => ({
   step: 1,
   reached: 1,
   own: { concern: "", priority: "", idea: "" },
@@ -79,6 +87,8 @@ export const begin = (order: string[], queue: string[]): State => ({
   draft: { name: "Option D", text: null, parts: [] },
   versions: [],
   out: null,
+  chair: false,
+  pieces: Array<null>(pieces).fill(null),
 });
 
 /** The visitor's own words close when they start reading other people's, and their ratings close once the group shows. */
@@ -101,7 +111,7 @@ export function finishedStep(s: State): boolean {
 }
 
 export const draftText = (s: Scenario, own: Own, d: Draft) =>
-  d.text ?? firstDraft(chosen(origins(s, own.idea), d.parts));
+  d.text ?? firstDraft(s, chosen(origins(s, own.idea), d.parts));
 
 /** Why the Morph can't be used yet, or an empty string. */
 export function draftProblem(s: Scenario, own: Own, { name, parts }: Draft, text: string): string {
@@ -154,6 +164,10 @@ export function update(s: State, a: Action): State {
       const replies = { ...round.replies, [a.id]: reply };
       return { ...s, rounds: [...s.rounds.slice(0, -1), { ...round, replies }] };
     }
+    case "chair":
+      return ownOpen(s) ? { ...s, chair: a.on } : s;
+    case "piece":
+      return { ...s, pieces: s.pieces.map((p, i) => (i === a.at ? a.id : p)) };
     case "surprise":
       return { ...s, surprise: a.text };
     case "part": {

@@ -122,9 +122,53 @@ test("buttons pressed before the page has finished loading still work", async ({
     await route.continue();
   });
   await page.goto("/", { waitUntil: "commit" });
-  await page.getByRole("button", { name: "Try a 3-minute experiment" }).click();
+  await page.getByRole("button", { name: "Try a made-up example" }).click();
   await expect(page.locator("#demostep")).toHaveCount(0);
   await expect(page.locator("#demostep")).toBeVisible();
+});
+
+for (const path of ["/", "/rank"])
+  test(`Menu and Ask Arti work when tapped before ${path} has finished loading`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route(/\/atlas\/engine\.js/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: "commit" });
+    const menu = page.locator("#menub");
+    // People tap twice when nothing seems to happen. That still opens the menu once.
+    await menu.click();
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+
+    await page.goto(path, { waitUntil: "commit" });
+    await page.locator("header .artim").click();
+    await expect(page.locator("#appanel")).toHaveCount(0);
+    await expect(page.locator("#appanel")).toBeVisible();
+  });
+
+test("choosing a book on a tablet never pushes the page sideways", async ({ page }) => {
+  for (const width of [700, 768, 820]) {
+    await page.setViewportSize({ width, height: 860 });
+    await page.goto("/");
+    await expect(page.locator("#h05")).toBeVisible();
+    const covers = page.locator(".hero-cover");
+    for (let i = 0; i < (await covers.count()); i++) {
+      await covers.nth(i).click();
+      const widest = await page.evaluate(async () => {
+        let most = 0;
+        for (let frame = 0; frame < 30; frame++) {
+          await new Promise(requestAnimationFrame);
+          most = Math.max(most, document.documentElement.scrollWidth);
+        }
+        return most;
+      });
+      expect(widest, `${width}px, book ${i + 1}`).toBe(width);
+    }
+  }
 });
 
 test("at tablet widths the top bar stays on one row and nothing scrolls sideways", async ({
@@ -230,7 +274,7 @@ test("the home page does not download the county data", async ({ page }) => {
   expect(asked.filter((u) => /geo\.json|county-/.test(u))).toEqual([]);
 });
 
-test("a visitor finishes the 3-minute challenge with only the keyboard", async ({ page }) => {
+test("a visitor finishes the made-up example with only the keyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#shelf")).toBeVisible();
   const press = async (selector: string) => {
@@ -434,10 +478,14 @@ test("a Quick Rank card can be dragged, and Undo puts it back", async ({ page })
   const cards = page.locator("#qcards > li");
   const order = () => cards.evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset["id"]));
   const before = await order();
-  const last = (await cards.nth(2).boundingBox())!;
-  const first = (await cards.nth(0).boundingBox())!;
-  // By the middle of the card, not only by its grip. Dragging loads just after the cards appear.
+  // By the middle of the card, not only by its grip. Dragging loads just after the cards appear, and the
+  // cards are drawn again when saved answers finish loading, so each try measures them afresh.
+  let last = { x: 0, y: 0 };
+  let first = last;
   await expect(async () => {
+    await page.mouse.up();
+    last = (await cards.nth(2).boundingBox({ timeout: 500 }))!;
+    first = (await cards.nth(0).boundingBox({ timeout: 500 }))!;
     await page.mouse.move(last.x + 400, last.y + 30);
     await page.mouse.down();
     await page.mouse.move(last.x + 400, last.y - 20, { steps: 4 });

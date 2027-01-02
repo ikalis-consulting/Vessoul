@@ -14,7 +14,8 @@ import { buildGraph, KINDS, linksOf, personLabel, type Graph, type Kind } from "
 import { answerWords, chosen, coverage, heard, origins } from "./measure";
 import { ChangeLists, LiveWith, Next, OrderLine, Simulated, Title, cardOf } from "./parts";
 import { RankList } from "./RankList";
-import { openConcerns, planName, recordText, replyCounts, TALK } from "./record";
+import { Elsewhere, Label, OtherMix, SplitDone } from "./chapter";
+import { fileName, openConcerns, planName, recordText, replyCounts, TALK } from "./record";
 import { Scene } from "./Scene";
 import { Why } from "./before";
 import { AT, draftProblem, draftText, repliesOpen, reranked, ROOM } from "./state";
@@ -180,8 +181,8 @@ export function MorphStudio({ s, state, act }: StepProps) {
     <div className="in ng-in">
       <Title>Morph Studio</Title>
       <p>
-        A Morph is a new plan made from parts of the others. The lot has room for {ROOM} parts, so
-        something has to stay out. The three first plans are kept as they were.
+        A Morph is a new plan made from parts of the others. {s.room.has} {ROOM} parts, so something
+        has to stay out. The three first plans are kept as they were.
       </p>
       <div className="ng-studio">
         <div className="ng-pick">
@@ -189,7 +190,7 @@ export function MorphStudio({ s, state, act }: StepProps) {
             <b>
               {draft.parts.length} of {ROOM}
             </b>{" "}
-            parts on the lot.{full ? " It’s full. Take one off to swap it." : ""}
+            parts {s.room.on}.{full ? " It’s full. Take one off to swap it." : ""}
           </p>
           {from.map((o) => (
             <fieldset key={o.id}>
@@ -223,7 +224,7 @@ export function MorphStudio({ s, state, act }: StepProps) {
         </div>
         <div className="ng-build">
           <div className="ng-pic">
-            <Scene parts={draft.parts} crop />
+            <Scene s={s} parts={draft.parts} crop />
           </div>
           <div>
             <label htmlFor="mname">Name your Morph</label>
@@ -393,7 +394,7 @@ export function AcceptAgain({ s, state, act }: StepProps) {
   );
 }
 
-function CopyRecord({ text }: { text: string }) {
+function CopyRecord({ text, file }: { text: string; file: string }) {
   const [say, setSay] = useState("");
   const box = useRef<HTMLDetailsElement>(null);
   const copy = async () => {
@@ -409,7 +410,7 @@ function CopyRecord({ text }: { text: string }) {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "the-option-nobody-chose.txt";
+    a.download = file;
     a.click();
     URL.revokeObjectURL(url);
     setSay("Downloaded as a text file.");
@@ -473,10 +474,11 @@ export function History({ s, state, act }: StepProps) {
           ))}
         </li>
         <li>
-          <h2>You ranked them</h2>
+          <h2>You ranked them {s.chapter && <Label is="Contributed" />}</h2>
           <OrderLine s={s} state={state} round={first} />
           {first.why && <p>“{first.why}”</p>}
         </li>
+        {s.chapter?.split && <SplitDone s={s} split={s.chapter.split} state={state} />}
         <li>
           <h2>You found common ground</h2>
           <ul className="ng-lines">
@@ -496,7 +498,7 @@ export function History({ s, state, act }: StepProps) {
               <h2>{i ? `You changed it: ${v.name}` : `You built ${v.name}`}</h2>
               <div className="ng-grow">
                 <div className="ng-pic">
-                  <Scene parts={v.parts} crop />
+                  <Scene s={s} parts={v.parts} crop />
                 </div>
                 <div>
                   <p>{v.text}</p>
@@ -600,6 +602,7 @@ export function History({ s, state, act }: StepProps) {
           </tbody>
         </table>
       </div>
+      {s.chapter && <OtherMix mix={s.chapter.mix} />}
       <section className="ng-voice" aria-labelledby="talk">
         <h2 id="talk">Three questions to talk about</h2>
         <ol>
@@ -608,7 +611,7 @@ export function History({ s, state, act }: StepProps) {
           ))}
         </ol>
       </section>
-      <CopyRecord text={recordText(s, state)} />
+      <CopyRecord text={recordText(s, state)} file={fileName(s)} />
       <div className="row">
         <button className="b" type="button" onClick={() => act({ do: "go", step: AT.morph })}>
           Change the Morph
@@ -617,6 +620,7 @@ export function History({ s, state, act }: StepProps) {
           See it on the map
         </button>
       </div>
+      {s.chapter && <Elsewhere next={s.chapter.next} />}
     </div>
   );
 }

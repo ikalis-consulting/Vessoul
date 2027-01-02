@@ -25,6 +25,7 @@ import { Route as ApiArtiInsightRouteImport } from './routes/api/arti-insight'
 import { Route as ApiArtiQuestionsRouteImport } from './routes/api/arti-questions'
 import { Route as DashboardIdRouteImport } from './routes/dashboard.$id'
 import { Route as ExperimentIndexRouteImport } from './routes/experiment.index'
+import { Route as ExperimentChapterRouteImport } from './routes/experiment.$chapter'
 import { Route as ExperimentCommonGroundRouteImport } from './routes/experiment.common-ground'
 import { Route as ReportIdRouteImport } from './routes/report.$id'
 import { Route as StudioIndexRouteImport } from './routes/studio.index'
@@ -110,6 +111,11 @@ const ExperimentIndexRoute = ExperimentIndexRouteImport.update({
   path: '/experiment/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperimentChapterRoute = ExperimentChapterRouteImport.update({
+  id: '/experiment/$chapter',
+  path: '/experiment/$chapter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExperimentCommonGroundRoute = ExperimentCommonGroundRouteImport.update({
   id: '/experiment/common-ground',
   path: '/experiment/common-ground',
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
   '/dashboard/$id': typeof DashboardIdRoute
+  '/experiment/$chapter': typeof ExperimentChapterRoute
   '/experiment/common-ground': typeof ExperimentCommonGroundRoute
   '/report/$id': typeof ReportIdRoute
   '/studio/new': typeof StudioNewRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
   '/dashboard/$id': typeof DashboardIdRoute
+  '/experiment/$chapter': typeof ExperimentChapterRoute
   '/experiment/common-ground': typeof ExperimentCommonGroundRoute
   '/report/$id': typeof ReportIdRoute
   '/studio/new': typeof StudioNewRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/api/arti-insight': typeof ApiArtiInsightRoute
   '/api/arti-questions': typeof ApiArtiQuestionsRoute
   '/dashboard/$id': typeof DashboardIdRoute
+  '/experiment/$chapter': typeof ExperimentChapterRoute
   '/experiment/common-ground': typeof ExperimentCommonGroundRoute
   '/report/$id': typeof ReportIdRoute
   '/studio/new': typeof StudioNewRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/api/arti-insight'
     | '/api/arti-questions'
     | '/dashboard/$id'
+    | '/experiment/$chapter'
     | '/experiment/common-ground'
     | '/report/$id'
     | '/studio/new'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/api/arti-insight'
     | '/api/arti-questions'
     | '/dashboard/$id'
+    | '/experiment/$chapter'
     | '/experiment/common-ground'
     | '/report/$id'
     | '/studio/new'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/api/arti-insight'
     | '/api/arti-questions'
     | '/dashboard/$id'
+    | '/experiment/$chapter'
     | '/experiment/common-ground'
     | '/report/$id'
     | '/studio/new'
@@ -283,6 +295,7 @@ export interface RootRouteChildren {
   ApiArtiInsightRoute: typeof ApiArtiInsightRoute
   ApiArtiQuestionsRoute: typeof ApiArtiQuestionsRoute
   DashboardIdRoute: typeof DashboardIdRoute
+  ExperimentChapterRoute: typeof ExperimentChapterRoute
   ExperimentCommonGroundRoute: typeof ExperimentCommonGroundRoute
   ReportIdRoute: typeof ReportIdRoute
   StudioNewRoute: typeof StudioNewRoute
@@ -404,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperimentIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experiment/$chapter': {
+      id: '/experiment/$chapter'
+      path: '/experiment/$chapter'
+      fullPath: '/experiment/$chapter'
+      preLoaderRoute: typeof ExperimentChapterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/experiment/common-ground': {
       id: '/experiment/common-ground'
       path: '/experiment/common-ground'
@@ -451,6 +471,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiArtiInsightRoute: ApiArtiInsightRoute,
   ApiArtiQuestionsRoute: ApiArtiQuestionsRoute,
   DashboardIdRoute: DashboardIdRoute,
+  ExperimentChapterRoute: ExperimentChapterRoute,
   ExperimentCommonGroundRoute: ExperimentCommonGroundRoute,
   ReportIdRoute: ReportIdRoute,
   StudioNewRoute: StudioNewRoute,

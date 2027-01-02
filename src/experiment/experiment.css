@@ -960,3 +960,351 @@
     grid-template-columns: 320px minmax(0, 1fr);
   }
 }
+
+/* Chapters in the regional books: what is real, the empty chair, and sharing things out. */
+.ng-scene .lane {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 5;
+  stroke-dasharray: 34 26;
+}
+.ng-source {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.ng-source > .in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-block: 8px;
+}
+.ng-drawer {
+  margin: 0 0 0 auto;
+  width: min(560px, 100%);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-left: 3px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+}
+.ng-drawer::backdrop {
+  background: color-mix(in srgb, var(--night) 60%, transparent);
+}
+.ng-drawer > div,
+.ng-drawer section {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.ng-drawer > div {
+  gap: 32px;
+  padding: clamp(18px, 4vw, 32px);
+}
+.ng-drawer section + section {
+  border-top: var(--rule);
+  padding-top: 20px;
+}
+.ng-drawertop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ng .ng-chair {
+  align-self: start;
+  grid-template-columns: 72px minmax(0, 1fr);
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: clamp(16px, 1.8vw, 24px);
+}
+.ng-chair > div {
+  display: grid;
+  gap: 10px;
+}
+.ng-chair svg {
+  width: 72px;
+  fill: none;
+  stroke: var(--cm);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ng-split {
+  display: grid;
+  gap: 16px;
+}
+.ng-splitgrid {
+  display: grid;
+  gap: 20px 48px;
+}
+.ng-splitgrid > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.u0 {
+  --u: var(--chart-3);
+}
+.u1 {
+  --u: var(--chart-5);
+}
+.u2 {
+  --u: var(--chart-4);
+}
+.ng-shares {
+  display: grid;
+  gap: 8px;
+}
+.ng-shares li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px 46px;
+  gap: 8px;
+}
+.ng-shares label {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 1.5px solid var(--ctl);
+  border-left: 10px solid var(--u);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.ng-shares label:has(:checked) {
+  border-color: var(--ink);
+  border-left-color: var(--u);
+  background: var(--panel);
+}
+.ng-shares input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  accent-color: var(--cm);
+}
+.ng-shares small {
+  display: block;
+  font-weight: 400;
+}
+.ng-shares .b {
+  width: 46px;
+  min-height: 52px;
+  padding: 0;
+  font-size: 22px;
+}
+.ng-pieces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.ng-pieces button {
+  min-height: 56px;
+  border: 1.5px dashed var(--ctl);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  font: 700 22px/1 var(--slab);
+}
+.ng-pieces button[class] {
+  background: var(--u);
+  border: 1.5px solid var(--ink);
+  color: var(--night);
+}
+.ng-pieces.land {
+  gap: 3px;
+}
+.ng-pieces.land button {
+  min-height: 64px;
+  border-radius: 0;
+}
+.ng-pieces i {
+  grid-column: 1/-1;
+  font: var(--kick);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--chart-3) 45%, var(--bg));
+}
+.ng-next .b:not(.p) {
+  background: var(--bg);
+  color: var(--ink);
+}
+.ng-pieces.by4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ng-next .p,
+.ng-next .p:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.ng-scene .sign {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 6;
+}
+.ng-lines a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ng-drawer h4 {
+  font-weight: 700;
+}
+.ng-label {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  border: 1.5px solid var(--ctl);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 2px 12px 2px 9px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+.ng-label::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  background: var(--l);
+}
+.l-documented {
+  --l: var(--chart-4);
+}
+.l-calculated {
+  --l: var(--chart-3);
+}
+.l-simulated {
+  --l: var(--chart-5);
+}
+.l-contributed {
+  --l: var(--chart-2);
+}
+.ng-labels {
+  display: grid;
+  gap: 12px;
+}
+.ng-labels dd {
+  margin-top: 4px;
+}
+@media (min-width: 900px) {
+  .ng-splitgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A closer look: a day of parking, now and later, or one corner as four people see it. */
+.ng-closer,
+.ng-day {
+  display: grid;
+  gap: 16px;
+}
+.ng-day > label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.ng-day input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--cm);
+  cursor: pointer;
+}
+.ng-lotbar {
+  position: relative;
+  display: flex;
+  height: 56px;
+  border: 1.5px solid var(--ink);
+  background: var(--panel);
+}
+.ng-lotbar i {
+  background: var(--u);
+  border-right: 1.5px solid var(--ink);
+}
+.ng-lotbar b {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 5px;
+  margin-left: -2px;
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ng-lotbar i {
+    transition: width 0.25s;
+  }
+}
+.ng-daykey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.ng-daykey li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ng-daykey li::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--u);
+}
+.ng-daykey .cap::before {
+  width: 5px;
+  background: var(--ink);
+}
+.ng-beforeafter {
+  position: relative;
+  aspect-ratio: 2/1;
+  border: 1.5px solid var(--ink);
+  border-radius: calc(var(--radius) - 2px);
+  overflow: hidden;
+}
+.ng-beforeafter > div {
+  position: absolute;
+  inset: 0;
+}
+.ng-beforeafter > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  margin-left: -2px;
+  background: var(--ink);
+}
+.ng-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ng-eyes {
+  display: grid;
+  gap: 16px;
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: clamp(16px, 1.8vw, 24px);
+}
+.ng-eyes blockquote {
+  margin: 0;
+  font: 700 clamp(20px, 2vw, 26px) / 1.3 var(--slab);
+}
+.ng-beforeafter,
+.ng-beforeafter + label {
+  width: 100%;
+  max-width: 860px;
+}

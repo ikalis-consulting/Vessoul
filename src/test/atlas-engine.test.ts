@@ -292,12 +292,39 @@ describe("Results", () => {
     await open(atlas, null, "/results");
     expect(text("#main")).toContain("could not be loaded");
   });
-  it("counts Rank grid rankings separately from Decision room rankings", async () => {
+  it("counts the rankings on both kinds of decision separately", async () => {
     atlas.add("ranks", "grid-1", "p1", { list: "ME", who: "Ana", n: places(opts) });
     atlas.group(BOARD);
     await open(atlas, null, "/results");
-    expect(text(".sum")).toContain("Rank grid");
-    expect(text(".sum")).toContain("1");
+    expect(text(".sum")).toContain("0 on one decision · 1 on what comes first");
+  });
+  it("says in words that no group has shared a result, and offers the made-up one", async () => {
+    atlas.add("ranks", "grid-1", "p1", { list: "ME", who: "Ana", n: places(opts) });
+    atlas.group(BOARD);
+    await open(atlas, null, "/results");
+    expect(text(".sum")).toContain("None yet");
+    expect(text(".sum")).toContain("No group has shared a result.");
+    click('.sum [data-a="go"][data-v="demo"]');
+    expect(text("h1")).toContain("parking");
+  });
+  it("doesn’t say that no group has shared one when a board has", async () => {
+    atlas.add("ranks", "grid-1", "p1", { list: "ME", who: "Ana", n: places(opts) });
+    atlas.group(BOARD).shown = [round];
+    await open(atlas, null, "/results");
+    expect(text(".sum")).toContain("No decision here has a shared result.");
+  });
+});
+
+describe("Decisions in the menu", () => {
+  it("stays marked on both decision pages, which link to each other", async () => {
+    const current = () => text('.top nav [aria-current="page"]');
+    await open(atlas, null, "/decision-room");
+    expect(current()).toBe("Decisions");
+    expect(text('.dnav [aria-current="page"]')).toBe("Work on one decision");
+    click('.dnav [data-v="rank"]');
+    expect(current()).toBe("Decisions");
+    expect(text('.dnav [aria-current="page"]')).toBe("Pick what comes first");
+    expect(text("h1")).toContain("work on first");
   });
 });
 

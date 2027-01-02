@@ -2,13 +2,11 @@ import { useState } from "react";
 
 /** The same pages, in the same order, as the menu in src/atlas/shell.html. A test keeps the two alike. */
 export const PAGES = [
-  ["/", "Bookshelf"],
+  ["/experiment/common-ground", "Try it"],
+  ["/decision-room", "Decisions"],
   ["/map", "Map"],
-  ["/rank", "Rank"],
-  ["/decision-room", "Decision room"],
   ["/results", "Results"],
-  ["/experiment/common-ground", "Experiment"],
-  ["/studio", "Studio"],
+  ["/studio", "For organizers"],
 ] as const;
 const HERE = "/experiment/common-ground";
 

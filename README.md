@@ -59,8 +59,8 @@ Together they lead to a fourth: **what could we create that nobody originally pr
 | --- | --- |
 | **Living Bookshelf** | Open a place like a book and explore its questions |
 | **Map** | See local figures and pick a question |
-| **Quick Rank** | Put picture cards in your own order, one step at a time |
-| **Group Workspace** | See the whole group at once: the spreadsheet grid, the result and the tools |
+| **Rank on my own** | Put picture cards in your own order, one step at a time |
+| **See the whole group** | See the whole group at once: the spreadsheet grid, the result and the tools |
 | **Decision room** | See the group's order and say what you can live with |
 | **Ask Arti** | Get the method explained by an AI guide |
 | **Morphs** | Combine plans to meet more people's needs |

@@ -4,7 +4,7 @@ import { optionOrder } from "@/atlas/option-order";
 import { Acceptance, Discover, Group, Rank, Share, Story } from "./before";
 import { DisagreementMap, History, MorphStudio, Rerank, AcceptAgain } from "./after";
 import { SiteTop } from "./SiteTop";
-import { begin, finishedStep, STEPS, update, type Action, type State } from "./state";
+import { begin, finishedStep, SLUGS, STEPS, update, type Action, type State } from "./state";
 import type { Scenario } from "./story";
 
 // “The Option Nobody Chose”: one visitor, one made-up town, ten steps.
@@ -12,7 +12,7 @@ import type { Scenario } from "./story";
 // Answers stay in memory: AGENTS.md rules out browser storage, and nothing is sent.
 
 /** Step 1 has no name in the address. Anything else after the # is step 0, which doesn't exist. */
-const hashOf = (step: number) => (step > 1 ? STEPS[step - 1]!.toLowerCase() : "");
+const hashOf = (step: number) => (step > 1 ? SLUGS[step - 1]! : "");
 const stepOf = (hash: string) => (hash ? STEPS.findIndex((_, i) => hashOf(i + 1) === hash) + 1 : 1);
 
 export type StepProps = { s: Scenario; state: State; act: Dispatch<Action> };

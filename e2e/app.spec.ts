@@ -122,7 +122,7 @@ test("buttons pressed before the page has finished loading still work", async ({
     await route.continue();
   });
   await page.goto("/", { waitUntil: "commit" });
-  await page.getByRole("button", { name: "Try a 3-minute experiment" }).click();
+  await page.getByRole("button", { name: "Try a made-up example" }).click();
   await expect(page.locator("#demostep")).toHaveCount(0);
   await expect(page.locator("#demostep")).toBeVisible();
 });
@@ -230,7 +230,7 @@ test("the home page does not download the county data", async ({ page }) => {
   expect(asked.filter((u) => /geo\.json|county-/.test(u))).toEqual([]);
 });
 
-test("a visitor finishes the 3-minute challenge with only the keyboard", async ({ page }) => {
+test("a visitor finishes the made-up example with only the keyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#shelf")).toBeVisible();
   const press = async (selector: string) => {

@@ -2,6 +2,16 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-02: clearer names and sentences
+
+- The menu has five items: Try it, Decisions, Map, Results and For organizers. The logo opens the home page. Every address stays the same.
+- The two decision pages link to each other, as "Work on one decision" and "Pick what comes first".
+- "Quick Rank" is now "Rank on my own", "Group Workspace" is "See the whole group", and the last step is "Can you live with it?". The atlas pages say "option" instead of "plan".
+- The home page opens by saying what Vessoul is for. It no longer promises three minutes, because nobody has been timed.
+- The ranking pages say who can see a ranking before the result: organizers can, without the name. They used to say only that it was private.
+- Results says in words when no group has shared a result. Before, it showed a dash.
+- Questions, options, answers, ranking rules and permissions did not change.
+
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 
 - The menu has two new items: Experiment, which opens "The Option Nobody Chose", and Studio, which opens Decision Studio. With seven items, it folds behind a Menu button on tablets as well as phones, up to 1099 px wide.

@@ -292,12 +292,12 @@ for (const width of [360, 1100, 1440])
     await page.getByRole("link", { name: /The option nobody chose/ }).click();
     await expect(page).toHaveURL(/common-ground$/);
     await menu();
-    await expect(link("Experiment")).toHaveAttribute("aria-current", "page");
+    await expect(link("Try it")).toHaveAttribute("aria-current", "page");
     expect(await wide()).toBeLessThanOrEqual(0);
     await link("Map").click();
     await expect(page).toHaveURL(/\/map/);
     await menu();
     expect(await wide()).toBeLessThanOrEqual(0);
-    await link("Experiment").click();
+    await link("Try it").click();
     await expect(page).toHaveURL(/common-ground$/);
   });

@@ -40,5 +40,7 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2027-01-01 | The Studio uses forest green, ivory and amber, set in one block of its stylesheet | The owner asked for it on these pages. Deleting the block brings back the site's theme. | The Cyberpunk theme (`DES-01`) |
 | 2027-01-01 | The report becomes a PDF through the browser's print window | It needs no new package, and the page and the PDF can't differ | `@react-pdf/renderer`, which needs a second copy of the layout |
 | 2027-01-01 | React Flow and ELK draw the disagreement map, loaded only when someone opens it | The layout engine is 1.6 MB before compression. A list with the same content sits beside the map (`A11Y-02`). | Loading it with the page |
+| 2027-01-02 | The problem statement uses the OECD's 2026 results, not the 2024 ones in the owner's draft | The newer survey asks the same questions: 31%, 40% and 43% | 30%, 39% and 44%, which describe 2023 |
+| 2027-01-02 | Research docs live in `docs/research` and `docs/evidence`. Experiments stay in `LAB.md`, and there is no results page yet. | Each fact has one place, and an empty results page could look like a finished pilot | A separate file for each experiment, and a blank `pilot-results.md` |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

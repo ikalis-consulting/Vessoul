@@ -64,7 +64,7 @@ The pull request form asks for the `WORK-05` report. A good one looks like this:
 
 ## Writing docs
 
-- **Put each fact in one place** and link to it. Rules go in `RULES.md`, reasons in `METHOD.md`, and code status in `CONFORMANCE.md`.
+- **Put each fact in one place** and link to it. Rules go in `RULES.md`, reasons in `METHOD.md`, code status in `CONFORMANCE.md`, and outside facts in [`evidence/sources.md`](docs/evidence/sources.md).
 - **Give a new rule the next number.** Never reuse or renumber an old one.
 - **Label what isn't certain.** Use verified, reported, proposed or hypothesis.
 - **Write for a reader of about 13.** Lead with the answer, and keep sentences short.

@@ -224,7 +224,7 @@ function Together({ s, set, next, reread }: P & { reread: () => void }) {
     ],
     [w, H, end, narrow, s.token],
   );
-  const { nodes: live, onNodesChange } = useGlide(nodes);
+  const { nodes: live, onNodesChange } = useGlide(nodes, w);
   const edges = [
     ...CLUES.slice(0, n).flatMap((c, k) =>
       c.threads.map(([a, b, tag]) =>

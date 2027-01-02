@@ -55,7 +55,7 @@ export function useWidth<T extends HTMLElement>() {
 type XY = { x: number; y: number };
 export const sized = (m: Node["measured"]) => (m ? { measured: m } : {});
 /** Nodes slide from where they are to where they belong, in 0.36 s, only when the target changes. */
-export function useGlide(target: Node[]) {
+export function useGlide(target: Node[], width: number) {
   const pos = useRef<Record<string, XY>>({});
   const measured = useRef<Record<string, { width?: number; height?: number }>>({});
   const [, tick] = useState(0);
@@ -68,6 +68,8 @@ export function useGlide(target: Node[]) {
   const run = useRef<{ stop: () => void } | null>(null);
   const settle = useCallback(() => {
     run.current?.stop();
+    // Places worked out before the map has a width mean nothing. Keeping them made every map slide in from the left.
+    if (!width) return;
     const from = { ...pos.current };
     const goals = latest.current;
     const place = (t: number) => {
@@ -87,7 +89,7 @@ export function useGlide(target: Node[]) {
     );
     if (still() || !moves) return place(1);
     run.current = tween(0, 1, 360, (t) => place(1 - (1 - t) ** 3));
-  }, [redraw]);
+  }, [redraw, width]);
   useLayoutEffect(() => {
     settle();
   }, [key, settle]);

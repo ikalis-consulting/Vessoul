@@ -74,12 +74,12 @@ None of these needs an account.
 | **[The Option Nobody Chose](https://ikalis.site/experiment/common-ground)** | Play one made-up decision from start to finish, and build a plan of your own |
 | **[The map](https://ikalis.site/map)** | Find local figures and questions for your county, in five places |
 | **[Garage prices in Biddeford](https://ikalis.site/garage)** | Work on a real decision with three or more people around one phone or computer |
-| **[Decision Studio](https://ikalis.site/studio)** | See the organizer's side: write a decision, add test answers and read the report |
+| **[Decision Studio](https://ikalis.site/studio)** | See the organizer's side: start from a ready-made question, add test answers and read the report |
 
 The home page is a shelf of books, one for each place. Inside the five regional books are 19 [chapters](docs/CHAPTERS.md). Each one takes a real local question and sets it in a made-up town. The **Living Atlas**, a made-up story about an old pier, is linked below the home page's video.
 
 <p align="center">
-<a href="https://ikalis.site/decision-room"><img src="docs/images/quick-rank.jpg" width="560" alt="Ranking on your own, step 2: three picture cards about sharing a waterfront. Each says what the option does, who it helps and what it costs. Two have a place, and the third is still waiting for one."></a><br>
+<a href="https://ikalis.site/decision-room"><img src="docs/images/quick-rank.jpg" width="560" alt="Ranking on your own, step 1: three picture cards about sharing a waterfront. Each says what the option does, who it helps and what it costs. Two have a place, and the third is still waiting for one."></a><br>
 <em>Ranking in a decision room. Drag the cards, tap them, or use the keyboard.</em>
 </p>
 

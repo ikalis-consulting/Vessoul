@@ -1,4 +1,4 @@
-// Quick Rank: one person, one ranking, five steps. It works on a Decision room question, on a Rank board and on a made-up
+// Quick Rank: one person, one ranking, four steps. It works on a Decision room question, on a Rank board and on a made-up
 // question for guests. The Group Workspace beside it is the page that was here before, unchanged.
 // Nothing typed here leaves the page until the person saves, and none of it goes into browser storage.
 import { boardPicture, optionWords } from "./option-words";
@@ -11,12 +11,14 @@ import { groupOrder } from "./ranking.js";
 import { DEMO } from "./demo-data";
 import { SEAT, play } from "./demo-play";
 
-const STEPS = ["Understand", "Rank", "Explain", "Group order", "Can you live with it?"];
-const READ = 0,
-  RANK = 1,
+const STEPS = ["Rank", "Explain", "Group order", "Can you live with it?"];
+const RANK = 1,
   WHY = 2,
   SEE = 3,
   AGAIN = 4;
+/** Said where it matters: beside the cards, and where a ranking is saved. */
+const PRIVATE =
+  "The group can’t see your ranking until an organizer shows the result. Organizers can see it sooner, without your name.";
 const QUESTIONS = [
   ["why", "Why did you put this first?"],
   ["worry", "What concerns you about your last choice?"],
@@ -131,7 +133,7 @@ export function createQuick(d) {
   const state = (sub) => {
     const all = (S().qks ??= {});
     const st = (all[sub.key] ??= {
-      step: READ,
+      step: RANK,
       slots: emptySlots(sub.opts),
       past: [],
       more: {},
@@ -184,9 +186,9 @@ export function createQuick(d) {
 
   const nav = (sub, st) =>
     `<nav class="qsteps" aria-label="Steps"><ol>${STEPS.map((t, i) => {
-      const at = i === st.step;
-      return `<li><button data-a="qkgo" data-v="${i}" ${at ? 'aria-current="step"' : ""} ${may(sub, st, i) ? "" : "disabled"}><b>0${i + 1}</b> <span>${t}</span></button></li>`;
-    }).join("")}</ol><p class="qstage">Step ${st.step + 1} of ${STEPS.length} · ${STEPS[st.step]}<span>${st.step < SEE ? "The group can’t see your ranking until an organizer shows the result. Organizers can see it sooner, without your name." : "The group’s order shows what people prefer. Whether they can live with it is a separate question."}</span></p></nav>`;
+      const n = i + 1;
+      return `<li><button data-a="qkgo" data-v="${n}" ${n === st.step ? 'aria-current="step"' : ""} ${may(sub, st, n) ? "" : "disabled"}><b>0${n}</b> <span>${t}</span></button></li>`;
+    }).join("")}</ol><p class="qstage">Step ${st.step} of ${STEPS.length} · ${STEPS[st.step - 1]}</p>${st.step === RANK ? "" : `<p class="soft qwho">${st.step < SEE ? PRIVATE : "The group’s order shows what people prefer. Whether they can live with it is a separate question."}</p>`}</nav>`;
   const next = (step, text) =>
     `<button class="b p" data-a="qkgo" data-v="${step}">${text}</button>`;
   const head = (t, p) =>
@@ -200,36 +202,40 @@ export function createQuick(d) {
       ? ""
       : `<div class="qjoin"><p><strong>Join or sign in to save your ranking.</strong> You can also try this without saving. An order that isn’t saved is gone when the page reloads.</p><button class="b" data-a="joinsave">Join to save</button></div>`;
 
-  /* ---------- the five steps ---------- */
+  /* ---------- the four steps ---------- */
 
-  const read = (sub, st) =>
-    `${head("Read the options", sub.demo ? "A made-up town has too few parking spaces in the evening. Each option helps somebody and costs somebody something." : sub.kind === "rank" ? "Each one is a real decision. Your ranking says which should be worked on first." : "Each one helps somebody and costs somebody something.")}
-    ${renderToStaticMarkup(RankingOptions({
-      options: sub.opts,
-      order: shownOrder(sub, { slots: emptySlots(sub.opts) }),
-      mode: "read",
-      more: st.more,
-      demo: sub.demo,
-    }))}
-    <div class="row qgo">${next(RANK, isDone(st.slots) ? "See my order" : "Start ranking")}${sub.demo || open(sub) ? "" : '<button class="b" data-a="qkdemo">Try a made-up example</button>'}${!sub.demo && open(sub) ? '<button class="b" data-a="qkgo" data-v="3">See the group result</button>' : ""}</div>
-    ${guestNote(sub)}`;
-
+  const TURN = ["second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
   const rank = (sub, st) => {
     const n = st.slots.length,
       done = st.slots.filter((x) => x !== null).length,
-      why = stop(sub);
-    return `${head(done === n ? "That’s your order" : "Put the options in your order", "Drag a card, tap its circle, or use the arrows. Number 1 is your favorite.")}
+      all = done === n,
+      why = stop(sub),
+      shown = !sub.demo && open(sub);
+    return `${head(
+      all ? "That’s your order" : done ? `Now tap your ${TURN[done - 1] || "next"} choice` : "Tap your favorite first",
+      all
+        ? "Want to change it? Drag a card, or use the arrows."
+        : done
+          ? "Tap a card again to take it back."
+          : sub.demo
+            ? "A made-up town has too few parking spaces in the evening. Each plan helps somebody and costs somebody something."
+            : sub.kind === "rank"
+              ? "Each one is a real decision. Your order says which should be worked on first."
+              : "Each one helps somebody and costs somebody something.",
+    )}
     ${why ? `<p class="note" style="margin-top:12px">${why}${sub.entry ? "" : " You can still try an order of your own. It won’t be saved."}</p>` : ""}
     ${renderToStaticMarkup(RankingOptions({
       options: sub.opts,
       order: shownOrder(sub, st),
-      mode: "rank",
       more: st.more,
       demo: sub.demo,
       slots: st.slots,
     }))}
-    <div class="row qgo"><button class="b p" data-a="qkgo" data-v="2" ${done === n ? "" : "disabled"}>Next: say why</button><button class="b" data-a="qkundo" ${st.past.length ? "" : "disabled"}>Undo</button><small class="soft">${done === n ? "Every option has a place." : `${done} of ${n} have a place.`}</small></div>
-    <p class="soft qkeys">With a keyboard: on a card, press an arrow key to move it, a number to place it, or Ctrl and Z to undo.</p>`;
+    <div class="row qgo qbar"><button class="b p" data-a="qkgo" data-v="2" ${all ? "" : "disabled"}>Next: say why</button><button class="b" data-a="qkundo" ${st.past.length ? "" : "disabled"}>Undo</button><small class="soft">${all ? "Every option has a place." : `${done} of ${n} have a place.`}</small>${shown ? '<button class="lnk" data-a="qkgo" data-v="3">See the group result</button>' : ""}</div>
+    ${sub.demo || why ? "" : `<p class="soft qwho">${PRIVATE}</p>`}
+    <p class="soft qkeys">With a keyboard: on a card, press an arrow key to move it, a number to place it, or Ctrl and Z to undo.</p>
+    ${guestNote(sub)}
+    ${sub.demo || shown ? "" : '<p class="qtry">New to this? <button class="lnk" data-a="qkdemo">Try a made-up example</button></p>'}`;
   };
 
   const explain = (sub, st) => {
@@ -452,7 +458,7 @@ export function createQuick(d) {
 
   /* ---------- the page ---------- */
 
-  const DRAW = [read, rank, explain, see, again];
+  const DRAW = { [RANK]: rank, [WHY]: explain, [SEE]: see, [AGAIN]: again };
   const mode = () => {
     const m = S().mode;
     if (m) return m;

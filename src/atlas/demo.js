@@ -3,20 +3,32 @@
 import { DEMO } from "./demo-data";
 import { IDS, SEAT, common, everyRanking, play, surprise, without } from "./demo-play";
 import { optionOrder } from "./option-order";
+import { optionWords, picture } from "./option-words";
 
 const STEPS = [
-  "The disagreement",
-  "Rank on your own",
+  "Rank the plans",
   "The group’s order",
   "Can you live with it?",
   "Common ground",
   "Write a new option",
   "Ask again",
 ];
-const CHOOSE = 1,
-  ORDER = 2,
-  LIVE = 3,
+const CHOOSE = 0,
+  ORDER = 1,
+  LIVE = 2,
   LAST = STEPS.length - 1;
+/** Who the visitor is here, before anything is asked of them. */
+const STORY =
+  '<p class="dmstory"><strong>You’re about to move into a new home downtown.</strong> There are too few parking spaces in the evening. Five people will choose a fix, and you’re one of them.</p>';
+/** What the button says about the step it opens. */
+const NEXT = [
+  "",
+  "see the group’s order",
+  "can you live with it?",
+  "find common ground",
+  "write a new option",
+  "ask everyone again",
+];
 const blank = () => ({
   step: 0,
   pick: [],
@@ -30,7 +42,7 @@ const blank = () => ({
 });
 
 export function createDemo({ d, S, lists, mfields, KINDS }) {
-  const { esc, plural } = d;
+  const { esc } = d;
   const label = Object.fromEntries(DEMO.options.map((o) => [o.id, o.l]));
   const short = Object.fromEntries(DEMO.options.map((o) => [o.id, o.s]));
   const byId = Object.fromEntries(DEMO.options.map((o) => [o.id, o]));
@@ -50,34 +62,23 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
   const table = (m) =>
     `<ul class="seats" aria-label="People at the table">${DEMO.people
       .map((p) => {
-        const you = p.id === SEAT,
-          watching = m.sealed === "watch";
-        const text = !you
-          ? m.sealed
-            ? "Ranking open"
-            : "Ranking sealed"
-          : m.sealed === "mine"
-            ? "Your ranking is in"
-            : watching
-              ? "Ranking open"
-              : "Empty. Yours to take";
-        return `<li class="${you && !watching ? "mine" : ""}${m.sealed ? " openseat" : ""}"><strong>${esc(you && !watching ? "You" : p.who)}</strong><span>${esc(p.role)}</span><small>${text}</small></li>`;
+        const you = p.id === SEAT;
+        return `<li class="${you ? "mine" : ""}"><strong>${esc(you ? "You" : p.who)}</strong><span>${esc(p.role)}</span><small>${you ? `${m.pick.length} of ${IDS.length} ranked` : "Ranking sealed"}</small></li>`;
+      })
+      .join("")}</ul>`;
+  /* After the reveal: what each person wanted most, and whether it leads. */
+  const wanted = (r, watching) =>
+    `<h3 style="margin-top:26px">Who got their first choice?</h3><ul class="seats">${r.rows
+      .map((p) => {
+        const got = p.order[0] === r.leader,
+          you = p.id === SEAT && !watching;
+        return `<li class="openseat${you ? " mine" : ""}${got ? " got" : ""}"><strong>${esc(you ? "You" : p.who)}</strong><span>${esc(p.role)}</span><small>Wanted “${esc(short[p.order[0]])}”</small><b>${got ? "✓ Got it" : "Didn’t get it"}</b></li>`;
       })
       .join("")}</ul>`;
 
   const optionFacts = (o) =>
     `<dl><dt>Helps</dt><dd>${esc(o.h)}</dd><dt>Costs</dt><dd>${esc(o.c)}</dd></dl>`;
-
-  const disagreement = (m) =>
-    `<p>A downtown has too few parking spaces in the evening. There are three options, and each one costs somebody something.</p>
-    <div class="ops" style="margin-top:16px">${optionOrder("demo", IDS)
-      .map(
-        (id) =>
-          `<div class="op still"><strong style="grid-column:1/-1">${esc(label[id])}</strong>${optionFacts(byId[id])}</div>`,
-      )
-      .join("")}</div>
-    <h3 style="margin-top:24px">Five chairs, one empty</h3>
-    <p style="margin-top:6px">Four people have ranked the options. The future tenant’s chair is empty. Picture yourself moving into one of the new homes, then take it.</p>${table(m)}`;
+  const spoken = ["first", "second", "third"];
 
   const choose = (m) => {
     if (m.sealed)
@@ -91,15 +92,16 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       <div class="row" style="margin-top:18px"><button class="b" data-a="dmredo">Rank again from the start</button></div>`;
     const n = m.pick.length,
       left = IDS.length - n;
-    return `<h3>${n === 0 ? "Tap your first choice" : left ? `Now your ${["", "second", "third"][n]} choice` : "That’s your order"}</h3>
-      <p class="soft" style="margin-top:6px">Tap an option again to take it back. The other four rankings stay sealed until yours is in, so nobody sways you.</p>
+    return `<p class="soft">${n ? "Changed your mind? Tap a card again to take it back." : "Each plan helps somebody and costs somebody something."}</p>
       <div class="ops">${optionOrder("demo", IDS)
         .map((id) => {
           const i = m.pick.indexOf(id);
-          return `<button class="op" data-a="dmpick" data-v="${id}" aria-pressed="${i >= 0}"><b aria-hidden="true">${i >= 0 ? i + 1 : ""}</b><strong>${esc(label[id])}<span class="sronly">${i >= 0 ? `, ranked ${i + 1}` : ", not ranked"}.</span></strong>${optionFacts(byId[id])}</button>`;
+          return `<button class="op pic" data-a="dmpick" data-v="${id}" aria-pressed="${i >= 0}"><span class="oart">${picture(optionWords("", id).p)}</span><b aria-hidden="true">${i >= 0 ? i + 1 : ""}</b><strong>${esc(label[id])}<span class="sronly">${i >= 0 ? `, ranked ${i + 1}` : ", not ranked"}.</span></strong>${optionFacts(byId[id])}</button>`;
         })
-        .join("")}</div>${table(m)}
-      <div class="row" style="margin-top:18px"><button class="b p" data-a="dmseal" data-v="mine" ${left ? "disabled" : ""}>Add my ranking</button><button class="b" data-a="dmseal" data-v="watch">Just watch instead</button>${left ? `<small class="soft">${plural(left, "option")} left to rank</small>` : ""}</div>`;
+        .join("")}</div>
+      <div class="row qbar"><button class="b p" data-a="dmseal" data-v="mine" ${left ? "disabled" : ""}>See what the group chose</button><small class="soft">${left ? `${n} of ${IDS.length} ranked` : "Your order is ready."}</small></div>
+      <p class="qtry">Rather not rank? <button class="lnk" data-a="dmseal" data-v="watch">Just show me the result</button></p>
+      <h3 style="margin-top:26px">At the table with you</h3><p class="soft" style="margin-top:4px">The other four have ranked already. Their orders stay sealed until yours is in, so nobody sways you.</p>${table(m)}`;
   };
 
   const bars = (G, fresh) =>
@@ -113,8 +115,10 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       can = IDS.filter((id) => all.some((x) => x.leader === id)),
       never = IDS.filter((id) => !can.includes(id));
     const mine = m.pick.join(">");
-    return `<p>The app works out one order from all five rankings. Everyone counts equally, and the lowest average place leads.</p>${bars(r.group, Date.now() - m.at < 400)}
-      ${tied.length > 1 ? `<div class="turn"><h3>${r.mine ? "You broke a tie" : "The fifth chair broke a tie"}</h3><p>Before the fifth ranking, ${tied.map((g) => `“${esc(short[g.id])}”`).join(" and ")} were level at ${tied[0].avg.toFixed(2).replace(/0$/, "")}. ${r.mine ? "Your ranking" : "Person 5’s ranking"} put “${esc(short[r.leader])}” in front.</p></div>` : ""}
+    return `${tied.length > 1 ? `<div class="turn"><h3>${r.mine ? "You broke a tie" : "The fifth chair broke a tie"}</h3><p>Before the fifth ranking, ${tied.map((g) => `“${esc(short[g.id])}”`).join(" and ")} were level. ${r.mine ? "Your ranking" : "Person 5’s ranking"} put “${esc(short[r.leader])}” in front.</p></div>` : ""}
+      ${bars(r.group, Date.now() - m.at < 400)}
+      <p class="soft" style="margin-top:12px">All five rankings count equally. The lowest average place leads.</p>
+      ${wanted(r, !r.mine)}
       <details class="six"><summary>See all six ways this chair could have ranked</summary>
       <div class="tw"><table><caption class="sronly">Every possible ranking for the fifth chair and the option that would lead</caption><thead><tr><th scope="col">Ranking, best first</th><th scope="col">Leads the group order</th></tr></thead><tbody>${all.map((x) => `<tr${r.mine && x.order.join(">") === mine ? ' class="me"' : ""}><td>${x.order.map((id) => esc(short[id])).join(" › ")}${r.mine && x.order.join(">") === mine ? ' <span class="tag">Yours</span>' : ""}</td><td>${esc(short[x.leader])}</td></tr>`).join("")}</tbody></table></div>
       ${never.length ? `<p class="soft" style="margin-top:10px">${never.map((id) => `“${esc(short[id])}”`).join(" and ")} cannot lead here, whatever this chair says.</p>` : ""}</details>
@@ -174,16 +178,18 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       <div class="rounds"><section aria-labelledby="dr1"><h3 id="dr1">Round 1, kept as it was</h3><dl><dt>Options</dt><dd>${IDS.length}</dd><dt>In front</dt><dd>${esc(label[r.leader])}</dd><dt>Can live with it</dt><dd>${c.yes + c.but} of ${c.total}${c.but ? `, ${c.but} with a concern` : ""}</dd><dt>Cannot</dt><dd>${c.no}</dd><dt>Not answered</dt><dd>${c.unanswered}</dd></dl></section>
       <section aria-labelledby="dr2"><h3 id="dr2">Round 2, ${x ? "just opened" : "not opened"}</h3>${x ? `<dl><dt>Options</dt><dd>${IDS.length + 1}</dd><dt>New option</dt><dd><strong>${esc(x.title)}</strong><br>${esc(text)}${edited ? '<br><span class="tag">Edited by you</span>' : ""}</dd><dt>In front</dt><dd>Nobody has ranked yet</dd><dt>Can live with it</dt><dd>0 of ${c.total} asked so far</dd></dl>` : `<p>Go back one step to choose an option.</p>`}</section></div>
       <p class="note" style="margin-top:18px">The example stops here on purpose. These people are made up, so any ending would be too. With a real group, this is where you find out.</p>
-      <div class="row" style="margin-top:18px"><button class="b p" data-a="go" data-v="shelf">Pick a real question</button><button class="b" data-a="dmredo">Play again with another ranking</button></div>`;
+      <div class="row" style="margin-top:18px"><button class="b p" data-a="open" data-v="me-1">Now try a real question</button><button class="b" data-a="go" data-v="shelf">See every question</button><button class="b" data-a="dmredo">Play again with another ranking</button></div>`;
   };
 
   const view = () => {
     const m = dm(),
       n = Math.min(LAST, Math.max(0, m.step)),
       locked = (i) => i >= ORDER && !m.sealed;
-    const body = [disagreement, choose, order, liveWith, ground, change, again][n](m);
-    const next = n === 0 ? "Take the empty chair" : "Next";
-    return `<section class="open"><div class="in demo U"><p class="note exn" role="note">Made-up example. These people and answers are made up, and nothing here is saved or counted in Results.</p><h1 style="margin-top:18px">${esc(DEMO.q)}</h1><p class="soft" style="margin-top:6px">${esc(DEMO.place)}</p><ol class="steps" aria-label="Steps in this example">${STEPS.map((t, i) => `<li><button data-a="dm" data-v="${i}" ${i === n ? 'aria-current="step"' : ""} ${locked(i) ? "disabled" : ""}><span>${i + 1}.</span> <span class="stt">${t}</span></button></li>`).join("")}</ol><section class="box" id="demostep" tabindex="-1" aria-labelledby="dsh"><h2 id="dsh">${n + 1}. ${STEPS[n]}</h2><div style="margin-top:12px">${body}</div></section><div class="row dmnav"><button class="b" data-a="dm" data-v="${n - 1}" ${n ? "" : "disabled"}>Back</button><span class="soft">Step ${n + 1} of ${STEPS.length}</span>${n < LAST ? `<button class="b${(n === CHOOSE && !m.sealed) || (n === LIVE && !m.live && m.sealed === "mine") ? "" : " p"}" data-a="dm" data-v="${n + 1}" ${locked(n + 1) ? "disabled" : ""}>${next}</button>` : "<span></span>"}</div></div></section>`;
+    const body = [choose, order, liveWith, ground, change, again][n](m);
+    // While the visitor ranks, the button under the cards is the only way on, so there is one main action (DES-05).
+    const ranking = n === CHOOSE && !m.sealed;
+    const nav = `<div class="row dmnav"><button class="b" data-a="dm" data-v="${n - 1}" ${n ? "" : "disabled"}>Back</button><span class="soft">Step ${n + 1} of ${STEPS.length}</span>${n < LAST ? `<button class="b${n === LIVE && !m.live && m.sealed === "mine" ? "" : " p"}" data-a="dm" data-v="${n + 1}">Next: ${NEXT[n + 1]}</button>` : "<span></span>"}</div>`;
+    return `<section class="open"><div class="in demo U"><p class="exb" role="note">Made-up example. The people aren’t real, and nothing here is saved.</p><h1>${esc(DEMO.q)}</h1><ol class="steps" aria-label="Steps in this example">${STEPS.map((t, i) => `<li><button data-a="dm" data-v="${i}" ${i === n ? 'aria-current="step"' : ""} ${locked(i) ? "disabled" : ""}><span>${i + 1}.</span> <span class="stt">${t}</span></button></li>`).join("")}</ol><section class="box" id="demostep" tabindex="-1" aria-labelledby="dsh">${ranking ? STORY : ""}<h2 id="dsh">${ranking ? (m.pick.length < IDS.length ? `Tap your ${spoken[m.pick.length]} choice` : "That’s your order") : `${n + 1}. ${STEPS[n]}`}</h2><div style="margin-top:${ranking ? 4 : 12}px">${body}</div></section>${ranking ? "" : nav}</div></section>`;
   };
 
   const show = (step) => {
@@ -206,7 +212,11 @@ export function createDemo({ d, S, lists, mfields, KINDS }) {
       if (i >= 0) m.pick.splice(i, 1);
       else m.pick.push(v);
       d.render();
-      d.say(i >= 0 ? "Taken back." : `Ranked ${m.pick.length} of ${IDS.length}.`);
+      // Spoken, not shown: the card and the heading already say it, and a pop-up would cover the button.
+      const live = document.getElementById("hlive");
+      if (live)
+        live.textContent =
+          i >= 0 ? "Taken back." : `${short[v]} is number ${m.pick.length} of ${IDS.length}.`;
     },
     dmseal(v) {
       const m = dm();

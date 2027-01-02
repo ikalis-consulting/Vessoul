@@ -28,6 +28,7 @@ import {
   openRound,
   UNREADABLE,
 } from "@/studio/source";
+import { STARTERS, startFrom } from "@/studio/starters";
 import { blankDecision, type Decision } from "@/studio/types";
 
 const NOW = "2027-01-01T12:00:00.000Z";
@@ -167,6 +168,22 @@ describe("what can be shown", () => {
     const order = await rankingAdapter.groupOrder({ options: ["a", "b"], ballots: [] });
     expect(order.status).toBe("unavailable");
   });
+});
+
+describe("the ready-made starting points", () => {
+  it("fill in everything about the choices, evenly, and nothing about who is asking (CON-01)", () => {
+    for (const s of STARTERS) {
+      const d = startFrom(s.id, "d-1", NOW);
+      expect(stepProblems(d)[1]).toEqual({});
+      expect([d.organization, d.owner, d.authority, d.expected]).toEqual(["", "", "", null]);
+      for (const key of ["does", "helps", "costs"] as const) {
+        const sizes = d.alternatives.map((a) => a[key].length);
+        expect(Math.max(...sizes) - Math.min(...sizes), `${s.id} ${key}`).toBeLessThanOrEqual(15);
+      }
+    }
+  });
+  it("leave a decision blank when the name isn't known", () =>
+    expect(startFrom("nope", "d-1", NOW)).toEqual(blankDecision("d-1", NOW)));
 });
 
 describe("a decision made in this browser", () => {

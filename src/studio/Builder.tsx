@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Check, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { stepProblems, type Problems } from "./checks";
 import { ParticipantDialog } from "./Participant";
 import { Failed, Loading, Missing, Shell } from "./Shell";
 import { newId, openRound, studio } from "./source";
-import { blankDecision, lines, type Alternative, type Decision } from "./types";
+import { STARTERS, startFrom } from "./starters";
+import { lines, type Alternative, type Decision } from "./types";
 
 const STEPS = ["Context", "Alternatives", "People", "Review"] as const;
 const HEADINGS = [
@@ -16,18 +17,22 @@ const HEADINGS = [
   "Review and open",
 ] as const;
 
-/** `/studio/new` starts a blank decision, and `/studio/new?draft=…` goes on with a saved one. */
-export function BuilderPage({ draft }: { draft: string | undefined }) {
+/** `/studio/new` starts a blank decision, `?start=…` fills one in, and `?draft=…` goes on with a saved one. */
+export function BuilderPage(props: { draft: string | undefined; start: string | undefined }) {
+  const { draft, start } = props;
   // A new decision gets its address once it is saved. The page must not start over when that happens.
   const own = useRef<string | null>(null);
   const started = useRef<Decision | null>(null);
   const before = useRef(draft);
+  const from = useRef(start);
   // "Create a decision" chosen while one is open means a new one.
-  if (before.current !== undefined && draft === undefined) {
+  // So does choosing another starting point.
+  if (draft === undefined && (before.current !== undefined || from.current !== start)) {
     own.current = null;
     started.current = null;
   }
   before.current = draft;
+  if (draft === undefined) from.current = start;
   const isOwn = draft === undefined || draft === own.current;
   const saved = useQuery({
     // Not "one": the dashboard keeps a decision with its answers under that name, and would be handed this one.
@@ -41,7 +46,7 @@ export function BuilderPage({ draft }: { draft: string | undefined }) {
   useEffect(() => setReady(true), []);
   let body: ReactNode = <Loading />;
   if (isOwn && ready) {
-    started.current ??= blankDecision(newId(), new Date().toISOString());
+    started.current ??= startFrom(start, newId(), new Date().toISOString());
     own.current = started.current.id;
     body = <Builder key={own.current} start={started.current} />;
   } else if (saved.error)
@@ -208,8 +213,13 @@ function Builder({ start }: { start: Decision }) {
           {count === 1 ? "1 thing needs" : `${count} things need`} an answer before the next step.
         </p>
       )}
-      {step === 0 && <ContextStep {...part} />}
-      {step === 1 && <AlternativesStep {...part} />}
+      {step === 0 && !d.title && !d.question && <Starters />}
+      {step < 2 && (
+        <div className="st-write">
+          {step === 0 ? <ContextStep {...part} /> : <AlternativesStep {...part} />}
+          <LivePreview d={d} />
+        </div>
+      )}
       {step === 2 && <ParticipationStep {...part} />}
       {step === 3 && <ReviewStep d={d} problems={problems} onGo={go} />}
       <div className="st-act">
@@ -246,6 +256,51 @@ function Builder({ start }: { start: Decision }) {
       </div>
       {preview && <ParticipantDialog d={d} onClose={() => setPreview(false)} />}
     </>
+  );
+}
+
+/** A way in for someone who doesn't want to face an empty form. */
+function Starters() {
+  return (
+    <div className="st-starters">
+      <p>
+        <b>Not sure how to begin?</b> Start from one of these, then change any of the words.
+      </p>
+      <div className="row">
+        {STARTERS.map((s) => (
+          <Link key={s.id} className="b" to="/studio/new" search={{ start: s.id }}>
+            {s.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** What people will see, drawn again with every letter typed. */
+function LivePreview({ d }: { d: Decision }) {
+  return (
+    <section className="st-live" aria-labelledby="live-h">
+      <h2 id="live-h">What people will see</h2>
+      <div className="st-card">
+        <p className="q">{d.question.trim() || "Your question goes here"}</p>
+        {d.background.trim() && <p className="st-sub">{d.background}</p>}
+        <ul>
+          {d.alternatives.slice(0, 3).map((a) => (
+            <li key={a.id}>
+              <b aria-hidden="true">{a.letter}</b>
+              <div>
+                <p className="n">{a.name.trim() || `Alternative ${a.letter}`}</p>
+                {a.does.trim() && <p>{a.does}</p>}
+                {a.helps.trim() && <p className="st-sub">Helps: {a.helps}</p>}
+                {a.costs.trim() && <p className="st-sub">Costs: {a.costs}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="st-sub">Each person gets the three in a random order.</p>
+    </section>
   );
 }
 
@@ -295,6 +350,9 @@ function Field(props: {
 }
 
 function ContextStep({ d, edit, problems }: Part) {
+  const extras = !!(d.area || d.background || d.documents.length);
+  const [more, setMore] = useState(extras);
+  const stuck = Object.keys(problems).some((k) => k.startsWith("documents"));
   const doc = (i: number, change: Partial<Decision["documents"][number]>) =>
     edit({ documents: d.documents.map((x, j) => (j === i ? { ...x, ...change } : x)) });
   return (
@@ -325,13 +383,6 @@ function ContextStep({ d, edit, problems }: Part) {
         problems={problems}
       />
       <Field
-        id="area"
-        label="Town, city or county (optional)"
-        value={d.area}
-        onChange={(area) => edit({ area })}
-        problems={problems}
-      />
-      <Field
         id="owner"
         label="Who has the final say?"
         hint="A role is enough, such as “Planning director”."
@@ -346,53 +397,70 @@ function ContextStep({ d, edit, problems }: Part) {
         value={d.authority}
         onChange={(authority) => edit({ authority })}
         problems={problems}
-      />
-      <Field
-        id="background"
-        label="Background (optional)"
-        hint="What someone needs to know first. Leave out your own view."
-        value={d.background}
-        onChange={(background) => edit({ background })}
-        problems={problems}
-        long
         wide
       />
-      <fieldset className="w">
-        <legend>Supporting documents (optional)</legend>
-        {d.documents.map((x, i) => (
-          <div className="st-doc" key={i}>
-            <Field
-              id={`documents.${i}.title`}
-              label="Name"
-              value={x.title}
-              onChange={(title) => doc(i, { title })}
-              problems={problems}
-            />
-            <Field
-              id={`documents.${i}.url`}
-              label="Web address"
-              type="url"
-              value={x.url}
-              onChange={(url) => doc(i, { url })}
-              problems={problems}
-            />
+      <details
+        className="st-more w"
+        open={more || stuck}
+        onToggle={(e) => setMore(e.currentTarget.open)}
+      >
+        <summary>Add a place, background or links (optional)</summary>
+        <div className="st-form">
+          <Field
+            id="area"
+            label="Town, city or county (optional)"
+            value={d.area}
+            onChange={(area) => edit({ area })}
+            problems={problems}
+          />
+          <Field
+            id="background"
+            label="Background (optional)"
+            hint="What someone needs to know first. Leave out your own view."
+            value={d.background}
+            onChange={(background) => edit({ background })}
+            problems={problems}
+            long
+            wide
+          />
+          <fieldset className="w">
+            <legend>Supporting documents (optional)</legend>
+            {d.documents.map((x, i) => (
+              <div className="st-doc" key={i}>
+                <Field
+                  id={`documents.${i}.title`}
+                  label="Name"
+                  value={x.title}
+                  onChange={(title) => doc(i, { title })}
+                  problems={problems}
+                />
+                <Field
+                  id={`documents.${i}.url`}
+                  label="Web address"
+                  type="url"
+                  value={x.url}
+                  onChange={(url) => doc(i, { url })}
+                  problems={problems}
+                />
+                <button
+                  type="button"
+                  className="b"
+                  onClick={() => edit({ documents: d.documents.filter((_, j) => j !== i) })}
+                >
+                  Remove<span className="sronly"> {x.title || `document ${i + 1}`}</span>
+                </button>
+              </div>
+            ))}
             <button
               type="button"
               className="b"
-              onClick={() => edit({ documents: d.documents.filter((_, j) => j !== i) })}
+              onClick={() => edit({ documents: [...d.documents, { title: "", url: "" }] })}
             >
-              Remove<span className="sronly"> {x.title || `document ${i + 1}`}</span>
+              <Plus aria-hidden="true" /> Add a link
             </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          className="b"
-          onClick={() => edit({ documents: [...d.documents, { title: "", url: "" }] })}
-        >
-          <Plus aria-hidden="true" /> Add a link
-        </button>
-      </fieldset>
+          </fieldset>
+        </div>
+      </details>
     </div>
   );
 }

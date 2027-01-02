@@ -81,7 +81,9 @@ describe("the cards", () => {
     const card = text(".qcards");
     for (const o of Q["me-1"]!.o)
       for (const words of [o.l, o.h, o.c]) expect(card).toContain(words);
-    expect(document.querySelectorAll(".qevidence a")).toHaveLength(Q["me-1"]!.src.length * Q["me-1"]!.o.length);
+    expect(document.querySelectorAll(".qevidence a")).toHaveLength(
+      Q["me-1"]!.src.length * Q["me-1"]!.o.length,
+    );
     expect(document.querySelector(".qcards a")!.getAttribute("href")).toBe(Q["me-1"]!.src[0]![1]);
   });
   it("never invent who a board decision helps, and say that nobody has written it", async () => {
@@ -100,6 +102,22 @@ describe("the cards", () => {
 });
 
 describe("a visitor", () => {
+  it("starts on the cards, and says what to tap next", async () => {
+    await open(atlas, null, ROOM, quick);
+    expect(document.querySelectorAll(".qsteps button")).toHaveLength(4);
+    expect(text('.qsteps [aria-current="step"]')).toBe("01 Rank");
+    expect(text("#qh")).toBe("Tap your favorite first");
+    tap("c");
+    expect(text("#qh")).toBe("Now tap your second choice");
+    tap("a");
+    tap("b");
+    expect(text("#qh")).toBe("That’s your order");
+  });
+  it("is told who can see a ranking before giving one (DR-03)", async () => {
+    await open(atlas, null, ROOM, quick);
+    expect(text("#quick")).toContain("until an organizer shows the result");
+  });
+
   it("can try an order, with taps, arrows, number keys and undo, and nothing is saved", async () => {
     await open(atlas, null, ROOM, quick);
     expect(text(".qjoin")).toContain("Join");

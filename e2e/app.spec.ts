@@ -283,7 +283,6 @@ test("a visitor finishes the made-up example with only the keyboard", async ({ p
   };
   await press('.hero [data-v="demo"]');
   await expect(page).toHaveURL(/\/example/);
-  await press('[data-a="dm"].p');
   for (const id of ["a", "c", "b"]) await press(`[data-a="dmpick"][data-v="demo-${id}"]`);
   await press('[data-a="dmseal"][data-v="mine"]');
   await expect(page.locator(".turn")).toContainText("You broke a tie");
@@ -438,7 +437,7 @@ test("the map links to the garage page, which stays out of search engines", asyn
 
 for (const size of SIZES)
   for (const colorScheme of ["light", "dark"] as const)
-    test(`Quick Rank works from step 1 to 5, ${size.width}px, ${colorScheme}`, async ({ page }) => {
+    test(`Quick Rank works from step 1 to 4, ${size.width}px, ${colorScheme}`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.emulateMedia({ colorScheme });
       const errors: string[] = [];
@@ -448,14 +447,13 @@ for (const size of SIZES)
       await page.locator('[data-a="qkdemo"]').click();
       const next = page.locator(".qgo .b.p");
       for (const step of [
-        "Read the options",
-        "Put the options",
+        "Tap your favorite first",
         "Say why",
         "The group’s order",
         "Can you live with this?",
       ]) {
         await expect(page.locator("#qh")).toContainText(step);
-        if (step.startsWith("Put"))
+        if (step.startsWith("Tap"))
           for (const id of ["demo-c", "demo-a", "demo-b"])
             await page.locator(`.qnum[data-v="${id}"]`).click();
         if (step.startsWith("The group"))
@@ -474,8 +472,8 @@ test("a Quick Rank card can be dragged, and Undo puts it back", async ({ page })
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto("/decision-room");
   await expect(page.locator("#status")).not.toBeEmpty();
-  await page.locator('.qgo [data-a="qkgo"][data-v="1"]').click();
   const cards = page.locator("#qcards > li");
+  await page.locator("#quick").evaluate((e) => e.scrollIntoView());
   const order = () => cards.evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset["id"]));
   const before = await order();
   // By the middle of the card, not only by its grip. Dragging loads just after the cards appear, and the
@@ -498,6 +496,33 @@ test("a Quick Rank card can be dragged, and Undo puts it back", async ({ page })
   await page.locator('[data-a="qkundo"]').click();
   await expect.poll(order).toEqual(before);
 });
+
+for (const [path, control] of [
+  ["/example", '[data-a="dmpick"]'],
+  ["/decision-room", "#qcards button"],
+] as const)
+  test(`on a phone, ${path} can be started on the first screen, and the bar never hides what has focus`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await expect(page.locator("#status")).not.toBeEmpty();
+    await expect(page.locator(control).first()).toBeInViewport();
+    await expect(page.locator(".qbar .b.p")).toBeInViewport({ ratio: 1 });
+    const all = await page.locator(`${control}:enabled`).count();
+    await page.locator(control).first().focus();
+    for (let i = 1; i < all; i++) {
+      await page.keyboard.press("Tab");
+      const hidden = await page.evaluate(() => {
+        const e = document.activeElement!;
+        const bar = document.querySelector(".qbar")!;
+        return (
+          !bar.contains(e) && e.getBoundingClientRect().top >= bar.getBoundingClientRect().top
+        );
+      });
+      expect(hidden).toBe(false);
+    }
+  });
 
 const MAP_WIDTHS = [360, 390, 768, 1024, 1440];
 const mapReady = async (page: Page) => {

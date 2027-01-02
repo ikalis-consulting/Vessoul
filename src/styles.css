@@ -323,7 +323,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 36px;color:var(--soft
 /* Three options, or five chairs, in one row as soon as they fit, so none is left alone on a second row. */
 @media(min-width:700px){.ops:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.seats:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* On a phone the steps are seven numbers in one row. The open step's name is the heading just below. */
-@media(max-width:699px){.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.steps button{width:100%;padding:0}.steps .stt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dmnav .b.p{flex:1 0 100%}}
+@media(max-width:699px){.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.steps button{width:100%;padding:0}.steps .stt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dmnav .b.p{flex:1 0 100%}}
 .steps button[disabled]{border-style:dashed;color:var(--soft);cursor:default}.demo #demostep{scroll-margin-top:12px}
 .seats{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.seats li{display:grid;gap:2px;align-content:start;background:var(--bg);border:1.5px solid var(--ctl);border-top:8px solid var(--plank);border-radius:var(--radius);padding:10px 12px}.seats li.mine{border-style:dashed;border-top-style:solid;border-top-color:var(--primary)}.seats li.mine.openseat{border-style:solid}.seats strong{font:700 18px/1.2 var(--slab)}.seats span{font-size:15px}.seats small{color:var(--soft)}
 .turn{margin-top:18px;padding:14px 18px;background:var(--bg);border:2px solid var(--cm);border-radius:var(--radius)}.turn h3{margin-bottom:4px}.six{margin-top:16px}.six summary{min-height:44px;display:list-item;padding:10px 0;font-weight:600;cursor:pointer}.six .tw{overflow-x:auto}.six table{border-collapse:collapse;width:100%;font-size:15px}.six th,.six td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--line)}.six tr.me td{font-weight:700}
@@ -442,15 +442,14 @@ footer{padding-bottom:72px}
 
 /* ---------- Quick Rank: five steps, picture cards, and what the rankings show ---------- */
 .qmodes{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.qmodes .soft{font-size:15px}.quick{display:grid;gap:28px;min-width:0}.quick>section{min-width:0}.quick h2:focus-visible{outline:2px solid var(--focus);outline-offset:6px}.qlead{margin-top:6px}
-.qsteps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.qsteps button{width:100%;min-height:48px;padding:8px 2px 6px;text-align:left;background:none;border:0;border-top:4px solid var(--ctl);border-radius:0;color:var(--ink);font-size:15px}.qsteps b{font-family:var(--slab)}
+.qsteps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.qsteps button{width:100%;min-height:48px;padding:8px 2px 6px;text-align:left;background:none;border:0;border-top:4px solid var(--ctl);border-radius:0;color:var(--ink);font-size:15px}.qsteps b{font-family:var(--slab)}
 .qstage{margin-top:12px;font-weight:700}.qstage span{display:block;font-weight:400;color:var(--soft);margin-top:4px;max-width:68ch}.qevidence{font-size:14px;overflow-wrap:anywhere;margin-top:12px}.qaccept{margin-top:24px;border-top:2px solid var(--cm);padding-top:20px}.qaccept p{margin-top:10px;max-width:68ch}
 .qsteps button[aria-current=step]{border-top-color:var(--cm);font-weight:700}.qsteps button:disabled{color:var(--soft);border-top-color:var(--line);cursor:default}
 .qcards{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}.qcard{position:relative;display:grid;grid-template-columns:auto 132px minmax(0,1fr) 40px;gap:12px 20px;align-items:center;background:var(--panel);border:2px solid var(--ctl);border-radius:var(--radius);padding:16px}.qcard[data-a]{cursor:pointer}.qcard.on{border-color:var(--cm)}
-.still .qcard{grid-template-columns:132px minmax(0,1fr);border-color:var(--line)}
 .qnum{width:56px;height:56px;padding:0;border-radius:50%;border:2px dashed var(--soft);background:var(--bg);color:var(--ink);display:grid;place-items:center;font:700 26px/1 var(--slab)}.qnum[aria-pressed=true]{background:var(--cm);color:var(--bg);border:0}.qnum:hover{border-color:var(--ink)}
 .qart{background:var(--c);border-radius:calc(var(--radius) - 2px);display:grid;place-items:center;aspect-ratio:1;padding:10px;align-self:start}.qpic{width:100%;height:auto;display:block;overflow:visible;fill:var(--paper);stroke:var(--night);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .qtx{min-width:0}.qtx h3{font:700 22px/1.2 var(--slab)}.qtx>p{margin-top:6px}.qfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin:10px 0 0;font-size:15px;line-height:1.45}.qfacts dt{font-weight:700}.qfacts dd{margin:0;color:var(--soft)}
-.qctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}.qctl .b{min-width:48px;min-height:44px;padding:0;font-size:20px;line-height:1}.qcard .lnk{margin:0}.still .lnk{margin-top:4px}
+.qctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}.qctl .b{min-width:48px;min-height:44px;padding:0;font-size:20px;line-height:1}.qcard .lnk{margin:0}
 .qgrip{align-self:stretch;min-height:56px;cursor:grab;touch-action:none;border-radius:calc(var(--radius) - 2px);background:radial-gradient(circle,var(--soft) 2px,transparent 2.5px) calc(50% + 5px) 50%/10px 10px;clip-path:inset(calc(50% - 25px) 10px)}
 .qcard[data-dnd-dragging]{cursor:grabbing;border-color:var(--ink);box-shadow:var(--shadow-card);z-index:5}
 .qmore{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;font-size:15px;cursor:auto}.qmore p+p{margin-top:6px}
@@ -459,9 +458,9 @@ footer{padding-bottom:72px}
 .qpanel{margin-top:30px}.qins{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.qin{background:var(--bg);border:1.5px solid var(--line);border-top:4px solid var(--cm);border-radius:var(--radius);padding:16px 18px;min-width:0}.qin h3{font-size:20px}.qin p{margin-top:6px}
 .qnums{list-style:none;margin:10px 0 0;padding:0;font-size:15px}.qnums li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--line)}.qnums span{color:var(--soft);flex:0 1 auto;min-width:40%}.qnums b{text-align:right}
 .qpanel summary,.qall summary{min-height:44px;display:list-item;padding:10px 0;font-weight:600;cursor:pointer}.qall{margin-top:12px;border-top:1px solid var(--line)}.qall h4{margin-top:16px;font-size:16px}.qpairs{list-style:disc;margin:6px 0 0;padding-left:1.2em}.qall>p{margin-top:8px}.qtab td{white-space:nowrap}
-@media(max-width:699px){.qsteps button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.qsteps ol{gap:6px;padding-bottom:0}.qsteps ol{grid-template-columns:repeat(5,minmax(0,1fr))}.qsteps button{text-align:center}
-.qcard{grid-template-columns:52px minmax(0,1fr) 44px;gap:12px;padding:16px;align-items:start}.qcard .qnum{width:52px;height:52px;grid-row:1}.qcard:not(.still *) .qart{grid-column:2;grid-row:1;padding:6px;width:52px}.qcard .qtx{grid-column:1/-1;grid-row:2}.qcard .qgrip{grid-column:3;grid-row:1;min-height:52px;clip-path:inset(0 6px)}
-.still .qcard{grid-template-columns:76px minmax(0,1fr)}.still .qcard .qtx{grid-column:2;grid-row:1}.still .qart{padding:8px}.qtx h3{font-size:20px}.qfacts{grid-template-columns:minmax(0,1fr)}.qfacts>div{display:grid;grid-template-columns:48px minmax(0,1fr)}.qgo .b.p{flex:1 1 auto}}
+@media(max-width:699px){.qsteps button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.qsteps ol{gap:6px;padding-bottom:0}.qsteps button{text-align:center}
+.qcard{grid-template-columns:52px minmax(0,1fr) 44px;gap:12px;padding:16px;align-items:start}.qcard .qnum{width:52px;height:52px;grid-row:1}.qcard .qart{grid-column:2;grid-row:1;padding:6px;width:52px}.qcard .qtx{grid-column:1/-1;grid-row:2}.qcard .qgrip{grid-column:3;grid-row:1;min-height:52px;clip-path:inset(0 6px)}
+.qtx h3{font-size:20px}.qfacts{grid-template-columns:minmax(0,1fr)}.qfacts>div{display:grid;grid-template-columns:48px minmax(0,1fr)}.qgo .b.p{flex:1 1 auto}}
 
 /* Restored January 1, 2027: lost when main was merged into lovable-sync. They come before the newer styles below, so those win wherever both speak. */
 /* Phones: the Ask Arti conversation grows with the answer, up to most of the screen, so an answer can be read without a tiny scrolling window. */
@@ -665,3 +664,17 @@ footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
   .top nav .navcards{position:static;width:auto;max-width:none;margin:0 0 8px 12px;background:var(--bg)}
 }
 @media(max-width:699px){.top nav .navcards{grid-template-columns:minmax(0,1fr);margin-left:8px}}
+/* Ranking starts on the first screen, here and in the made-up example: a smaller headline, and buttons that stay in reach. */
+.band.slim .in{padding-block:clamp(18px,2.6vw,38px)}.band.slim h1{font-size:clamp(28px,3.5vw,50px)}.band.slim .fig{font-size:clamp(26px,2.9vw,42px);margin-bottom:6px}
+.room.qroom{padding-top:20px;gap:24px}.qroom .quick{gap:20px}
+.qfoot{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;margin-top:8px}.qfoot :is(.qevidence,.qctl){margin-top:0}.qtry{margin-top:14px}
+.qbar{position:sticky;bottom:0;z-index:6;margin-top:14px;padding-block:12px max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.demo .box .qbar{background:var(--panel)}.demo h1{margin-top:6px}.qwho{font-size:15px;max-width:68ch}.qbar+.qwho{margin-top:12px}
+.op.pic{grid-template-columns:46px minmax(0,1fr);align-content:start}.oart{grid-column:1/-1;display:grid;place-items:center;height:88px;padding:8px;border-radius:calc(var(--radius) - 2px);background:var(--chart-5)}.oart .qpic{width:auto;height:72px}
+.seats b{font-size:15px}.seats li.got{border-top-color:var(--chart-4)}.dmstory{font-size:18px;max-width:none}.dmstory+h2{margin-top:10px}
+@media(min-width:700px){.qcard{grid-template-columns:auto 116px minmax(0,1fr) 40px}}
+@media(max-width:699px){.op.pic{grid-template-columns:46px minmax(0,1fr) 64px;padding:14px;gap:8px 12px}.oart{grid-column:3;grid-row:1;height:64px;padding:6px}.oart .qpic{height:50px}.op.pic>b{grid-column:1;grid-row:1}.op.pic>strong{grid-column:2;grid-row:1}.qbar .b.p{flex:1 1 auto}}
+@media(min-width:700px){.qstage{display:none}.qsteps .qwho{margin-top:12px}}@media(max-width:699px){.qroom .qmodes .soft{display:none}.qstage{margin-top:8px}.dmstory{font-size:16px}}
+.qtry .lnk{margin:0 0 0 2px}.qbar .lnk{margin:0}
+/* Whatever gets focus stays clear of the bar (WCAG 2.4.11). */
+html:has(.qbar){scroll-padding-bottom:96px}

@@ -1022,3 +1022,133 @@
   border-top: 1px solid var(--line);
   padding-block: 16px 0;
 }
+
+/* A first visit: three ways in, the best place to start first. */
+.st-begin {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.st-begin .st-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+}
+.st-begin .first {
+  border: 2px solid var(--primary);
+}
+.st-begin h2 {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  font-size: 20px;
+}
+.st-begin h2 svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.st-seen {
+  margin-bottom: 16px;
+}
+.st-starters {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--secondary);
+}
+
+/* The form, with what people will see beside it. */
+.st-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 24px 36px;
+  align-items: start;
+}
+.st-live {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 10px;
+}
+.st-live h2 {
+  font-size: 18px;
+}
+.st-live .q {
+  font: 700 20px/1.25 var(--slab);
+  overflow-wrap: anywhere;
+}
+.st-live ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.st-live li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.st-live li > b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ctl);
+  border-radius: 50%;
+}
+.st-live .n {
+  font-weight: 600;
+}
+.st-more summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.st-more[open] summary {
+  margin-bottom: 8px;
+}
+.st-need {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.st-need li:not(.w) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px dashed var(--ctl);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.st-need li[data-in="true"] {
+  border: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.st-need .w {
+  margin-left: 4px;
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .st-begin,
+  .st-write {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-live {
+    position: static;
+  }
+}
+.st-alt > .w {
+  grid-column: 1 / -1;
+}
+.st .st-need {
+  margin-block: 14px;
+}

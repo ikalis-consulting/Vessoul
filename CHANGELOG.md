@@ -2,6 +2,17 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
+## 2027-01-02: quicker starts in the example, the Decision room and the Studio
+
+- **The made-up example** opens on the ranking. It says who the visitor is, shows a picture for each plan, and says what to tap next. The result starts with what the visitor's ranking changed, then shows who got their first choice. It has six steps instead of seven, because the first two showed the same three cards.
+- **Ranking on your own**, on the Rank page and in every Decision room, starts on the cards. It has four steps instead of five, for the same reason. The headline is smaller, all three options fit on a laptop screen, and the heading says what to tap next.
+- On both, the main button stays in view at the bottom of the screen. It never hides what has keyboard focus.
+- **Decision Studio** greets a new organizer with three ways to begin: a finished example, a ready-made question, or a blank one. Three ready-made questions fill in the choices and nothing about who is asking.
+- While an organizer writes, the page shows what people will see. Place, background and links wait behind one line until they are wanted.
+- After a test answer, one button adds the next. The page shows how many more are needed before results can be seen.
+
+Who sees a ranking, and when, did not change (`DR-03`). Neither did the ranking rule, saved data or any address.
+
 ## 2027-01-02: chapters to play in the regional books
 
 - Open a regional book and choose "Play a chapter". Each takes a real question, sets it in a made-up place, and uses the same ten steps as "The Option Nobody Chose". See [Chapters](docs/CHAPTERS.md).

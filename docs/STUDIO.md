@@ -9,8 +9,8 @@ The organizer's side: set up a decision, follow a round, read the result and kee
 
 | Path | What it does |
 |---|---|
-| `/studio` | Every decision, by status and organization, with search, participation and recent activity |
-| `/studio/new` | Four steps: context, three alternatives, people, review. Drafts save as you type. |
+| `/studio` | Every decision, by status and organization, with search, participation and recent activity. A first visit starts with three ways to begin. |
+| `/studio/new` | Four steps: context, three alternatives, people, review. Drafts save as you type. It can start from a [ready-made question](../src/studio/starters.ts), and shows what people will see beside the form. |
 | `/dashboard/:id` | While a round is open: how many have finished, and nothing else about that round (`DR-03`). After it closes: the results, a map of what led to what, and the Morph Studio. |
 | `/report/:id` | The same results as a document. Print it or save it as a PDF, or download totals as CSV or the report as a web page. |
 

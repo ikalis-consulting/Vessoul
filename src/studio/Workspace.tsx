@@ -1,10 +1,11 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { ArrowRight, PencilLine, Plus, Shapes } from "lucide-react";
 import { useState } from "react";
 import { participation, percent } from "./analytics";
 import { day, Failed, inShow, Loading, Shell, Tag, useDecisions, where, type Show } from "./Shell";
 import { copyOf, newId, studio } from "./source";
+import { STARTERS } from "./starters";
 import { titleOf, type Decision } from "./types";
 
 const GROUPS = [
@@ -23,6 +24,8 @@ export function Workspace({ show, org }: { show: Show; org: string }) {
       inShow(d, show) &&
       `${d.title} ${d.question} ${d.organization} ${d.area}`.toLowerCase().includes(words),
   );
+  // Until someone writes a decision, this page shows them how to begin, and leaves out lists with nothing in them.
+  const fresh = show === "all" && !org && !(list.data ?? []).some((d) => d.source === "yours");
   const titles: Record<Show, string> = {
     all: "Set up a decision for your group",
     active: "Active decisions",
@@ -39,17 +42,21 @@ export function Workspace({ show, org }: { show: Show; org: string }) {
             Ask one question, hear people out separately, and keep a record you can explain.
           </p>
         </div>
-        <Link className="b p" to="/studio/new">
-          <Plus aria-hidden="true" /> Create a decision
-        </Link>
+        {!fresh && (
+          <Link className="b p" to="/studio/new">
+            <Plus aria-hidden="true" /> Create a decision
+          </Link>
+        )}
       </header>
+      {fresh && list.data && <Begin />}
       {list.isPending ? (
         <Loading />
       ) : list.error ? (
         <Failed error={list.error} onRetry={() => void list.refetch()} />
       ) : (
-        <div className="st-home">
+        <div className={fresh ? "" : "st-home"}>
           <div>
+            {fresh && <h2 className="st-seen">Or look around three made-up examples</h2>}
             <div className="st-find">
               <label htmlFor="st-find">Find a decision</label>
               <input
@@ -83,6 +90,7 @@ export function Workspace({ show, org }: { show: Show; org: string }) {
             ) : (
               GROUPS.filter(([id]) => show === "all" || show === id).map(([id, name, empty]) => {
                 const rows = shown.filter((d) => inShow(d, id));
+                if (fresh && !words && !rows.length) return null;
                 return (
                   <section className="st-group" key={id} aria-labelledby={`g-${id}`}>
                     <h2 id={`g-${id}`}>
@@ -104,10 +112,55 @@ export function Workspace({ show, org }: { show: Show; org: string }) {
               })
             )}
           </div>
-          <Aside all={shown} />
+          {!fresh && <Aside all={shown} />}
         </div>
       )}
     </Shell>
+  );
+}
+
+/** Three ways in, from looking to writing. */
+function Begin() {
+  return (
+    <section className="st-begin" aria-label="Three ways to begin">
+      <div className="st-card first">
+        <h2>
+          <ArrowRight aria-hidden="true" /> See how one turned out
+        </h2>
+        <p>
+          A made-up town decided what to do with an old cannery. See what people wanted, what they
+          could live with, and what was decided.
+        </p>
+        <Link className="b p" to="/dashboard/$id" params={{ id: "example-waterfront" }}>
+          Open the finished example
+        </Link>
+      </div>
+      <div className="st-card">
+        <h2>
+          <Shapes aria-hidden="true" /> Start from a ready-made question
+        </h2>
+        <p>The question and three choices are filled in. Change any of the words.</p>
+        <div className="row">
+          {STARTERS.map((s) => (
+            <Link key={s.id} className="b" to="/studio/new" search={{ start: s.id }}>
+              {s.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+      <div className="st-card">
+        <h2>
+          <PencilLine aria-hidden="true" /> Write your own
+        </h2>
+        <p>
+          Four short steps: the question, three choices, who takes part, and a last look. It saves
+          as you type.
+        </p>
+        <Link className="b" to="/studio/new">
+          Create a decision
+        </Link>
+      </div>
+    </section>
   );
 }
 

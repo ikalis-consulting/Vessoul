@@ -18,10 +18,9 @@ export type RankingOption = {
 type Props = {
   options: RankingOption[];
   order: string[];
-  mode: "read" | "rank";
   more: Record<string, boolean>;
   demo: boolean;
-  slots?: (string | null)[];
+  slots: (string | null)[];
 };
 
 const DRAFTS = "The options are drafts for discussion, not official proposals.";
@@ -81,7 +80,6 @@ function OptionCard({
   option,
   index,
   count,
-  mode,
   selected,
   detailsOpen,
   demo,
@@ -89,7 +87,6 @@ function OptionCard({
   option: RankingOption;
   index: number;
   count: number;
-  mode: "read" | "rank";
   selected: boolean;
   detailsOpen: boolean;
   demo: boolean;
@@ -99,22 +96,20 @@ function OptionCard({
   return (
     <li
       className={`qcard${selected ? " on" : ""}`}
-      data-id={mode === "rank" ? option.id : undefined}
-      data-a={mode === "rank" && !selected ? "qkplace" : undefined}
-      data-v={mode === "rank" && !selected ? option.id : undefined}
+      data-id={option.id}
+      data-a={selected ? undefined : "qkplace"}
+      data-v={selected ? undefined : option.id}
     >
-      {mode === "rank" ? (
-        <button
-          type="button"
-          className="qnum"
-          data-a="qkplace"
-          data-v={option.id}
-          aria-pressed={selected}
-          aria-label={`${option.l}: ${selected ? `number ${index + 1}. Take it back` : "no place yet. Give it the next free place"}`}
-        >
-          {selected ? index + 1 : ""}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className="qnum"
+        data-a="qkplace"
+        data-v={option.id}
+        aria-pressed={selected}
+        aria-label={`${option.l}: ${selected ? `number ${index + 1}. Take it back` : "no place yet. Give it the next free place"}`}
+      >
+        {selected ? index + 1 : ""}
+      </button>
       <div className="qart" dangerouslySetInnerHTML={{ __html: picture(option.p) }} />
       <div className="qtx">
         <h3>{option.l}</h3>
@@ -131,12 +126,13 @@ function OptionCard({
             </div>
           </dl>
         ) : null}
-        <p className="qevidence">
-          <strong>Evidence:</strong>{" "}
-          {sources.length ? <SourceLinks sources={sources} /> : "No source has been added for this option yet."}
-        </p>
-        {mode === "rank" ? (
+        <div className="qfoot">
+          <p className="qevidence">
+            <strong>Evidence:</strong>{" "}
+            {sources.length ? <SourceLinks sources={sources} /> : "No source has been added for this option yet."}
+          </p>
           <div className="qctl">
+            {!demo ? <DetailsButton option={option} open={detailsOpen} /> : null}
             <Button
               type="button"
               variant="ghost"
@@ -159,23 +155,20 @@ function OptionCard({
             >
               ↓
             </Button>
-            {!demo ? <DetailsButton option={option} open={detailsOpen} /> : null}
           </div>
-        ) : !demo ? (
-          <DetailsButton option={option} open={detailsOpen} />
-        ) : null}
+        </div>
       </div>
-      {mode === "rank" ? <span className="qgrip" aria-hidden="true" /> : null}
+      <span className="qgrip" aria-hidden="true" />
       {details ? <Details option={option} /> : null}
     </li>
   );
 }
 
 /** Presentational React list; the Atlas engine owns all actions and ranking state. */
-export function RankingOptions({ options, order, mode, more, demo, slots }: Props) {
+export function RankingOptions({ options, order, more, demo, slots }: Props) {
   const byId = new Map(options.map((option) => [option.id, option]));
   return (
-    <ol className={mode === "read" ? "qcards still" : "qcards"} id={mode === "rank" ? "qcards" : undefined}>
+    <ol className="qcards" id="qcards">
       {order.map((id, index) => {
         const option = byId.get(id);
         if (!option) return null;
@@ -185,8 +178,7 @@ export function RankingOptions({ options, order, mode, more, demo, slots }: Prop
             option={option}
             index={index}
             count={order.length}
-            mode={mode}
-            selected={mode === "rank" && slots?.[index] === id}
+            selected={slots[index] === id}
             detailsOpen={Boolean(more[id])}
             demo={demo}
           />

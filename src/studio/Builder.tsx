@@ -6,7 +6,7 @@ import { stepProblems, type Problems } from "./checks";
 import { ParticipantDialog } from "./Participant";
 import { Failed, Loading, Missing, Shell } from "./Shell";
 import { newId, openRound, studio } from "./source";
-import { blankDecision, type Alternative, type Decision } from "./types";
+import { blankDecision, lines, type Alternative, type Decision } from "./types";
 
 const STEPS = ["Context", "Alternatives", "People", "Review"] as const;
 const HEADINGS = [
@@ -430,6 +430,16 @@ function AlternativesStep({ d, edit, problems }: Part) {
             onChange={(costs) => set(i, { costs })}
             problems={problems}
           />
+          <Field
+            id={`alternatives.${i}.parts`}
+            label="Its main parts (optional)"
+            hint="One per line, such as “Affordable apartments”. After round 1 you can combine parts into a revised alternative."
+            value={a.parts.join("\n")}
+            onChange={(v) => set(i, { parts: v ? v.split("\n") : [] })}
+            problems={problems}
+            long
+            wide
+          />
         </fieldset>
       ))}
     </div>
@@ -508,7 +518,31 @@ function ParticipationStep({ d, edit, problems }: Part) {
             Answering is always optional.
           </span>
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={d.askThoughts}
+            onChange={(e) => edit({ askThoughts: e.target.checked })}
+          />
+          <span>
+            <b>Ask what matters to them before they rank</b>
+            Each person writes one thought, then scores other people’s thoughts. This is how the
+            dashboard finds common ground.
+          </span>
+        </label>
       </fieldset>
+      {d.askThoughts && (
+        <Field
+          id="statements"
+          label="Statements to start with (optional)"
+          hint="One per line. Write neutral sentences people could care about a lot or not at all, such as “Everyone should be able to walk along the water.” People’s own thoughts join the list."
+          value={d.statements.join("\n")}
+          onChange={(v) => edit({ statements: v ? v.split("\n") : [] })}
+          problems={problems}
+          long
+          wide
+        />
+      )}
       <p className="w st-quiet">
         Everyone ranks the three alternatives, then says whether they could live with each one.
         Results stay hidden until you close the round, from you as well.
@@ -538,6 +572,12 @@ function ReviewStep(props: {
       ["Who can take part", d.access === "invited" ? "Invitation only" : "Anyone with the link"],
       ["People expected", d.expected === null ? "" : String(d.expected)],
       ["Groups to hear from", d.groups.join(", ") || "None named"],
+      [
+        "Before they rank",
+        d.askThoughts
+          ? `People write a thought and score others’. You start them with ${lines(d.statements).length || "no"} ${lines(d.statements).length === 1 ? "statement" : "statements"}.`
+          : "Nothing. They go straight to the ranking.",
+      ],
     ],
   ];
   return (

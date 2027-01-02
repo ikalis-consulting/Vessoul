@@ -3,8 +3,18 @@ import { Link } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { groupLines } from "@/experiment/measure";
-import { byDay, CUTOFFS, MIN_TO_SHOW, percent, share, type Priority } from "./analytics";
+import {
+  byDay,
+  CUTOFFS,
+  MIN_TO_SHOW,
+  percent,
+  share,
+  shownBefore,
+  type Priority,
+} from "./analytics";
 import { DayBars, PLACES, placeLines, SAID, saidLines, SplitBars } from "./charts";
+import { DecisionMap } from "./DecisionMap";
+import { MorphStudio } from "./Morph";
 import { Outcome, RecordDecision } from "./Outcome";
 import { ParticipantDialog } from "./Participant";
 import { rankingAdapter } from "./ranking-adapter";
@@ -49,6 +59,8 @@ function Dashboard({ d, a }: { d: Decision; a: Answers }) {
         ["common", "Common ground"],
         ["next", "Alternatives"],
         ["objections", "Objections"],
+        ["map", "Map"],
+        ...(d.status === "closed" ? [["morph", "Revise"] as [string, string]] : []),
         ["who", "Participation"],
         ["decision", "Decision"],
         ["history", "History"],
@@ -95,9 +107,28 @@ function Dashboard({ d, a }: { d: Decision; a: Answers }) {
           <CommonGround d={d} f={f} />
           <Lineage d={d} a={a} />
           <Objections d={d} a={a} f={f} />
+          <Section
+            id="map"
+            title="How it all connects"
+            lead="Alternatives, the concerns about them, what the concerns led to, and the priorities every group shares. Every link comes from an answer or a revision. No AI guessed any of them."
+          >
+            <DecisionMap d={d} a={a} />
+          </Section>
+          {d.status === "closed" && (
+            <Section
+              id="morph"
+              title="Morph Studio: make a revised alternative"
+              lead="Combine parts of the alternatives into a new one, then ask everyone again. The ones people already ranked stay as they were."
+            >
+              <MorphStudio key={latestRound(d)?.id} d={d} a={a} />
+            </Section>
+          )}
         </>
       ) : (
-        <Waiting d={d} f={f} />
+        <>
+          <Waiting d={d} a={a} f={f} />
+          <Earlier d={d} a={a} />
+        </>
       )}
       <Participation d={d} a={a} f={f} />
       {(f.ready || d.outcome) && (
@@ -124,6 +155,22 @@ function Dashboard({ d, a }: { d: Decision; a: Answers }) {
           ))}
         </ol>
       </Section>
+    </>
+  );
+}
+
+/** While a later round is open, what earlier rounds showed can still be read (DR-04). */
+function Earlier({ d, a }: { d: Decision; a: Answers }) {
+  const past = latestRound(d)?.state === "open" ? shownBefore(d, a) : null;
+  if (!past) return null;
+  const f = findings(past.d, past.a);
+  return (
+    <>
+      <p className="st-sub">
+        Below is what round {latestRound(past.d)?.n} showed. Nothing from the open round is in it.
+      </p>
+      <Preferences d={past.d} f={f} />
+      <AcceptanceSection d={past.d} f={f} />
     </>
   );
 }
@@ -418,7 +465,11 @@ const KINDS: [Priority["kind"], string, string][] = [
   ["shared", "Shared priorities", "Important to most people in every group."],
   ["different", "Where groups differ", "Important to one group and much less to another."],
   ["mixed", "No clear pattern", "Neither shared nor sharply different."],
-  ["few", "Not enough scores to say", "At least one group is too small, or few people scored it."],
+  [
+    "few",
+    "Not enough scores to say",
+    "At least one group is too small to compare. Only the count for everyone is shown, from 3 scores up.",
+  ],
 ];
 function CommonGround({ d, f }: { d: Decision; f: Findings }) {
   return (
@@ -469,6 +520,7 @@ export function PriorityTable(props: { d: Decision; rows: Priority[]; title: str
                 First chose {altName(d, g.option)}
               </th>
             ))}
+            <th scope="col">Everyone</th>
             <th scope="col">Scored by</th>
           </tr>
         </thead>
@@ -483,6 +535,9 @@ export function PriorityTable(props: { d: Decision; rows: Priority[]; title: str
                     : share(g.important, g.rated)}
                 </td>
               ))}
+              <td>
+                {p.rated < MIN_TO_SHOW ? `Too few (${p.rated})` : share(p.important, p.rated)}
+              </td>
               <td>
                 {p.rated} of {p.groups.reduce((t, g) => t + g.size, 0)}
               </td>
@@ -613,7 +668,10 @@ function Participation({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
           {f.part.missing !== null && f.part.missing > 0 && (
             <li>
               <b>Not heard from</b>
-              <p>{f.part.missing} of the people expected have not taken part.</p>
+              <p>
+                {f.part.missing} of the people expected {f.part.missing === 1 ? "has" : "have"} not
+                taken part.
+              </p>
             </li>
           )}
           {d.groups.length > 0 && (
@@ -639,13 +697,20 @@ function Participation({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
 }
 
 /** While a round is open, or when its answers are gone. Shows how many have finished and nothing else (DR-03). */
-function Waiting({ d, f }: { d: Decision; f: Findings }) {
+function Waiting({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
   const client = useQueryClient();
   const [answering, setAnswering] = useState(false);
   const [problem, setProblem] = useState("");
   const round = latestRound(d);
   const yours = d.source === "yours";
   const open = round?.state === "open";
+  const finished = f.part.rounds.find((r) => r.round === round)?.finished ?? 0;
+  // People who answered before and haven't answered this round yet. They are asked again one at a time.
+  const back = [...new Set(a.rankings.map((r) => r.participant))].filter(
+    (p) => !a.rankings.some((r) => r.participant === p && r.round === round?.id),
+  );
+  const [who, setWho] = useState("");
+  const next = who === "new" ? null : back.includes(who) ? who : (back[0] ?? null);
   const save = async (next: Decision, clear = false) => {
     try {
       if (clear) await studio.clearAnswers(d.id);
@@ -662,7 +727,8 @@ function Waiting({ d, f }: { d: Decision; f: Findings }) {
       {open ? (
         <>
           <h2>
-            {f.part.took === 1 ? "1 person has" : `${f.part.took} people have`} finished
+            {finished === 1 ? "1 person has" : `${finished} people have`} finished
+            {round.n > 1 && ` round ${round.n}`}
             {f.part.expected !== null && `, of ${f.part.expected} expected`}
           </h2>
           <p>
@@ -671,6 +737,19 @@ function Waiting({ d, f }: { d: Decision; f: Findings }) {
           </p>
           {yours ? (
             <>
+              {back.length > 0 && (
+                <div className="st-field">
+                  <label htmlFor="who">Who is answering?</label>
+                  <select id="who" value={next ?? "new"} onChange={(e) => setWho(e.target.value)}>
+                    {back.map((p) => (
+                      <option key={p} value={p}>
+                        Test person {p.replace("test-", "")}, from an earlier round
+                      </option>
+                    ))}
+                    <option value="new">Someone new</option>
+                  </select>
+                </div>
+              )}
               <div className="row">
                 <button type="button" className="b p" onClick={() => setAnswering(true)}>
                   Add a test answer
@@ -678,13 +757,13 @@ function Waiting({ d, f }: { d: Decision; f: Findings }) {
                 <button
                   type="button"
                   className="b"
-                  disabled={f.part.took < MIN_TO_SHOW}
+                  disabled={finished < MIN_TO_SHOW}
                   onClick={() => void save(closeRound(d, now()))}
                 >
                   Close round {round.n} and show results
                 </button>
               </div>
-              {f.part.took < MIN_TO_SHOW && (
+              {finished < MIN_TO_SHOW && (
                 <p>
                   Results need at least {MIN_TO_SHOW} answers. A closed round can’t be reopened.
                 </p>
@@ -704,7 +783,9 @@ function Waiting({ d, f }: { d: Decision; f: Findings }) {
           <p>
             Test answers are never stored, so they were cleared when the page reloaded. What you
             wrote is still here.
-            {d.outcome && " Starting again also clears the decision recorded below."}
+            {d.alternatives.length > 3 &&
+              " Starting again goes back to the three alternatives you began with."}
+            {d.outcome && " It also clears the decision recorded below."}
           </p>
           <button
             type="button"
@@ -725,6 +806,8 @@ function Waiting({ d, f }: { d: Decision; f: Findings }) {
       {answering && (
         <ParticipantDialog
           d={d}
+          a={a}
+          who={next}
           onClose={() => setAnswering(false)}
           onAnswer={async (answer) => {
             await studio.addAnswer(d.id, answer);

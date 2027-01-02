@@ -9,6 +9,8 @@ export type Alternative = {
   does: string;
   helps: string;
   costs: string;
+  /** Short pieces of it that a revision can keep, such as "Affordable apartments". Optional. */
+  parts: string[];
   /** Where a revised alternative came from, and what it kept from each. Empty for a starting alternative. */
   from: { id: string; keeps: string }[];
   /** Concerns this revision was written to answer. Only the people who raised them can say they are settled. */
@@ -53,6 +55,10 @@ export type Decision = {
   /** Groups the organizer wants to hear from, such as "Renters". */
   groups: string[];
   askWhy: boolean;
+  /** Ask each person what matters to them, then how important others' thoughts are, before they rank. */
+  askThoughts: boolean;
+  /** Statements the organizer wrote for people to score. What people add themselves stays with the answers. */
+  statements: string[];
   rounds: Round[];
   /** The organizer's written replies, by concern (DR-02). */
   replies: Record<string, string>;
@@ -79,7 +85,8 @@ export type AcceptanceRow = {
   concern: string | null;
 };
 export type Concern = { id: string; about: string; text: string };
-export type Statement = { id: string; text: string };
+/** `by` is the person who wrote it, so the page never asks them to score their own words. Nobody sees it. */
+export type Statement = { id: string; text: string; by?: string };
 /** How important one person found one statement, 1 to 5. A skipped statement has no row. */
 export type RatingRow = { participant: string; statement: string; score: number };
 
@@ -107,6 +114,7 @@ export const blankAlternative = (i: number): Alternative => ({
   does: "",
   helps: "",
   costs: "",
+  parts: [],
   from: [],
   answers: [],
 });
@@ -128,6 +136,8 @@ export function blankDecision(id: string, now: string): Decision {
     expected: null,
     groups: [],
     askWhy: true,
+    askThoughts: true,
+    statements: [],
     rounds: [],
     replies: {},
     outcome: null,
@@ -137,6 +147,12 @@ export function blankDecision(id: string, now: string): Decision {
   };
 }
 export const titleOf = (d: Pick<Decision, "title">) => d.title.trim() || "Untitled decision";
+/** Lines someone typed, without blanks or repeats. */
+export const lines = (all: readonly string[]) => [
+  ...new Set(all.map((t) => t.trim()).filter(Boolean)),
+];
+export const nextLetter = (d: Pick<Decision, "alternatives">) =>
+  d.alternatives.length < 26 ? String.fromCharCode(65 + d.alternatives.length) : "New";
 export const latestRound = (d: Decision) => d.rounds.at(-1);
 export const altName = (d: Decision, id: string) =>
   d.alternatives.find((a) => a.id === id)?.name ?? id;

@@ -1,5 +1,6 @@
 // What a decision needs before it can open. One list of checks, used by every step and by the final review.
 import { z } from "zod";
+import type { Revision } from "./source";
 import type { Decision } from "./types";
 
 export type Problems = Record<string, string>;
@@ -69,3 +70,17 @@ export const stepProblems = (d: Decision): [Problems, Problems, Problems] => [
   problemsIn(Alternatives, d),
   problemsIn(Participation, d),
 ];
+
+const Words = Alternatives.shape.alternatives.element;
+/** What a revised alternative needs before people can rank it. The same four answers as every other one (CON-01). */
+export function revisionProblems(d: Decision, made: Revision, out: string): Problems {
+  const found: Problems = {};
+  if (!made.from.length) found["from"] = "Keep at least one part of an alternative.";
+  for (const issue of Words.safeParse(made).error?.issues ?? [])
+    found[issue.path.join(".")] ??= issue.message;
+  const name = made.name.trim().toLowerCase();
+  if (name && d.alternatives.some((a) => a.name.trim().toLowerCase() === name))
+    found["name"] = "Another alternative already has this name.";
+  if (!out) found["out"] = "Choose which alternative it replaces.";
+  return found;
+}

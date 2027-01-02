@@ -743,6 +743,176 @@
   margin-bottom: 12px;
 }
 
+/* Scoring thoughts */
+.st-score > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.st-score legend {
+  font-size: 17px;
+}
+.st-score label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-height: 62px;
+  margin: 0;
+  padding: 9px 4px;
+  border: 1.5px solid var(--ctl);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.st-score label:has(:checked) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+/* Morph Studio */
+.st-morph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px 44px;
+  align-items: start;
+}
+.st-bank {
+  display: grid;
+  gap: 26px;
+}
+.st-bank li,
+.st-drop li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  margin-top: 8px;
+  padding: 5px 6px 5px 10px;
+  border: 1.5px solid var(--ctl);
+  border-radius: 6px;
+  background: var(--card);
+}
+.st-bank li > span:nth-child(2),
+.st-drop li > span {
+  flex: 1;
+}
+.st-bank li[data-part] {
+  cursor: grab;
+}
+.st-bank li[data-in] {
+  border-style: dashed;
+  background: none;
+  color: var(--soft);
+}
+.st-bank .qgrip {
+  flex: none;
+  width: 28px;
+  min-height: 44px;
+  clip-path: inset(7px 4px);
+}
+.st-newpart {
+  margin-top: 10px;
+}
+.st-newpart > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.st-made {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.st-drop {
+  min-height: 150px;
+  padding: 16px;
+  border: 2px dashed var(--ctl);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.st-drop[data-over] {
+  border: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--accent) 45%, var(--panel));
+}
+.st-drop small {
+  display: block;
+  color: var(--soft);
+}
+
+/* The decision map: a list, and the experiment's drawing in these pages' colors */
+.st .ng-mapwrap {
+  grid-template-columns: minmax(0, 1fr);
+}
+.st .ng-map {
+  height: clamp(420px, 62vh, 600px);
+}
+.st .k-plan {
+  --k: var(--pl2);
+}
+.st .k-concern {
+  --k: var(--an-no);
+}
+.st .k-need {
+  --k: var(--an-change);
+}
+.st .k-morph {
+  --k: var(--pl1);
+}
+.st .k-earlier {
+  --k: var(--ctl);
+}
+.st-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 26px 44px;
+  align-items: start;
+}
+.st-links section > div {
+  margin-top: 8px;
+  padding-left: 14px;
+  border-left: 6px solid var(--k);
+}
+.st-links [aria-expanded] {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+}
+.st-links [aria-expanded]::after {
+  content: " +";
+}
+.st-links [aria-expanded="true"]::after {
+  content: " −";
+}
+.st-why,
+.st-why dl,
+.st-why dl > div {
+  display: grid;
+  gap: 8px;
+}
+.st-why dl {
+  margin: 0;
+}
+.st-why dt {
+  color: var(--soft);
+}
+.st-why dd {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+}
+.st-why .lnk {
+  text-align: left;
+}
+
 @media (max-width: 1023px) {
   .st,
   .st[data-slim="true"] {
@@ -786,7 +956,8 @@
 }
 @media (max-width: 860px) {
   .st-home,
-  .st-two {
+  .st-two,
+  .st-morph {
     grid-template-columns: minmax(0, 1fr);
   }
   .st-figs {
@@ -794,6 +965,14 @@
   }
 }
 @media (max-width: 640px) {
+  /* The words don't fit five across, so the numbers show and the words stay for screen readers. */
+  .st-score label span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .st-table :is(th, td) {
     min-width: 120px;
   }

@@ -3,10 +3,26 @@
 import { z } from "zod";
 import { accepts, type Answer } from "@/experiment/measure";
 import { EXAMPLES, exampleAnswers } from "./samples";
-import { altName, latestRound, noAnswers, type Answers, type Decision } from "./types";
+import {
+  altName,
+  latestRound,
+  lines,
+  nextLetter,
+  noAnswers,
+  type Alternative,
+  type Answers,
+  type Decision,
+  type Statement,
+} from "./types";
 
 /** One person's answers, given while trying a decision out. */
 export type TestAnswer = {
+  /** Someone who answered an earlier round, or nobody for a new person. */
+  participant?: string | null;
+  /** What matters to them, in their own words. Other people score it. */
+  thought?: string;
+  /** How important they found each statement, 1 to 5. A skipped one is left out. */
+  scores?: Record<string, number>;
   order: string[];
   why: string;
   live: Record<string, { answer: Answer; note: string }>;
@@ -45,6 +61,7 @@ const Saved = z.array(
         does: text,
         helps: text,
         costs: text,
+        parts: z.array(text).default([]),
         from: z.array(z.object({ id: text, keeps: text })),
         answers: z.array(text),
       }),
@@ -53,6 +70,8 @@ const Saved = z.array(
     expected: z.number().nullable(),
     groups: z.array(text),
     askWhy: z.boolean(),
+    askThoughts: z.boolean().default(false),
+    statements: z.array(text).default([]),
     rounds: z.array(
       z.object({
         id: text,
@@ -121,7 +140,13 @@ export function browserSource(storage: () => Storage, now = () => new Date()): S
       write(read().filter((d) => d.id !== id));
       memory.delete(id);
     },
-    answers: async (id) => exampleAnswers(id) ?? memory.get(id) ?? noAnswers(),
+    async answers(id) {
+      const made = exampleAnswers(id);
+      if (made) return made;
+      const mine = memory.get(id) ?? noAnswers();
+      const decision = read().find((d) => d.id === id);
+      return { ...mine, statements: [...starters(decision), ...mine.statements] };
+    },
     async addAnswer(id, answer) {
       const decision = read().find((d) => d.id === id);
       const round = decision && latestRound(decision);
@@ -131,14 +156,31 @@ export function browserSource(storage: () => Storage, now = () => new Date()): S
         round.options.every((o) => answer.order.includes(o));
       if (!complete) throw new Error("Rank every option once.");
       const had = memory.get(id) ?? noAnswers();
-      const participant = `test-${++count}`;
+      const back = answer.participant ?? null;
+      if (back && !had.rankings.some((r) => r.participant === back))
+        throw new Error("That person hasn’t answered before.");
+      if (had.rankings.some((r) => r.participant === back && r.round === round.id))
+        throw new Error("That person has already answered this round.");
+      const participant = back ?? `test-${++count}`;
+      const thought = answer.thought?.trim();
+      const known = [...starters(decision), ...had.statements];
+      const scored = Object.entries(answer.scores ?? {}).filter(
+        ([statement, score]) =>
+          [1, 2, 3, 4, 5].includes(score) &&
+          known.some((s) => s.id === statement && s.by !== participant) &&
+          !had.ratings.some((r) => r.participant === participant && r.statement === statement),
+      );
       const replies = round.options.flatMap((option) => {
         const given = answer.live[option];
         return given ? [{ option, answer: given.answer, note: given.note.trim() }] : [];
       });
       const noted = replies
         .filter((r) => r.note && !accepts(r.answer))
-        .map((r) => ({ id: `${participant}-${r.option}`, about: r.option, text: r.note }));
+        .map((r) => ({
+          id: `${participant}-${round.id}-${r.option}`,
+          about: r.option,
+          text: r.note,
+        }));
       memory.set(id, {
         ...had,
         rankings: [
@@ -162,6 +204,14 @@ export function browserSource(storage: () => Storage, now = () => new Date()): S
           })),
         ],
         concerns: [...had.concerns, ...noted],
+        statements:
+          thought && !had.statements.some((s) => s.by === participant)
+            ? [...had.statements, { id: `${participant}-says`, text: thought, by: participant }]
+            : had.statements,
+        ratings: [
+          ...had.ratings,
+          ...scored.map(([statement, score]) => ({ participant, statement, score })),
+        ],
       });
     },
     async clearAnswers(id) {
@@ -169,6 +219,9 @@ export function browserSource(storage: () => Storage, now = () => new Date()): S
     },
   };
 }
+
+const starters = (d: Decision | undefined): Statement[] =>
+  lines(d?.statements ?? []).map((text, i) => ({ id: `start-${i + 1}`, text }));
 
 export const studio: StudioSource = browserSource(() => window.localStorage);
 
@@ -193,9 +246,13 @@ export const newId = () => `d-${crypto.randomUUID().slice(0, 8)}`;
 
 const log = (d: Decision, at: string, said: string) => [...d.history, { at, text: said }];
 export function openRound(d: Decision, now: string): Decision {
-  const options = d.alternatives.slice(0, 3).map((a) => a.id);
+  // Starting again leaves later revisions behind: they were written for answers that are gone.
+  const alternatives = d.alternatives.slice(0, 3).map((a) => ({ ...a, parts: lines(a.parts) }));
+  const options = alternatives.map((a) => a.id);
   return {
     ...d,
+    alternatives,
+    statements: lines(d.statements),
     status: "open",
     rounds: [{ id: "r1", n: 1, options, state: "open", opened: now, closed: null }],
     replies: {},
@@ -210,6 +267,44 @@ export function closeRound(d: Decision, now: string): Decision {
     status: "closed",
     rounds: d.rounds.map((r) => (r === round ? { ...r, state: "closed", closed: now } : r)),
     history: log(d, now, `Round ${round.n} closed and its results were shown`),
+  };
+}
+/** A revised alternative, before it has an id or a letter. */
+export type Revision = Pick<Alternative, "name" | "does" | "helps" | "costs" | "from" | "answers">;
+/** Adds a revised alternative and opens the next round with it in place of `out`. Earlier rounds stay as they were (DR-04). */
+export function nextRound(d: Decision, made: Revision, out: string, now: string): Decision {
+  const last = latestRound(d);
+  if (!last || last.state !== "closed" || d.status !== "closed")
+    throw new Error("Close this round first.");
+  if (!last.options.includes(out)) throw new Error("Choose which alternative it replaces.");
+  const id = `alt-${d.alternatives.length + 1}`;
+  const letter = nextLetter(d);
+  const n = last.n + 1;
+  const from = [...new Set(made.from.map((f) => f.id))].map(
+    (x) => d.alternatives.find((a) => a.id === x)?.letter ?? x,
+  );
+  const parents = from.length > 1 ? `${from.slice(0, -1).join(", ")} and ${from.at(-1)}` : from[0];
+  const added: Alternative = { ...made, name: made.name.trim(), id, letter, parts: [] };
+  const text = [
+    `${letter}, ${added.name}, was made from parts of ${parents}`,
+    `Round ${n} opened. ${added.name} took the place of ${altName(d, out)}`,
+  ];
+  return {
+    ...d,
+    status: "open",
+    alternatives: [...d.alternatives, added],
+    rounds: [
+      ...d.rounds,
+      {
+        id: `r${n}`,
+        n,
+        options: last.options.map((o) => (o === out ? id : o)),
+        state: "open",
+        opened: now,
+        closed: null,
+      },
+    ],
+    history: [...d.history, ...text.map((said) => ({ at: now, text: said }))],
   };
 }
 export function decide(

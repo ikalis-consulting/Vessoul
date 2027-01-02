@@ -20,16 +20,19 @@ const repeat = <T>(counts: [T, number][]): T[] =>
 const at = (start: string, day: number) =>
   new Date(Date.parse(`${start}T14:00:00Z`) + day * 86_400_000).toISOString();
 
-const START: Alternative[] = TERN_LANDING.plans.map(({ id, letter, name, does, helps, costs }) => ({
-  id,
-  letter,
-  name,
-  does,
-  helps,
-  costs,
-  from: [],
-  answers: [],
-}));
+const START: Alternative[] = TERN_LANDING.plans.map(
+  ({ id, letter, name, does, helps, costs, parts }) => ({
+    id,
+    letter,
+    name,
+    does,
+    helps,
+    costs,
+    parts: parts.map((p) => p.name),
+    from: [],
+    answers: [],
+  }),
+);
 
 const waterfront: Decision = {
   id: "example-waterfront",
@@ -53,6 +56,7 @@ const waterfront: Decision = {
       does: "Forty affordable apartments above locally run shops, with a public trail along the water.",
       helps: "Renters, shop owners, and anyone who walks the shore",
       costs: "Fewer homes than A, and a smaller park than B",
+      parts: [],
       from: [
         { id: "a", keeps: "Affordable apartments" },
         { id: "b", keeps: "A public trail along the water" },
@@ -67,6 +71,7 @@ const waterfront: Decision = {
       does: "The same plan, with a permanent right to walk the shore and no building over four floors.",
       helps: "Renters, shop owners, and anyone who walks the shore",
       costs: "Thirty-four apartments instead of forty",
+      parts: [],
       from: [{ id: "d", keeps: "Apartments, shops and the trail" }],
       answers: ["k-shore", "k-height"],
     },
@@ -75,6 +80,8 @@ const waterfront: Decision = {
   expected: 260,
   groups: ["Renters", "Shop owners", "People who fish", "Students"],
   askWhy: true,
+  askThoughts: true,
+  statements: [],
   rounds: [
     {
       id: "r1",
@@ -309,6 +316,7 @@ const option = (
   does: string,
   helps: string,
   costs: string,
+  parts: string[] = [],
 ): Alternative => ({
   id,
   letter,
@@ -316,6 +324,7 @@ const option = (
   does,
   helps,
   costs,
+  parts,
   from: [],
   answers: [],
 });
@@ -414,6 +423,7 @@ const pantry: Decision = {
       "In person at 6:30, as now.",
       "People who work days",
       "The long drive happens after dark",
+      ["Meet in person", "Start at 6:30 in the evening"],
     ),
     option(
       "b",
@@ -422,6 +432,7 @@ const pantry: Decision = {
       "One hour at noon, by video.",
       "The member who lives far away",
       "Nobody meets in person",
+      ["Meet by video", "Keep it to one hour"],
     ),
     option(
       "c",
@@ -430,6 +441,7 @@ const pantry: Decision = {
       "In person at 9:00, with coffee.",
       "People who work evenings",
       "It takes part of the weekend",
+      ["Meet on a Saturday", "Coffee first"],
     ),
   ],
   expected: 6,

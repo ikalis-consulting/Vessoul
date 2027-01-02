@@ -31,6 +31,7 @@ for (const width of [360, 390, 768, 1440])
     test.describe(`the Living Atlas, ${width}px, ${colorScheme}`, () => {
       test.use({ viewport: { width, height: 900 }, colorScheme, hasTouch: width < 700 });
       test("the whole story, then a second version", async ({ page }) => {
+        test.slow(); // Eight steps, with an accessibility scan at each.
         const errors: string[] = [];
         page.on("pageerror", (e) => errors.push(e.message));
         page.on("console", (m) => {
@@ -116,16 +117,24 @@ for (const width of [360, 390, 768, 1440])
         await tap(page, "See what changed");
 
         await expect(title).toHaveText("4 of 5 can accept this. It was 3.");
-        for (const stop of ["Five perspectives", "What they need", "One new proposal"]) {
+        for (const [stop, at] of [
+          ["Five perspectives", "0"],
+          ["What they need", "1"],
+          ["One new proposal", "3"],
+        ] as const) {
           await tap(page, stop);
+          // The picture takes a moment to get there.
+          await expect(page.locator("#scrub")).toHaveValue(at);
           await look(`11-${stop}`);
         }
         await expect(page.locator(".final b")).toHaveText("<b>Harbor homes</b>");
         expect(errors).toEqual([]);
-        // Answers never go in browser storage. The one thing kept is the random card order (DR-10).
-        expect(
-          await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)]),
-        ).toEqual([[], ["atlas-order"]]);
+        // Answers never go in browser storage. What stays is the random card order (DR-10) and the router's scroll positions.
+        const kept = await page.evaluate(() => [
+          Object.keys(localStorage),
+          Object.keys(sessionStorage).filter((k) => !k.startsWith("tsr-scroll")),
+        ]);
+        expect(kept).toEqual([[], ["atlas-order"]]);
       });
     });
 

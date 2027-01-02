@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import type { Edge, Node } from "@xyflow/react";
 import { Thing } from "./scene";
-import { at, Canvas, edge, Pin, useGlide, useWidth, type Drawn } from "./flow";
+import { at, Canvas, edge, Pin, useGlide, useWidth, type Drawn, type ThreadData } from "./flow";
 import {
   groupOrder,
   isYes,
@@ -14,6 +14,7 @@ import {
   reply,
   sharedNeeds,
   type NeedId,
+  type PersonId,
   type State,
 } from "./data";
 
@@ -107,7 +108,7 @@ export default function Reveal({ s, next }: { s: State; next: () => void }) {
   const links: Link[] = useMemo(() => {
     const L: Link[] = [];
     for (const [i, p] of all.entries()) {
-      const add = (to: string, what: string, quote: string, data: any) => {
+      const add = (to: string, what: string, quote: string, data: ThreadData) => {
         const id = `${mode}-${p.id}-${to}`;
         L.push({
           id,
@@ -133,7 +134,7 @@ export default function Reveal({ s, next }: { s: State; next: () => void }) {
         PLANS.forEach((pl) => {
           const r = p.you
             ? { a: s.round1[pl.id], note: "You didn’t give a reason, and you don’t have to." }
-            : reply(p.id as any, pl.pieces);
+            : reply(p.id as PersonId, pl.pieces);
           if (r.a && !isYes(r.a))
             add(
               "p-" + pl.id,

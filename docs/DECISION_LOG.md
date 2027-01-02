@@ -40,5 +40,7 @@ Choices that shape the code, newest first. Add a row when a later reader would a
 | 2027-01-01 | The Studio uses forest green, ivory and amber, set in one block of its stylesheet | The owner asked for it on these pages. Deleting the block brings back the site's theme. | The Cyberpunk theme (`DES-01`) |
 | 2027-01-01 | The report becomes a PDF through the browser's print window | It needs no new package, and the page and the PDF can't differ | `@react-pdf/renderer`, which needs a second copy of the layout |
 | 2027-01-01 | React Flow and ELK draw the disagreement map, loaded only when someone opens it | The layout engine is 1.6 MB before compression. A list with the same content sits beside the map (`A11Y-02`). | Loading it with the page |
+| 2027-01-02 | The Living Atlas has its own colors and type, and stays light in the dark theme | The owner's visual plan set them, and each scene's color tells the hour. Its styles sit under one class, so no other page changes. | The site's theme (`DES-01`, `DES-03`) |
+| 2027-01-02 | Its made-up people answer the visitor's plan, by fixed rules the page names. The experiment's people never do. | The story is about seeing a change of plan change the answers. They can also say no, and a blank is never a yes (`DR-01`). | A plan nobody answers |
 | Earlier | Keep the imported engine and mount it in one React component | Preserves the supplied interface | A rewrite in React |
 | Earlier | The server decides what each reader is sent | A hidden result can't leak if it is never sent | Hiding it on the page |

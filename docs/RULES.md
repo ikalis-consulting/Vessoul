@@ -163,6 +163,7 @@ The 44 px target is stricter than the standard on purpose. WCAG 2.2 AA asks for 
 | `/example` | Fictional example |
 | `/garage` | A real decision for one group on one shared device. Nothing is saved. |
 | `/experiment/common-ground` | "The Option Nobody Chose": a made-up decision for one visitor, in ten steps. Nothing is saved. `/experiment` opens it too. |
+| `/living-atlas` | "The Living Atlas": a playable made-up story about a pier, in eight steps. Nothing is saved. |
 | `/studio`, `/studio/new` | Decision Studio: an organizer's workspace and decision builder. Saved in one browser. |
 | `/dashboard/:id`, `/report/:id` | One decision's counts, and its report |
 | `/join` | Opens an invite link or a private return link |

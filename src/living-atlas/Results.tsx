@@ -1,7 +1,7 @@
 // Screen 6: watch five perspectives become one proposal, then see the counts.
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Node } from "@xyflow/react";
-import { at, Canvas, edge, Pin, still, tween, useWidth, type Drawn } from "./flow";
+import { at, Canvas, edge, Pin, still, sized, tween, useWidth, type Drawn } from "./flow";
 import { Pier } from "./art";
 import { Person } from "./Reveal";
 import { Later } from "./Story";
@@ -228,9 +228,9 @@ export default function Results({
     ];
     return { nodes, edges };
   }, [t, w, H, narrow, tab, v]);
-  const measured = useRef<Record<string, any>>({});
+  const measured = useRef<Record<string, { width?: number; height?: number }>>({});
   const [, bump] = useState(0);
-  const live = nodes.map((n) => ({ ...n, measured: measured.current[n.id] }));
+  const live = nodes.map((n) => ({ ...n, ...sized(measured.current[n.id]) }));
 
   const rows: { label: string; r: ReturnType<typeof tally> }[] = [
     { label: `${plan(lead).name}, first in the group order`, r: before },
@@ -310,7 +310,7 @@ export default function Results({
                 go(Math.max(0, Math.min(3, Math.round(t) + d)));
               }
             }}
-            style={{ "--p": `${(t / 3) * 100}%` } as any}
+            style={{ "--p": `${(t / 3) * 100}%` } as CSSProperties}
           />
           <div className="stops">
             {STOPS.map((n, i) => (

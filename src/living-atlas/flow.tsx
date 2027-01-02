@@ -132,7 +132,7 @@ export type ThreadData = {
   look?: "you" | "plain" | "shared" | "open" | "no" | "morph" | "story";
   on?: boolean;
   dim?: boolean;
-  tag?: string;
+  tag?: string | undefined;
   fade?: number;
   flat?: boolean;
   ring?: boolean;

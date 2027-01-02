@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import shell from "@/atlas/shell.html?raw";
+import { PAGES } from "@/experiment/SiteTop";
 import { buildGraph, linksOf } from "@/experiment/graph";
 import {
   bothImportant,
@@ -273,4 +275,10 @@ describe("one visit", () => {
       ["Parts from", ["a", "b"]],
     ]);
   });
+});
+
+it("has the same menu as the atlas", () => {
+  const nav = /<nav aria-label="Pages">(.*?)<\/nav>/s.exec(shell)?.[1] ?? "";
+  const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+  expect(links).toEqual(PAGES.map((p) => [...p]));
 });

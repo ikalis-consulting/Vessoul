@@ -23,6 +23,7 @@ import { Route as ApiArtiRouteImport } from './routes/api/arti'
 import { Route as ApiArtiInsightRouteImport } from './routes/api/arti-insight'
 import { Route as ApiArtiQuestionsRouteImport } from './routes/api/arti-questions'
 import { Route as DashboardIdRouteImport } from './routes/dashboard.$id'
+import { Route as ExperimentIndexRouteImport } from './routes/experiment.index'
 import { Route as ExperimentCommonGroundRouteImport } from './routes/experiment.common-ground'
 import { Route as ReportIdRouteImport } from './routes/report.$id'
 import { Route as StudioIndexRouteImport } from './routes/studio.index'
@@ -98,6 +99,11 @@ const DashboardIdRoute = DashboardIdRouteImport.update({
   path: '/dashboard/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperimentIndexRoute = ExperimentIndexRouteImport.update({
+  id: '/experiment/',
+  path: '/experiment/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExperimentCommonGroundRoute = ExperimentCommonGroundRouteImport.update({
   id: '/experiment/common-ground',
   path: '/experiment/common-ground',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/experiment/common-ground': typeof ExperimentCommonGroundRoute
   '/report/$id': typeof ReportIdRoute
   '/studio/new': typeof StudioNewRoute
+  '/experiment/': typeof ExperimentIndexRoute
   '/studio/': typeof StudioIndexRoute
 }
 export interface FileRoutesByTo {
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/experiment/common-ground': typeof ExperimentCommonGroundRoute
   '/report/$id': typeof ReportIdRoute
   '/studio/new': typeof StudioNewRoute
+  '/experiment': typeof ExperimentIndexRoute
   '/studio': typeof StudioIndexRoute
 }
 export interface FileRoutesById {
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/experiment/common-ground': typeof ExperimentCommonGroundRoute
   '/report/$id': typeof ReportIdRoute
   '/studio/new': typeof StudioNewRoute
+  '/experiment/': typeof ExperimentIndexRoute
   '/studio/': typeof StudioIndexRoute
 }
 export interface FileRouteTypes {
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/experiment/common-ground'
     | '/report/$id'
     | '/studio/new'
+    | '/experiment/'
     | '/studio/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/experiment/common-ground'
     | '/report/$id'
     | '/studio/new'
+    | '/experiment'
     | '/studio'
   id:
     | '__root__'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/experiment/common-ground'
     | '/report/$id'
     | '/studio/new'
+    | '/experiment/'
     | '/studio/'
   fileRoutesById: FileRoutesById
 }
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   ExperimentCommonGroundRoute: typeof ExperimentCommonGroundRoute
   ReportIdRoute: typeof ReportIdRoute
   StudioNewRoute: typeof StudioNewRoute
+  ExperimentIndexRoute: typeof ExperimentIndexRoute
   StudioIndexRoute: typeof StudioIndexRoute
 }
 
@@ -364,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experiment/': {
+      id: '/experiment/'
+      path: '/experiment'
+      fullPath: '/experiment/'
+      preLoaderRoute: typeof ExperimentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/experiment/common-ground': {
       id: '/experiment/common-ground'
       path: '/experiment/common-ground'
@@ -413,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExperimentCommonGroundRoute: ExperimentCommonGroundRoute,
   ReportIdRoute: ReportIdRoute,
   StudioNewRoute: StudioNewRoute,
+  ExperimentIndexRoute: ExperimentIndexRoute,
   StudioIndexRoute: StudioIndexRoute,
 }
 export const routeTree = rootRouteImport

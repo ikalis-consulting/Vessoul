@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { expectAccessible } from "./axe";
 
@@ -149,6 +150,12 @@ for (const width of [360, 375, 768, 1440])
         await expect(page.locator(".ng-copy pre")).toContainText("Ranking 3:");
         await expectAccessible(page);
 
+        const saving = page.waitForEvent("download");
+        await tap(page, "Download it");
+        const saved = await saving;
+        expect(saved.suggestedFilename()).toBe("the-option-nobody-chose.txt");
+        expect(readFileSync(await saved.path(), "utf8")).toContain("Parking");
+
         expect(
           await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
         ).not.toContain("Parking");
@@ -232,3 +239,65 @@ test("the experiment stays out of search engines while it is a trial", async ({
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/experiment");
 });
+
+test("the browser's Back and Forward buttons move between steps and keep the answers", async ({
+  page,
+}) => {
+  const title = page.getByRole("heading", { level: 1 });
+  await open(page);
+  await expect(page).toHaveURL(/#share$/);
+  await page.locator("#own-idea").fill("A free bus");
+  await tap(page, "Done, show me what others said");
+  await expect(page).toHaveURL(/#discover$/);
+  await page.goBack();
+  await expect(title).toHaveText("What matters to you here?");
+  await expect(page.locator("#main")).toContainText("A free bus");
+  await page.goBack();
+  await expect(page).toHaveURL(/common-ground$/);
+  await expect(page.getByRole("button", { name: "Say what matters to you" })).toBeVisible();
+  await page.goForward();
+  await page.goForward();
+  await expect(page).toHaveURL(/#discover$/);
+  await expect(page.getByRole("button", { name: "Skip this one" })).toBeVisible();
+});
+
+test("an address for a step that isn't open yet starts at the story", async ({ page }) => {
+  await page.goto(`${PAGE}#morph`);
+  await expect(page).toHaveURL(/common-ground$/);
+  await expect(page.getByRole("button", { name: "Say what matters to you" })).toBeVisible();
+  await page.goto("/experiment");
+  await expect(page).toHaveURL(/\/experiment\/common-ground$/);
+});
+
+for (const width of [360, 1100, 1440])
+  test(`the map and every menu lead to the experiment and back, ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const wide = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+    // Until the page has taken over, the Menu button does nothing, so press it until it opens.
+    const menu = async () => {
+      const button = page.getByRole("button", { name: "Menu", exact: true });
+      if (width >= 1100) return;
+      await expect(async () => {
+        if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+        await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
+      }).toPass();
+    };
+    const link = (name: string) =>
+      page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
+
+    await page.goto("/map");
+    await page.getByRole("link", { name: /The option nobody chose/ }).click();
+    await expect(page).toHaveURL(/common-ground$/);
+    await menu();
+    await expect(link("Experiment")).toHaveAttribute("aria-current", "page");
+    expect(await wide()).toBeLessThanOrEqual(0);
+    await link("Map").click();
+    await expect(page).toHaveURL(/\/map/);
+    await menu();
+    expect(await wide()).toBeLessThanOrEqual(0);
+    await link("Experiment").click();
+    await expect(page).toHaveURL(/common-ground$/);
+  });

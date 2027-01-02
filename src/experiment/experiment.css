@@ -60,12 +60,6 @@
 .ng li {
   overflow-wrap: anywhere;
 }
-.ng-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-}
 .ng-kick,
 .ng-rows dt,
 .ng-places dt,
@@ -940,6 +934,7 @@
 }
 .ng-copy {
   display: grid;
+  justify-items: start;
   gap: 8px;
 }
 .ng summary {

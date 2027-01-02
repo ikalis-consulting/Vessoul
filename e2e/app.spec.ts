@@ -130,7 +130,7 @@ test("buttons pressed before the page has finished loading still work", async ({
 test("at tablet widths the top bar stays on one row and nothing scrolls sideways", async ({
   page,
 }) => {
-  for (const width of [700, 768, 860, 939, 940, 1024, 1041]) {
+  for (const width of [700, 768, 860, 1024, 1099, 1100, 1300]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await expect(page.locator("#h05")).toBeVisible();

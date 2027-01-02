@@ -1,6 +1,6 @@
 <div align="center">
 
-# VESSOUL / COMMUNITY ATLAS
+# COMMUNITY ATLAS
 
 ### What happens after everyone has voted?
 

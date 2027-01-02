@@ -2,13 +2,14 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-02: clearer names and sentences
+## 2027-01-02: the evidence behind the experiment
 
-- "Quick Rank" is now "Rank on my own", "Group Workspace" is "See the whole group", and the last step is "Can you live with it?". The atlas pages say "option" instead of "plan".
-- The home page opens by saying what Vessoul is for. It no longer promises three minutes, because nobody has been timed.
-- The ranking pages say who can see a ranking before the result: organizers can, without the name. They used to say only that it was private.
-- Results says in words when no group has shared a result. Before, it showed a dash.
-- Questions, options, answers, ranking rules and permissions did not change.
+- The README says why the experiment exists, with figures checked at their sources. It also explains the group order, shows how a result would be reported, and separates automated tests from usability tests and real decisions.
+- New pages: [the problem](docs/research/problem-statement.md), [other research](docs/research/literature-review.md), [hypotheses](docs/research/hypotheses.md), [methodology](docs/research/methodology.md), [metrics](docs/research/metrics.md), [sources](docs/evidence/sources.md) and [limits](docs/evidence/limitations.md).
+- Four labels for what a reader sees: Documented, Calculated, Simulated and Contributed.
+- The docs check now reads folders inside `docs`.
+
+Nothing in the app changed.
 
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 

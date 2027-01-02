@@ -14,9 +14,9 @@ const files = [
   "CONTRIBUTING.md",
   "SECURITY.md",
   "CHANGELOG.md",
-  ...readdirSync(join(root, "docs"))
+  ...readdirSync(join(root, "docs"), { recursive: true })
     .filter((f) => f.endsWith(".md"))
-    .map((f) => `docs/${f}`),
+    .map((f) => `docs/${f.replaceAll("\\", "/")}`),
 ];
 const read = (file) => readFileSync(join(root, file), "utf8");
 const problems = [];

@@ -22,6 +22,7 @@ No test reaches the real database. People in tests are made up.
 - **[`memory-atlas.ts`](src/test/support/memory-atlas.ts)** is a shared atlas held in memory. It calls the same `buildView` and `saveRefusal` functions as the server, so permissions are real even though storage isn't.
 - **[`e2e/harness`](e2e/harness/main.ts)** shows the real engine and styles on top of it, so five people can rank in one browser test.
 - **[`e2e/app.spec.ts`](e2e/app.spec.ts)** opens the real app without a database key and blocks every outside address.
+- **[`src/test/chapters.test.ts`](src/test/chapters.test.ts)** checks every chapter for balance, sources and missing pieces, so a new one is tested as soon as it is listed. **[`e2e/chapters.spec.ts`](e2e/chapters.spec.ts)** plays one from start to finish.
 
 ## What the browser tests cover
 

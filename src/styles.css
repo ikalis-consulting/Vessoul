@@ -369,6 +369,9 @@ footer{padding-bottom:72px}
 /* Open book, right page: Arti's introduction no longer covers the next question */
 .obook .ch > li { padding-bottom: 14px; }
 .obook .ch li > button { height: auto; }
+.chp a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; width: 100%; color: inherit; text-decoration: none; }
+.chp a:hover .chq { text-decoration: underline; text-underline-offset: 4px; }
+.chp b { grid-row: span 2; }
 .obook .ch li > button:not(.lnk) { padding-bottom: 0; }
 .obook .ch li > .lnk { display: inline-block; width: auto; min-height: 44px; margin: 0 0 0 60px; padding: 8px 0; border: 0; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .pgact { margin-top: 20px; }

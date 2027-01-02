@@ -39,8 +39,8 @@ for (const width of [360, 390, 768, 1440])
         });
         const title = page.getByRole("heading", { level: 1 });
         const look = async (name: string) => {
-          // The site fades button colors. Contrast is only right once that has ended.
-          await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+          // The site fades button colors. Contrast is only right once that has ended, and a fade that restarts starts the wait again.
+          await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
           await expectAccessible(page);
           if (process.env["SHOTS"]) {
             await page.waitForTimeout(450);

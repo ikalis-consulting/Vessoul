@@ -8,7 +8,7 @@ An experimental laboratory for making decisions together.
 
 **Rank independently. Discover collectively. Decide deliberately.**
 
-[Explore the Atlas](https://ikalis.site) · [Run an experiment](https://ikalis.site/example) · [Method](docs/METHOD.md) · [Research](docs/RESEARCH.md) · [Contribute](CONTRIBUTING.md)
+[Explore the Atlas](https://ikalis.site) · [Run an experiment](https://ikalis.site/example) · [Method](docs/METHOD.md) · [Research](docs/research/problem-statement.md) · [Contribute](CONTRIBUTING.md)
 
 ![Status: prototype](https://img.shields.io/badge/Status-Prototype-FFE600?style=flat-square&labelColor=0C0C1D)
 ![Research: ongoing](https://img.shields.io/badge/Research-Ongoing-FF00C8?style=flat-square&labelColor=0C0C1D)
@@ -51,7 +51,17 @@ The Atlas tries to recover these while the plan can still change. It asks three 
 
 Together they lead to a fourth: **what could we create that nobody originally proposed?**
 
-**Our hypothesis:** groups find plans more people can accept when they hear the objections before they commit.
+### Why this experiment exists
+
+People have more ways than ever to give an opinion. Finding out what happened to it is still hard.
+
+In the OECD's latest trust survey, only **31%** of people said that people like them have a say in government decisions. **40%** trust their national government, and **43%** have little or no trust in it. ([Sources](docs/evidence/sources.md#research))
+
+Those figures are about governments, not small groups, and they don't show that the Atlas helps. They show why the question is worth asking:
+
+> **Can a group develop a plan that more of its members can accept than the plan that first came out ahead?**
+
+**Our hypothesis:** it can, when people hear the objections before they commit. No real group has tested this yet. See [the problem](docs/research/problem-statement.md), [what other research suggests](docs/research/literature-review.md) and [what would prove us wrong](docs/research/hypotheses.md).
 
 ## 02 / The Experience
 
@@ -64,6 +74,10 @@ Together they lead to a fourth: **what could we create that nobody originally pr
 | **Decision room** | See the group's order and say what you can live with |
 | **Ask Arti** | Get the method explained by an AI guide |
 | **Morphs** | Combine plans to meet more people's needs |
+| **The Option Nobody Chose** | Try the whole journey in ten steps, with four made-up people |
+| **Decision Studio** | See the organizer's side, with made-up examples |
+
+**New here?** Take the [3-minute challenge](https://ikalis.site/example), then open [a decision room](https://ikalis.site/decision-room) and rank three cards. Neither needs an account.
 
 ### Quick Rank
 
@@ -115,6 +129,12 @@ That points to a **fourth option**: keep the meters until 10 pm, and give reside
 | **One answer, one plan** | If the plan changes, everyone is asked again. |
 | **Keep decisions human** | AI can explain and draft. It never ranks, votes or picks a side. |
 
+### How the group order is worked out
+
+Add up the places each option was given, then divide by the number of people. **The lowest average leads.** If two match, the one with more first choices goes ahead. If they still match, they share the place. Nobody sees an order until three people have finished.
+
+In the parking example, five people gave paid meters the places 1, 1, 2, 2 and 3. That is 9 ÷ 5, or 1.8. See [worked examples, ties included](docs/METHOD.md#the-group-order).
+
 ### What the rankings show
 
 Once a result is showing, the Atlas points at what is worth talking about. These are fixed rules, not AI: the same rankings always give the same answer.
@@ -144,16 +164,18 @@ Every idea starts as a question, gets one small test, and can be dropped. **None
 </picture>
 </p>
 
-| Experiment | Question |
-| --- | --- |
-| **001** [The Fourth Option](docs/LAB.md#001-the-fourth-option) | What if the best solution has yet to be invented? |
-| **002** [The Empty Chair](docs/LAB.md#002-the-empty-chair) | What does a group lose when someone is missing? |
-| **003** [The Unsettled Middle](docs/LAB.md#003-the-unsettled-middle) | Where does the group need to learn more? |
-| **004** [One Town, Five Lives](docs/LAB.md#004-one-town-five-lives) | Would you decide the same if you lived someone else's life? |
-| **005** [The Invisible Majority](docs/LAB.md#005-the-invisible-majority) | What if most people can accept a plan almost nobody ranks first? |
-| **006** [Tomorrow's Decision](docs/LAB.md#006-tomorrows-decision) | Would the group make the same choice tomorrow? |
-| **007** [The Future Resident](docs/LAB.md#007-the-future-resident) | Who represents the people who inherit the decision? |
-| **008** [The Collaboration Test](docs/LAB.md#008-the-collaboration-test) | Should two people rank their goals before they work together? |
+| Experiment | Question | It worked if |
+| --- | --- | --- |
+| **001** [The Fourth Option](docs/LAB.md#001-the-fourth-option) | What if the best solution has yet to be invented? | More of the same people can accept the new plan |
+| **002** [The Empty Chair](docs/LAB.md#002-the-empty-chair) | What does a group lose when someone is missing? | The order changes, or a new need appears |
+| **003** [The Unsettled Middle](docs/LAB.md#003-the-unsettled-middle) | Where does the group need to learn more? | The group finds a fact it was missing |
+| **004** [One Town, Five Lives](docs/LAB.md#004-one-town-five-lives) | Would you decide the same if you lived someone else's life? | People can explain a view they don't share |
+| **005** [The Invisible Majority](docs/LAB.md#005-the-invisible-majority) | What if most people can accept a plan almost nobody ranks first? | The most accepted plan isn't the favorite |
+| **006** [Tomorrow's Decision](docs/LAB.md#006-tomorrows-decision) | Would the group make the same choice tomorrow? | We learn which answers move overnight |
+| **007** [The Future Resident](docs/LAB.md#007-the-future-resident) | Who represents the people who inherit the decision? | The plan changes to meet a later cost |
+| **008** [The Collaboration Test](docs/LAB.md#008-the-collaboration-test) | Should two people rank their goals before they work together? | They find a clash they hadn't discussed |
+
+Each one also has a [main measure](docs/research/hypotheses.md#the-eight-experiments) and a [reason to drop it](docs/LAB.md#the-experiments).
 
 Two are still taking shape. Experiment 002 could test Joe's proposed proxy, a clearly labeled stand-in that never counts as acceptance. Experiment 008 could show where VESSOUL and Sparki meet.
 
@@ -175,7 +197,7 @@ Have one for your town? See [what a good question needs](docs/LAB.md#questions-a
 
 ## 07 / The Research Program
 
-**Nine weeks, one question a week.** The [program](docs/PROGRAM.md#nine-weeks) starts with what VESSOUL can't do without and ends with what deserves more work. Each week ends with something you can show, and a [short record](docs/PROGRAM.md#weekly-record) of what you saw.
+**Nine weeks, one question a week.** The [program](docs/PROGRAM.md#nine-weeks) starts with what VESSOUL can't do without and ends with what deserves more work. Each week ends with something you can show, and a [short record](docs/PROGRAM.md#weekly-record) of what you saw. A test that fails gets written up too.
 
 **Short on time?** The [90-minute workshop](docs/PROGRAM.md#the-workshop) is for 4 to 8 people. It asks: *can a group use VESSOUL to decide what VESSOUL should become?*
 
@@ -185,7 +207,28 @@ One measure matters most: **of everyone invited, how many can live with the plan
 
 In the parking example it is 3 of 5, or 60%. The other two are one "No" and one person who hasn't answered, and they are always shown apart.
 
-Progress means the same people, asked about a better plan, and more of them saying yes. A small test can point to a good idea. It can't prove one. The [pilot guide](docs/PILOT.md#measures) defines every measure.
+Progress means the same people, asked about a better plan, and more of them saying yes. Here is how that would be reported.
+
+**Simulated. These numbers are made up to show the format.**
+
+| | Original plan | Fourth option |
+| --- | ---: | ---: |
+| Invited | 20 | 20 |
+| Accepted | 11 | 16 |
+| Said "No" | 6 | 1 |
+| Didn't answer | 3 | 3 |
+| **Acceptance** | **55%** | **80%** |
+
+That would be a rise of 25 points. It wouldn't prove that the process caused it, and it would count for nothing if people felt pushed to agree, so a test should [ask about that too](docs/research/metrics.md#two-questions-to-ask-beside-them).
+
+**Real results so far: none.**
+
+| To check our work | Read |
+| --- | --- |
+| How we'd run a fair test, with consent and privacy | [Methodology](docs/research/methodology.md) |
+| Every formula, and how it can mislead | [Metrics](docs/research/metrics.md) |
+| Where each fact comes from, and what our four labels mean | [Sources](docs/evidence/sources.md) |
+| What we can't claim | [Limits](docs/evidence/limitations.md) |
 
 ## 09 / Development Status
 
@@ -193,11 +236,20 @@ Progress means the same people, asked about a better plan, and more of them sayi
 | --- | --- |
 | Private ranking with Quick Rank, then a shared result | A first test with a real group |
 | "Can you live with it?" for one exact plan | A check of Arti's real answers |
-| Invite links that need no email | A written reply to each objection |
+| Invite links that need no email | New people trying it without help |
 | Aliases in place of other people's names | The full history of earlier rounds |
 | Seven insights worked out by fixed rules | Cut-offs tested against real groups |
+| The organizer's written reply to each objection | A date for deleting saved answers |
 
-"Works" means automated tests cover it, not that a real group has tried it. See [feature status](docs/FEATURE_STATUS.md) and [known issues](docs/KNOWN_ISSUES.md).
+Three kinds of check answer three different questions:
+
+| Check | It answers | So far |
+| --- | --- | --- |
+| **Automated tests** | Does the code do what we wrote? | They run on every pull request |
+| **Usability tests** | Can a new person use it without help? | None recorded |
+| **Real decisions** | Does it help a group decide? | None finished |
+
+"Works today" means automated tests cover it. See [feature status](docs/FEATURE_STATUS.md) and [known issues](docs/KNOWN_ISSUES.md).
 
 ## 10 / Getting Started
 
@@ -212,6 +264,14 @@ bun run dev
 
 Open the address it prints and go to `/example`, which works without a database. Other pages will say that saved answers could not be loaded. That is expected, because the server key isn't in this repository.
 
+### Your first few minutes
+
+1. **Play** `/example` to the end, so you know what the second question is for.
+2. **Read** the [three rules to know first](docs/RULES.md#how-to-use-these-rules).
+3. **Look** at `groupOrder` in [`src/atlas/ranking.js`](src/atlas/ranking.js). It works out every group order.
+4. **Run** `bun run test`, then `node scripts/check-docs.mjs`. Both should pass before you change anything.
+5. **Choose** something from [known issues](docs/KNOWN_ISSUES.md), and talk to IK before you write code. There is no license yet.
+
 | To… | Read |
 | --- | --- |
 | Run it with a real group | [Pilot guide](docs/PILOT.md) |
@@ -224,6 +284,8 @@ Open the address it prints and go to `/example`, which works without a database.
 **IKALIS** decides the Community Atlas: its direction, research, design and code. **Joe Shumaker** decides the original ranking method and the wider VESSOUL ideas at [vessoul.ai](https://vessoul.ai).
 
 The Atlas is an independent interpretation, not the official VESSOUL product. Its ranking rule is a stand-in, and changing it needs Joe's approval.
+
+**People in our tests:** before any test, tell people [who sees their answers, that they can stop, and when the answers will be deleted](docs/research/methodology.md#consent). Publish counts, never names. How long the app keeps saved answers [isn't decided yet](docs/research/methodology.md#privacy-and-keeping-answers).
 
 **License:** none has been chosen yet. You can view and fork this repository on GitHub, but you can't reuse the code elsewhere until there is one.
 

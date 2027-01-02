@@ -2,16 +2,14 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-02: fixes from a full check of the site
+## 2027-01-02: the evidence behind the experiment
 
-- Decision Studio no longer stops with "This page didn't load" when you reopen or copy a draft and then open round 1.
-- On a slow connection, Menu and Ask Arti work even when tapped before the page has finished loading. Before, those taps were lost.
-- On tablets, choosing a book on the home page no longer makes the page slide sideways.
-- The map no longer stops if a browser fills in a menu with a blank value.
-- The suggestions in Ask Arti have space above them.
-- One browser test that failed now and then measures the cards again on each try.
+- The README says why the experiment exists, with figures checked at their sources. It also explains the group order, shows how a result would be reported, and separates automated tests from usability tests and real decisions.
+- New pages: [the problem](docs/research/problem-statement.md), [other research](docs/research/literature-review.md), [hypotheses](docs/research/hypotheses.md), [methodology](docs/research/methodology.md), [metrics](docs/research/metrics.md), [sources](docs/evidence/sources.md) and [limits](docs/evidence/limitations.md).
+- Four labels for what a reader sees: Documented, Calculated, Simulated and Contributed.
+- The docs check now reads folders inside `docs`.
 
-No other page, address, permission, ranking rule or data changed.
+Nothing in the app changed.
 
 ## 2027-01-01: the experiment and Decision Studio are in the menu
 

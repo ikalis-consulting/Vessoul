@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Check, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { stepProblems, type Problems } from "./checks";
@@ -63,6 +63,7 @@ export function BuilderPage({ draft }: { draft: string | undefined }) {
 
 function Builder({ start }: { start: Decision }) {
   const navigate = useNavigate();
+  const { history } = useRouter();
   const client = useQueryClient();
   const [d, setD] = useState(start);
   const [step, setStep] = useState(0);
@@ -108,11 +109,13 @@ function Builder({ start }: { start: Decision }) {
       void saveNow.current().then((ok) => {
         if (!ok) return;
         void client.invalidateQueries({ queryKey: ["studio", "list"] });
+        // The next page may still be loading. Setting the address now would call the person back here.
+        if (history.location.pathname !== "/studio/new") return;
         void navigate({ to: "/studio/new", search: { draft: latest.current.id }, replace: true });
       });
     }, 500);
     return () => clearTimeout(t);
-  }, [d, client, navigate]);
+  }, [d, client, navigate, history]);
   useEffect(
     () => () => {
       void saveNow.current().then(() => client.invalidateQueries({ queryKey: ["studio"] }));
@@ -143,13 +146,16 @@ function Builder({ start }: { start: Decision }) {
     requestAnimationFrame(() => document.getElementById(`f-${wrong}`)?.focus());
   };
   const open = async () => {
+    // A second press while the dashboard loads must not open the round twice.
+    if (latest.current.status !== "draft") return;
     edit(openRound(latest.current, new Date().toISOString()));
     if (!(await save())) {
       edit({ status: "draft", rounds: [], history: start.history });
       return;
     }
-    await client.invalidateQueries({ queryKey: ["studio"] });
+    // Leaves first. Read again here, the open decision would show as one that can't be edited.
     await navigate({ to: "/dashboard/$id", params: { id: d.id } });
+    await client.invalidateQueries({ queryKey: ["studio"] });
   };
   const shownProblems = tried[step] ? (problems[step] ?? {}) : {};
   const count = Object.keys(shownProblems).length;

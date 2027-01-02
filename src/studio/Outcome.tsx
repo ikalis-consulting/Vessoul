@@ -2,18 +2,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { unanswered } from "./analytics";
-import { day } from "./Shell";
+import { day, dayOnly } from "./Shell";
 import { decide, studio } from "./source";
 import { altName, latestRound, type Answers, type Decision, type Task } from "./types";
-
-const dayOnly = (date: string) => day(`${date}T00:00:00Z`);
 
 export function Outcome({ d }: { d: Decision }) {
   const o = d.outcome!;
   return (
     <div className="st-list">
       <p>
-        <b>{altName(d, o.option)}</b>, recorded {day(o.at)} by the {d.owner.toLowerCase()}.
+        <b>{altName(d, o.option)}</b>, recorded {day(o.at)}. Final say: {d.owner}.
       </p>
       {o.reasons && <p>{o.reasons}</p>}
       <h3 style={{ marginTop: 18 }}>Who does what</h3>

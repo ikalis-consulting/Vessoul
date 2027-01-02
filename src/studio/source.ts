@@ -232,7 +232,7 @@ export function copyOf(d: Decision, id: string, now: string): Decision {
     id,
     source: "yours",
     status: "draft",
-    title: `${d.title} (copy)`,
+    title: d.title.trim() && `${d.title.trim()} (copy)`,
     alternatives: d.alternatives.slice(0, 3),
     rounds: [],
     replies: {},

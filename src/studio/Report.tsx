@@ -8,7 +8,7 @@ import { UNAVAILABLE } from "./ranking-adapter";
 import { csv, fileName, findings, limitations, nextSteps, summary, type Findings } from "./report";
 import reportCss from "./report.css?raw";
 import { safeLink } from "./checks";
-import { day, Failed, Loading, Missing, Shell, where } from "./Shell";
+import { day, dayOnly, Failed, Loading, Missing, Shell, where } from "./Shell";
 import { altName, latestRound, titleOf, type Answers, type Decision } from "./types";
 
 export function ReportPage({ id }: { id: string }) {
@@ -352,13 +352,13 @@ function Report({ d, a, f }: { d: Decision; a: Answers; f: Findings }) {
                   rows={d.outcome.tasks.map((t) => [
                     t.what,
                     t.who || "Not named",
-                    t.by ? day(`${t.by}T00:00:00Z`) : "No date",
+                    t.by ? dayOnly(t.by) : "No date",
                   ])}
                 />
               ) : (
                 <p>Nobody has been named to carry this out yet.</p>
               )}
-              {d.outcome.followUp && <p>Follow-up: {day(`${d.outcome.followUp}T00:00:00Z`)}.</p>}
+              {d.outcome.followUp && <p>Follow-up: {dayOnly(d.outcome.followUp)}.</p>}
             </>
           ) : (
             <p>No decision has been recorded, so nobody has been named yet.</p>

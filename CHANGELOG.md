@@ -12,6 +12,17 @@ Notable changes to the app, the documentation and the rules. For every change, s
 
 Nothing is saved or sent. No permission, ranking rule or data changed.
 
+## 2027-01-02: fixes in Decision Studio and the README
+
+- On a slow connection, "Save and close" no longer brings a person back to the form they just left. A second press on "Open round 1" does nothing.
+- Dates follow the reader's own calendar. In the evening in Maine they used to show the next day.
+- The recorded decision names who has the final say exactly as the organizer wrote it. It used to change capitals and add an extra "the".
+- Copying a draft without a title leaves the title empty. A preview skips links that are only half written.
+- Decision Review says "1 current condition awaits" instead of "1 current conditions await".
+- The README has new pictures of the home page and Quick Rank, the right step names, and steps for a computer without IPv6. It no longer lists the history of earlier rounds as still to do.
+
+No page, address, permission, ranking rule or saved data changed.
+
 ## 2027-01-02: the evidence behind the experiment
 
 - The README says why the experiment exists, with figures checked at their sources. It also explains the group order, shows how a result would be reported, and separates automated tests from usability tests and real decisions.

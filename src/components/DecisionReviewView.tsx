@@ -106,6 +106,7 @@ export function DecisionReviewView({ question, data, error, loading, saving, dra
   };
 
   const header = <ReviewHeader />;
+  const waiting = data ? unansweredConditions(data) : 0;
   const status = error || (loading
     ? "Loading Decision Review. Your answers are safe."
     : saving
@@ -113,7 +114,9 @@ export function DecisionReviewView({ question, data, error, loading, saving, dra
       : data?.closed
         ? "This question is closed. Closure does not mean everyone accepts it."
         : data
-          ? `${unansweredConditions(data)} current conditions await a written owner response.`
+          ? waiting === 1
+            ? "1 current condition awaits a written owner response."
+            : `${waiting} current conditions await a written owner response.`
           : "Open the review to read recorded versions and written responses.");
 
   if (!data) {

@@ -182,13 +182,12 @@ export const Tag = ({ status }: { status: Status }) => (
 /** "Tern Landing Schools" already says where it is, so the place is added only when it is news. */
 export const where = (d: Pick<Decision, "organization" | "area">) =>
   [d.organization, d.organization.includes(d.area) ? "" : d.area].filter(Boolean).join(", ");
-export const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const DAY = { month: "short", day: "numeric", year: "numeric" } as const;
+/** The day something happened, on the reader's own calendar. */
+export const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", DAY);
+/** A date someone picked, such as 2027-02-15. It is the same day everywhere. */
+export const dayOnly = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { ...DAY, timeZone: "UTC" });
 export const ExampleNote = ({ d }: { d: Decision }) =>
   d.source === "example" ? (
     <p className="st-note">Simulated example. The town, the people and every answer are made up.</p>

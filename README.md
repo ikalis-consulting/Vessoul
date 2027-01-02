@@ -17,7 +17,7 @@ An experimental laboratory for making decisions together.
 
 </div>
 
-[![The Atlas home page: the headline "Rank independently. Deliberate collectively. Decide together." above a shelf of six books, one for each place](docs/images/home.jpg)](https://ikalis.site)
+[![The Atlas home page: the headline "Rank independently. Deliberate collectively. Decide together." above an open book about a waterfront, with a book cover for each place around it](docs/images/home.jpg)](https://ikalis.site)
 
 > **A vote tells you who won. What would it take to understand everyone else?**
 
@@ -76,12 +76,15 @@ Those figures are about governments, not small groups, and they don't show that 
 | **Morphs** | Combine plans to meet more people's needs |
 | **The Option Nobody Chose** | Try the whole journey in ten steps, with four made-up people |
 | **Decision Studio** | See the organizer's side, with made-up examples |
+| **Living Atlas** | Play a made-up story about an old pier, from one of five places at the table |
 
 **New here?** Take the [3-minute challenge](https://ikalis.site/example), then open [a decision room](https://ikalis.site/decision-room) and rank three cards. Neither needs an account.
 
 ### Quick Rank
 
-**01 Understand → 02 Rank → 03 Explain → 04 Discover → 05 Reconsider**
+In the app this is called "Rank on my own".
+
+**01 Understand → 02 Rank → 03 Explain → 04 Group order → 05 Can you live with it?**
 
 [![Quick Rank, step 2: three picture cards about sharing a waterfront. Each says what the option does, who it helps and what it costs. Two have a place, and the third is still waiting for one.](docs/images/quick-rank.jpg)](https://ikalis.site/decision-room)
 
@@ -239,9 +242,9 @@ That would be a rise of 25 points. It wouldn't prove that the process caused it,
 | Private ranking with Quick Rank, then a shared result | A first test with a real group |
 | "Can you live with it?" for one exact plan | A check of Arti's real answers |
 | Invite links that need no email | New people trying it without help |
-| Aliases in place of other people's names | The full history of earlier rounds |
+| Aliases in place of other people's names | A notice when a result is ready |
 | Seven insights worked out by fixed rules | Cut-offs tested against real groups |
-| The organizer's written reply to each objection | A date for deleting saved answers |
+| The organizer's written reply to each objection, with earlier rounds kept | A date for deleting saved answers |
 
 Three kinds of check answer three different questions:
 
@@ -264,7 +267,9 @@ bun install
 bun run dev
 ```
 
-Open the address it prints and go to `/example`, which works without a database. Other pages will say that saved answers could not be loaded. That is expected, because the server key isn't in this repository.
+Open the address it prints. You can try `/example`, `/experiment/common-ground`, `/garage` and `/studio` without a database. Many pages, `/example` included, will say that saved answers could not be loaded. That is expected, because the server key isn't in this repository.
+
+If it stops with `address family not supported`, your computer or container has no IPv6. Run `bunx vite dev --host 127.0.0.1` instead.
 
 ### Your first few minutes
 

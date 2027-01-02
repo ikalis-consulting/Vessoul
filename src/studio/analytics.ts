@@ -42,9 +42,15 @@ export function participation(d: Decision, a: Answers) {
   };
 }
 
+/** The day on the reader's own calendar, as 2026-10-05, to match the dates on the page. */
+const dayKey = (iso: string) => {
+  const t = new Date(iso);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`;
+};
 /** How many people finished on each day of a round, including days when nobody did. */
 export function byDay(a: Answers, round: string): { day: string; finished: number }[] {
-  const days = rankedIn(a, round).map((r) => r.at.slice(0, 10));
+  const days = rankedIn(a, round).map((r) => dayKey(r.at));
   if (!days.length) return [];
   const sorted = [...days].sort();
   const out: { day: string; finished: number }[] = [];

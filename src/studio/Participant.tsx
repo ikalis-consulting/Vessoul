@@ -80,6 +80,8 @@ export function ParticipantDialog(props: {
     box.current?.scrollTo(0, 0);
   }, [step]);
 
+  /** A draft can hold a link that is only half written. */
+  const links = d.documents.filter((x) => safeLink(x.url));
   const name = (id: string) => altName(d, id) || "Unnamed alternative";
   const place = (id: string, to: number) => {
     setOrder((was) => {
@@ -229,17 +231,14 @@ export function ParticipantDialog(props: {
             {d.documents.some((x) => safeLink(x.url)) && (
               <p>
                 Read more:{" "}
-                {d.documents.map((x, i) => {
-                  const href = safeLink(x.url);
-                  return href ? (
-                    <span key={i}>
-                      {i ? ", " : ""}
-                      <a href={href} target="_blank" rel="noreferrer">
-                        {x.title}
-                      </a>
-                    </span>
-                  ) : null;
-                })}
+                {links.map((x, i) => (
+                  <span key={i}>
+                    {i ? ", " : ""}
+                    <a href={safeLink(x.url)} target="_blank" rel="noreferrer">
+                      {x.title.trim() || x.url}
+                    </a>
+                  </span>
+                ))}
               </p>
             )}
             <p className="st-sub">

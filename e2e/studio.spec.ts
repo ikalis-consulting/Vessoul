@@ -115,6 +115,18 @@ test("a draft survives a reload, and a deleted one is gone", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Front desk hours" })).toHaveCount(0);
 });
 
+test("a draft that was closed and opened again can still start its round", async ({ page }) => {
+  await writeDecision(page);
+  await expect(page.getByText("Draft saved in this browser")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Title")).toHaveValue("Front desk hours");
+  for (const step of ["alternatives", "people", "review"])
+    await page.getByRole("button", { name: `Next: ${step}` }).click();
+  await page.getByRole("button", { name: "Open round 1" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Front desk hours" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Close round 1/ })).toBeVisible();
+});
+
 test("from a blank page to a report", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 375, height: 800 });

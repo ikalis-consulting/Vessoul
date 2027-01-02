@@ -332,7 +332,7 @@ const review=createDecisionReview({S:()=>S,storage,esc,render:to=>render(to),say
 const start=()=>{if(sessionState)S={...sessionState};route();render();status()};
 start();
 /* Buttons pressed before the engine was ready (see first-view.js). */
-if(window.__tap){document.removeEventListener('click',window.__tap);const early=window.__early;window.__tap=window.__early=null;for(const [a,v] of early){const b=[...main.querySelectorAll('.hero [data-a="'+a+'"]')].find(x=>(x.dataset.v||'')==v);if(b)b.click()}}
+if(window.__tap){document.removeEventListener('click',window.__tap);const early=window.__early;window.__tap=window.__early=null;/* Two taps on a button that seemed dead count as one, so Menu opens and stays open. */const done=new Set();for(const [a,v] of early){if(done.has(a+':'+v))continue;done.add(a+':'+v);const b=[...document.querySelectorAll('.hero [data-a="'+a+'"],.top [data-a="'+a+'"]')].find(x=>(x.dataset.v||'')==v);if(b)b.click()}}
 const stopStorage=storage.subscribe((collections)=>{for(const k in srv)srv[k]=collections[k]||{};loadFail=false;handOver();if(!failed().length)mode='db';status();route(false);if(!storage.signedIn())review.clear();else review.refresh();soon()},()=>{loadFail=true;status();soon()});
 addEventListener('offline',()=>status());addEventListener('online',()=>{status();if(failed().length)A.retry();else if(loadFail)A.reload();say('You are back online.')});
 return ()=>{sessionState=S;disposed=true;menus?.dispose();quick.dispose();events.abort();stopStorage();ro.disconnect();clearTimeout(tm);clearTimeout(say.t);select(document.getElementById('svg')).on('.zoom',null);};

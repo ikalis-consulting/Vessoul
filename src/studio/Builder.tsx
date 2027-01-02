@@ -30,7 +30,8 @@ export function BuilderPage({ draft }: { draft: string | undefined }) {
   before.current = draft;
   const isOwn = draft === undefined || draft === own.current;
   const saved = useQuery({
-    queryKey: ["studio", "one", draft],
+    // Not "one": the dashboard keeps a decision with its answers under that name, and would be handed this one.
+    queryKey: ["studio", "draft", draft],
     queryFn: () => studio.get(draft!),
     enabled: !isOwn,
     retry: false,

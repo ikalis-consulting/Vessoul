@@ -15,7 +15,11 @@ import {
 import { LiveWith, Next, OrderLine, Simulated, Title, cardOf } from "./parts";
 import { planName } from "./record";
 import { CardWords, RankList } from "./RankList";
+import { ChairChoice, FromLife, Label, SplitUp } from "./chapter";
+import { Closer } from "./look";
 import { Scene } from "./Scene";
+import { chapterKick } from "./shelf";
+import type { Scenario } from "./story";
 import { allHeard, ownOpen, ratingsOpen, repliesOpen, type Own } from "./state";
 
 // Steps 1 to 5: what one person thinks, and then what the group thinks.
@@ -24,31 +28,21 @@ export function Story({ s, state, act }: StepProps) {
   return (
     <>
       <div className="ng-hero">
-        <Scene />
+        <Scene s={s} />
       </div>
       <div className="in ng-in">
         <div className="ng-open">
           <div>
-            <Title kick={`A made-up town: ${s.town}`}>The option nobody chose</Title>
-            <p className="ng-sub">
-              What might we discover together that none of us would have chosen alone?
-            </p>
+            <Title kick={chapterKick(s.id) ?? `A made-up town: ${s.town}`}>{s.title}</Title>
+            <p className="ng-sub">{s.sub}</p>
           </div>
           <div className="ng-tale">
-            <p>
-              The cannery closed in spring. Its lot is the last open piece of the waterfront, and
-              now the town owns it.
-            </p>
-            <p>
-              Three plans are on the table. There is room for one. Each has people who need it, and
-              each leaves someone out.
-            </p>
-            <p>
-              The town council will decide, after it has heard from people like you. You live here
-              too. Say what you think first. Then find out what your neighbors need.
-            </p>
+            {s.tale.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
           </div>
         </div>
+        {s.chapter && <FromLife s={s} chapter={s.chapter} />}
         <section aria-labelledby="plans">
           <h2 id="plans" className="ng-rule">
             {s.question}
@@ -58,9 +52,7 @@ export function Story({ s, state, act }: StepProps) {
               const card = cardOf(s, state, p.id);
               return (
                 <article key={p.id} className="ng-plan">
-                  <div className="ng-pic">
-                    <Scene parts={card.parts} crop />
-                  </div>
+                  <div className="ng-pic">{card.pic}</div>
                   <h3>{p.name}</h3>
                   <CardWords card={card} />
                 </article>
@@ -68,6 +60,7 @@ export function Story({ s, state, act }: StepProps) {
             })}
           </div>
         </section>
+        {s.chapter?.look && <Closer s={s} look={s.chapter.look} />}
         <Next onClick={() => act({ do: "next" })}>Say what matters to you</Next>
         <p className="soft">Ten short steps. No account needed.</p>
       </div>
@@ -75,13 +68,13 @@ export function Story({ s, state, act }: StepProps) {
   );
 }
 
-const ASKS: [keyof Own, string, string][] = [
-  ["concern", "One concern", "What worries you about changing the waterfront?"],
+const asks = (s: Scenario): [keyof Own, string, string][] => [
+  ["concern", "One concern", s.worry],
   ["priority", "One priority", "What should any plan protect or provide?"],
   ["idea", "One idea", "Something none of the three plans has. You can build with it later."],
 ];
 
-export function Share({ state, act }: StepProps) {
+export function Share({ s, state, act }: StepProps) {
   const open = ownOpen(state);
   const any = Object.values(state.own).some((t) => t.trim());
   return (
@@ -91,7 +84,8 @@ export function Share({ state, act }: StepProps) {
         Write before you read anyone else, so the words are your own. A few words each is enough,
         and you can leave any of them empty.
       </p>
-      {ASKS.map(([key, label, hint]) => (
+      {s.chapter && <ChairChoice chair={s.chapter.chair} state={state} act={act} />}
+      {asks(s).map(([key, label, hint]) => (
         <div key={key} className="ng-field">
           {open ? (
             <>
@@ -373,7 +367,7 @@ export function Group({ s, state, act }: StepProps) {
       </div>
       <div className="ng-two">
         <section>
-          <h2 className="ng-rule">What stands out</h2>
+          <h2 className="ng-rule">What stands out {s.chapter && <Label is="Calculated" />}</h2>
           <ul className="ng-lines">
             {groupLines(rows, name).map((l) => (
               <li key={l}>{l}</li>
@@ -435,6 +429,7 @@ export function Group({ s, state, act }: StepProps) {
       <p className="soft">
         The count is how many rated it 4 or 5. Thoughts you skipped are counted without you.
       </p>
+      {s.chapter?.split && <SplitUp s={s} split={s.chapter.split} state={state} act={act} />}
       <Next onClick={() => act({ do: "next" })}>See how it all connects</Next>
     </div>
   );

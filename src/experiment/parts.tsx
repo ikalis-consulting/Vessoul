@@ -40,7 +40,7 @@ export function cardOf(s: Scenario, state: State, id: string): Card {
         ["Helps", p.helps],
         ["Costs", p.costs],
       ],
-      parts: p.parts.map((x) => x.id),
+      pic: <Scene s={s} parts={p.parts.map((x) => x.id)} crop />,
     };
   const v = state.versions.find((x) => x.id === id)!;
   const parts = chosen(origins(s, state.own.idea), v.parts);
@@ -62,7 +62,7 @@ export function cardOf(s: Scenario, state: State, id: string): Card {
           : `Each plan gets less than it asked for. Only ${v.parts.length} of the ${all} parts fit`,
       ],
     ],
-    parts: v.parts,
+    pic: <Scene s={s} parts={v.parts} crop />,
   };
 }
 
@@ -93,9 +93,7 @@ export function LiveWith(props: { s: Scenario; state: State; act: (a: Action) =>
         return (
           <section key={id} className="ng-panel">
             <div className="ng-livetop">
-              <div className="ng-pic">
-                <Scene parts={card.parts} crop />
-              </div>
+              <div className="ng-pic">{card.pic}</div>
               <div>
                 <h2>{card.name}</h2>
                 <CardWords card={card} />

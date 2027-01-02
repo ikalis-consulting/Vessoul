@@ -22,6 +22,7 @@ No test reaches the real database. People in tests are made up.
 - **[`memory-atlas.ts`](src/test/support/memory-atlas.ts)** is a shared atlas held in memory. It calls the same `buildView` and `saveRefusal` functions as the server, so permissions are real even though storage isn't.
 - **[`e2e/harness`](e2e/harness/main.ts)** shows the real engine and styles on top of it, so five people can rank in one browser test.
 - **[`e2e/app.spec.ts`](e2e/app.spec.ts)** opens the real app without a database key and blocks every outside address.
+- **[`src/test/chapters.test.ts`](src/test/chapters.test.ts)** checks every chapter for balance, sources and missing pieces, so a new one is tested as soon as it is listed. **[`e2e/chapters.spec.ts`](e2e/chapters.spec.ts)** plays one from start to finish.
 
 ## What the browser tests cover
 
@@ -29,8 +30,9 @@ No test reaches the real database. People in tests are made up.
 - The 3-minute challenge, using only the keyboard.
 - Quick Rank from step 1 to 5 at 360, 390 and 1440 px, light and dark, and a card dragged with a mouse and then put back with Undo.
 - The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
+- Menu and Ask Arti tapped before the page has loaded, and no sideways sliding when a tablet user chooses a book.
 - "The Option Nobody Chose" from step 1 to 10 at 360, 375, 768 and 1440 px: dragging, keyboard, the map and its list, and nothing left in browser storage. Back and Forward move between steps, and every menu and the map page lead there.
-- Decision Studio at 375, 768, 1024 and 1440 px, light and dark: every page, a decision taken from a blank form to a report, results hidden while a round is open, and the downloads.
+- Decision Studio at 375, 768, 1024 and 1440 px, light and dark: every page, a decision taken from a blank form to a report, a reopened draft that starts its round, results hidden while a round is open, and the downloads.
 - One Ask Arti button per screen that never covers the page, and "Join to save" opening the sign-in choices.
 - The map on a phone: no blank band, no place name hidden by a pin, and a page that still scrolls.
 - A group of five: rank, stay hidden, reveal, answer, then start a new round with a new option.

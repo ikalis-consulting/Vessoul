@@ -89,7 +89,8 @@ function MapMenu({ id, labelId, groups, value, search, choose, opened }: Props) 
       aria-labelledby={labelId}
       value={keyOf(value)}
       onChange={(key) => {
-        if (key !== null) choose(String(key).slice(2));
+        // A browser's autofill can send a blank or unknown value. The engine has nothing to draw for those.
+        if (groups.some((g) => g.items.some((i) => i.key === key))) choose(String(key).slice(2));
       }}
       onOpenChange={opened}
     >

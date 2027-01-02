@@ -108,7 +108,13 @@ export type Origin = { id: string; name: string; parts: Part[] };
 /** Where a Morph can take parts from: every plan, and the visitor's own idea if they wrote one. */
 export function origins(s: Scenario, idea: string): Origin[] {
   const own = idea.trim();
-  const part: Part = { id: "own", name: own, say: `one new idea (“${own}”)`, needs: [] };
+  const part: Part = {
+    id: "own",
+    name: own,
+    say: `one new idea (“${own}”)`,
+    art: "own",
+    needs: [],
+  };
   return [...s.plans, ...(own ? [{ id: "own", name: "Your idea", parts: [part] }] : [])];
 }
 export const chosen = (from: readonly Origin[], ids: readonly string[]) =>
@@ -122,8 +128,33 @@ export const coverage = (s: Scenario, parts: readonly Part[]) =>
     parts: parts.filter((p) => p.needs.includes(need.id)),
   }));
 
-export const firstDraft = (parts: readonly Part[]) =>
-  parts.length ? `A waterfront with ${and(parts.map((p) => p.say))}.` : "";
+export const firstDraft = (s: Scenario, parts: readonly Part[]) =>
+  parts.length ? `${s.lead} ${and(parts.map((p) => p.say))}.` : "";
+
+/** How many pieces of the money or land went to one plan. */
+export const given = (pieces: readonly (string | null)[], plan: string) =>
+  pieces.filter((p) => p === plan).length;
+/** How the visitor shared things out, beside how they ranked. The two can differ, and neither is wrong. */
+export function splitLines(
+  order: readonly string[],
+  pieces: readonly (string | null)[],
+  name: (id: string) => string,
+): string[] {
+  const used = pieces.filter(Boolean).length;
+  const first = order[0];
+  if (!used || !first) return [];
+  const top = Math.max(...order.map((id) => given(pieces, id)));
+  const most = order.filter((id) => given(pieces, id) === top);
+  const none = order.filter((id) => !given(pieces, id));
+  return [
+    most.length > 1
+      ? `${and(most.map(name))} got the same, and more than anything else. You ranked ${name(first)} first.`
+      : most[0] === first
+        ? `You ranked ${name(first)} first, and it got the most.`
+        : `You ranked ${name(first)} first, and ${name(most[0]!)} got the most.`,
+    ...(none.length ? [`${and(none.map(name))} got nothing.`] : []),
+  ];
+}
 
 /** 4 and 5 count as important, 1 and 2 as not. These cut-offs are a guess to check with real people. */
 const HIGH = 4;

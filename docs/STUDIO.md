@@ -1,6 +1,6 @@
 # Decision Studio
 
-The organizer's side: set up a decision, follow a round, read the result and keep a report. It is a prototype for trying out, at `/studio`. No other page links to it yet.
+The organizer's side: set up a decision, follow a round, read the result and keep a report. It is a prototype for trying out, at `/studio`. The menu on every page opens it.
 
 > [!IMPORTANT]
 > Real people can't answer here yet. There is no invitation, no account and no shared database behind it. Everything shown is either a made-up example or a test answer.

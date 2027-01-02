@@ -2,14 +2,14 @@
 
 Notable changes to the app, the documentation and the rules. For every change, see the [commit history](https://github.com/ikalisi/Vessoul/commits/main).
 
-## 2027-01-01: Decision Studio, a second round
+## 2027-01-01: the experiment and Decision Studio are in the menu
 
-- Before ranking, each person can write one thought and score other people's. That gives an organizer's own decision the same common ground section as the examples. Small groups see one count for everyone, from three scores up.
-- A Morph Studio on the dashboard: drag or add parts of the alternatives into a revised one, say which concerns it answers, and open the next round with it. Earlier rounds stay as they were and can still be read.
-- A map, and a list with the same links, show what led to what. Every link comes from an answer or a revision.
-- Fixed: the report left out concerns about alternatives other than the one it leads with, and their replies.
-
-Nothing new is saved outside the organizer's own browser. No other page, address, permission, ranking rule or data changed, and no new package was added.
+- The menu has two new items: Experiment, which opens "The Option Nobody Chose", and Studio, which opens Decision Studio. With seven items, it folds behind a Menu button on tablets as well as phones, up to 1099 px wide.
+- The map page shows it as a button beside Biddeford's garage prices, labeled as a made-up town. It isn't a pin, because the pins are real places (`CON-04`).
+- The experiment has the same menu as the other pages. Before, it had only a link to the bookshelf.
+- The browser's Back and Forward buttons move between the experiment's steps and keep the answers. Before, Back left the page.
+- `/experiment` opens the experiment. Before, it said "not found".
+- The last step can download the decision record as a text file.
 
 ## 2027-01-01: Decision Studio for organizers
 
@@ -26,7 +26,7 @@ No other page, address, permission, ranking rule or data changed.
 
 - A new page at `/experiment/common-ground`. One visitor and four made-up people decide what an old cannery lot should become, in ten steps: story, share, discover, rank, group, map, Morph, rank again, accept and history.
 - Every number is worked out from the answers on the page. The page shows plain counts, not a group order. Made-up people are labeled, and they are never counted as accepting the visitor's plan.
-- Nothing is saved or sent, and reloading clears it. No other page links to it, and search engines are asked to skip it.
+- Nothing is saved or sent, and reloading clears it. Search engines are asked to skip it.
 - Two new packages draw the map: `@xyflow/react` and `elkjs`. They load only when the map opens.
 
 No other page, address, permission, ranking rule or data changed.

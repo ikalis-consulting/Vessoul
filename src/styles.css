@@ -178,8 +178,8 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .menub{display:none}.topmenu{display:contents}
 /* One Ask Arti button at a time: in the top bar, or in the corner on screens wide enough that the corner is empty (see #artip). */
 .artim{display:inline-flex;align-items:center;flex:none;order:1;padding:6px 14px;background:var(--bg)}#acct{order:2}.top nav,.artim{margin-left:auto}
-/* Phones: the title and a Menu button on one row; the pages, Ask Arti and sign-in open below it. */
-@media(max-width:699px){.top .in{flex-wrap:nowrap;gap:6px 12px}.menub{display:inline-flex;align-items:center;flex:none;background:var(--bg)}.topmenu{display:none}
+/* Phones and tablets: the title and a Menu button on one row; the pages, Ask Arti and sign-in open below it. */
+@media(max-width:1099px){.top .in{flex-wrap:nowrap;gap:6px 12px;justify-content:flex-end}.top .brand{margin-right:auto}.menub{display:inline-flex;align-items:center;flex:none;background:var(--bg)}.topmenu{display:none}
 .top.mo .in{flex-wrap:wrap}.top.mo .topmenu{display:grid;flex:1 0 100%;gap:8px;padding:4px 0 8px;border-top:1.5px solid var(--ink)}.top.mo nav{display:grid;gap:0}
 .top nav a{border-bottom:0;border-left:4px solid transparent;padding:8px 12px}.top nav a[aria-current=page]{border-left-color:var(--sidebar-primary)}
 .artim,#acct{order:0}.artim,.top nav{margin-left:0}.acct-in{flex-wrap:wrap}.acct-who{max-width:100%}.acct-b{background:var(--bg)}#acct .acct-panel{position:static;width:auto;max-width:none;box-shadow:none;flex:1 0 100%}}
@@ -249,11 +249,11 @@ input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px s
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:22px;max-width:900px}.form .w{grid-column:1/-1}@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.obook #newq{grid-template-columns:minmax(0,1fr)}}
 
-.mapv{background:var(--sea);overflow:clip;--under:light-dark(color-mix(in srgb,var(--foreground) 22%,var(--sea)),var(--night))}.mapv>.in{padding-block:clamp(16px,2.4vw,28px) 40px}.mapv h1{font-size:clamp(28px,4.4vw,48px)}.maplead{margin-top:8px;max-width:none}.maplead a{padding-block:10px}
+.mapv{background:var(--sea);overflow:clip;--under:light-dark(color-mix(in srgb,var(--foreground) 22%,var(--sea)),var(--night))}.mapv>.in{padding-block:clamp(16px,2.4vw,28px) 40px}.mapv h1{font-size:clamp(28px,4.4vw,48px)}.maplead{margin-top:8px;max-width:none}.mapgo{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:8px}.mapgo a{display:grid;align-content:center;height:100%;min-height:44px;padding:8px 14px;background:var(--bg);border:1.5px solid var(--ctl);border-radius:var(--radius);text-decoration:none;line-height:1.25}.mapgo a:hover strong{text-decoration:underline}.mapgo span{font-size:15px}
 .places{display:flex;gap:8px;overflow-x:auto;position:relative;z-index:1;margin:12px calc(-1*max(16px,3vw)) 0;padding:6px max(16px,3vw);scrollbar-width:none;overscroll-behavior-x:contain}.places .chip{flex:none}.places .chip:hover,.map-tools .b:hover{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.places .chip:active,.map-tools .b:active{translate:0 1px}
 .mg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:24px 32px;margin-top:12px;align-items:start}
 .mapbox{position:relative;border-radius:var(--radius)}#mapmsg:not(:empty){position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;border:2px dashed var(--ctl);border-radius:var(--radius)}#mapmsg p{max-width:36ch}
-#svg{display:block;width:100%;height:clamp(360px,calc(100vh - 330px),640px);border-radius:var(--radius)}#svg.wide{overflow:visible}.mapv h1,.maplead,.mapkey{position:relative;z-index:1}
+#svg{display:block;width:100%;height:clamp(360px,calc(100vh - 330px),640px);border-radius:var(--radius)}#svg.wide{overflow:visible}.mapv h1,.maplead,.mapgo,.mapkey{position:relative;z-index:1}
 .mapkey{margin-top:12px}.mapkey>label{display:block;margin:14px 0 6px}.mapkey select{width:100%}.mapkey p{font-size:14px;margin-top:8px;max-width:none}.mapkey .soft{color:var(--ink)}
 .side,#card,.sidein{position:relative;z-index:1}.side{background:var(--bg);border-radius:var(--radius);box-shadow:6px 6px 0 var(--under)}#card{padding:20px 20px 16px;border-top:4px solid var(--ink);border-bottom:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0}#card:empty{display:none}#card h2{font-size:clamp(22px,2.2vw,28px)}.cfig{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin:6px 0 4px}.cfig b{font:700 clamp(30px,3.4vw,44px)/1.1 var(--slab)}.sidein{padding:18px 20px 24px}.side:has(#cty:empty){display:none}
 /* The map page's menus (src/atlas/map-menus.tsx). The open list is drawn at the end of the page, so it needs its own names. */
@@ -434,8 +434,7 @@ footer{padding-bottom:72px}
 @media(max-width:560px){.hbal{font-size:14px}.hbal th,.hbal td{padding:7px 5px;overflow-wrap:break-word}.stood.wait li{flex-basis:30%}}
 @media(max-width:699px){.wall:has(.hero){padding-top:20px}.herotx>p:not(.eyebrow){margin-top:12px}.herotx .row{margin-top:16px}.herotx .row .b{flex:1 1 auto;padding-inline:14px}}
 /* Tablets and phones held sideways: the site name, the pages and Sign in fit on one row. */
-@media(min-width:700px) and (max-width:1040px){.acct-who{display:none}.top .in{gap:6px 8px}.top nav a{padding-inline:8px}}
-@media(min-width:700px) and (max-width:939px){.top .in{gap:6px 8px}.artim,.acct-b{padding-inline:12px}.top nav{gap:0;flex-wrap:nowrap}.top nav a{padding-inline:7px;font-size:15px;white-space:nowrap}}
+@media(min-width:1100px) and (max-width:1300px){.acct-who{display:none}.top .in{gap:6px 8px}.top nav a{padding-inline:8px}}
 
 /* ---------- Quick Rank: five steps, picture cards, and what the rankings show ---------- */
 .qmodes{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.qmodes .soft{font-size:15px}.quick{display:grid;gap:28px;min-width:0}.quick>section{min-width:0}.quick h2:focus-visible{outline:2px solid var(--focus);outline-offset:6px}.qlead{margin-top:6px}
@@ -536,7 +535,6 @@ footer{border-top:var(--rule)}footer .in{padding-block:clamp(24px,3.4vw,48px)}
 :root[data-theme=dark] .bm{background-image:url('/brand/mark-dark.png')}:root[data-theme=dark] .bw{background-image:url('/brand/word-dark.png')}
 :root[data-theme=light] .bm{background-image:url('/brand/mark.png')}:root[data-theme=light] .bw{background-image:url('/brand/word.png')}
 @media(max-width:399px){.brand{gap:4px}.bm{width:28px;height:28px}.bw{width:76px;height:26px}.top .in{gap:6px}.top .artim,.top .menub{padding-inline:10px}}
-@media(min-width:700px) and (max-width:900px){.brand .bw{display:none}}
 
 /* Orbit-inspired opening. Depth belongs to the existing books, never to ranked options. */
 .hero .herotx{text-align:center;max-width:940px;margin-inline:auto}.hero .herotx h1{max-width:13em;margin-inline:auto;font-size:clamp(34px,4.6vw,58px);line-height:1.04;letter-spacing:-.035em}

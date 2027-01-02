@@ -405,9 +405,21 @@ function CopyRecord({ text }: { text: string }) {
       setSay("Your browser blocked copying. Select the text below instead.");
     }
   };
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "the-option-nobody-chose.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    setSay("Downloaded as a text file.");
+  };
   return (
     <div className="ng-copy">
       <Next onClick={() => void copy()}>Copy my record</Next>
+      <button type="button" className="b" onClick={download}>
+        Download it
+      </button>
       <p role="status">{say}</p>
       <details ref={box}>
         <summary>Read it as text</summary>

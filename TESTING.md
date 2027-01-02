@@ -29,8 +29,8 @@ No test reaches the real database. People in tests are made up.
 - The 3-minute challenge, using only the keyboard.
 - Quick Rank from step 1 to 5 at 360, 390 and 1440 px, light and dark, and a card dragged with a mouse and then put back with Undo.
 - The home page example: both ways of counting, asking everyone again, and buttons pressed before the page has loaded.
-- "The Option Nobody Chose" from step 1 to 10 at 360, 375, 768 and 1440 px: dragging, keyboard, the map and its list, and nothing left in browser storage.
-- Decision Studio at 375, 768, 1024 and 1440 px, light and dark: every page, a decision taken from a blank form through two rounds to a report, parts dragged into a new alternative, the map and its list, results hidden while a round is open, and the downloads.
+- "The Option Nobody Chose" from step 1 to 10 at 360, 375, 768 and 1440 px: dragging, keyboard, the map and its list, and nothing left in browser storage. Back and Forward move between steps, and every menu and the map page lead there.
+- Decision Studio at 375, 768, 1024 and 1440 px, light and dark: every page, a decision taken from a blank form to a report, results hidden while a round is open, and the downloads.
 - One Ask Arti button per screen that never covers the page, and "Join to save" opening the sign-in choices.
 - The map on a phone: no blank band, no place name hidden by a pin, and a page that still scrolls.
 - A group of five: rank, stay hidden, reveal, answer, then start a new round with a new option.

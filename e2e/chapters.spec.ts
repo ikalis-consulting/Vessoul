@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { CHAPTERS } from "../src/experiment/shelf";
 import { expectAccessible } from "./axe";
 
 // Nothing outside this machine is contacted.
@@ -90,4 +91,48 @@ test("a book leads to its chapters, and a wrong address says so", async ({ page 
   await page.getByRole("link", { name: /The last working waterfront/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The last working waterfront");
   expect((await page.goto("/experiment/nowhere"))?.status()).toBe(404);
+});
+
+test.describe("every chapter, 360px", () => {
+  test.use({ viewport: { width: 360, height: 900 } });
+  for (const { id, title } of CHAPTERS)
+    test(`${id} opens, fits and passes the accessibility scan`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(`/experiment/${id}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expectAccessible(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      expect(errors).toEqual([]);
+    });
+});
+
+test("a closer look: the day slider, the now-and-later slider, and four points of view", async ({
+  page,
+}) => {
+  const look = page.locator(".ng-closer");
+  await page.goto("/experiment/biddeford-parking");
+  await expect(async () => {
+    await look.getByRole("slider").fill("4");
+    await expect(look).toContainText("225 cars want 200 spaces. 25 cars can’t find one.", {
+      timeout: 500,
+    });
+  }).toPass();
+
+  await page.goto("/experiment/berkeley-street");
+  await expect(async () => {
+    await look.getByRole("radio", { name: "Adapt and expand" }).check();
+    await look.getByRole("slider").fill("0");
+    await expect(look.getByRole("slider")).toHaveAttribute(
+      "aria-valuetext",
+      "All of it shows Adapt and expand",
+      { timeout: 500 },
+    );
+  }).toPass();
+
+  await page.goto("/experiment/allentown-streets");
+  await expect(async () => {
+    await look.getByRole("radio", { name: "A parent" }).check();
+    await expect(look).toContainText("Nowhere to stop in the middle", { timeout: 500 });
+  }).toPass();
 });

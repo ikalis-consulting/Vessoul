@@ -11,7 +11,8 @@ export const amount = (split: Split, pieces: number) => {
   const n = pieces * split.size;
   const words = n.toLocaleString("en-US");
   if (split.kind === "money") return `$${words}`;
-  return `${words} ${n === 1 ? "acre" : "acres"}`;
+  const unit = split.unit ?? "acre";
+  return `${words} ${unit}${n === 1 ? "" : "s"}`;
 };
 export const fileName = (s: Scenario) =>
   `${s.title

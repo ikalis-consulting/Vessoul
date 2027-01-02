@@ -78,6 +78,17 @@ describe.each(all)("chapter %s", (id, s) => {
   });
 });
 
+describe("the books (the owner asked for three chapters in each)", () => {
+  it.each(["ME", "PA", "MA", "DC", "NJ"])("%s has one of each kind", (book) => {
+    expect(new Set(chaptersIn(book).map((c) => c.kind))).toEqual(new Set([0, 1, 2]));
+  });
+  it("counts every kind of car at every hour", async () => {
+    const { look } = (await loadChapter("biddeford-parking"))!.chapter!;
+    if (look?.kind !== "day") throw new Error("no day");
+    for (const h of look.hours) expect(h.cars).toHaveLength(look.who.length);
+  });
+});
+
 describe("the shelf", () => {
   it("numbers the chapters in each book from one, and never repeats an address", () => {
     expect(new Set(CHAPTERS.map((c) => c.id)).size).toBe(CHAPTERS.length);

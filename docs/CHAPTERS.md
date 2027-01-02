@@ -10,11 +10,27 @@ Open a book on the [bookshelf](https://ikalis.site) to find its chapters. They c
 
 | Book | Chapter | The real question | Where it stood when checked |
 |---|---|---|---|
-| Maine | [The last working waterfront](../src/experiment/chapters/me.ts) | A stadium at Portland's Cassidy Point | Not decided |
-| Massachusetts | [You have $1 million](../src/experiment/chapters/ma.ts) | Boston's Ideas in Action budget | Voting opens January 15, 2027 |
-| Washington, D.C. | [180 acres, one city](../src/experiment/chapters/dc.ts) | What to build first on the RFK campus | Plan approved, order of work open |
+| Maine | Two hours on Main Street | Downtown parking in Biddeford | Garage prices proposed, no vote found |
+| | The last working waterfront | A stadium at Portland's Cassidy Point | Not decided |
+| | The road through the middle | Portland's Franklin Street | Approved, not paid for |
+| Pennsylvania | Everybody wants the curb | Bike lanes in Pittsburgh's Strip District | Built |
+| | The same five corners | Street safety in Allentown | Plan in place, projects depend on grants |
+| | The neighborhood a highway divided | Philadelphia's Chinatown Stitch | Being designed, not paid for |
+| | Twelve empty lots | Philadelphia's vacant land | Open, lot by lot |
+| | After the furnaces went cold | The Bethlehem Steel plant | Mostly decided |
+| Massachusetts | You have $1 million | Boston's Ideas in Action budget | Voting opens January 15, 2027 |
+| | Which way will you get there? | Massachusetts Avenue in Cambridge | Decided, work starts in 2027 |
+| | A highway, a river and a bend | The Allston highway project | Under review |
+| | The building from 1908 | 41 Berkeley Street, Boston | Approved, with conditions |
+| Washington, D.C. | Eleven empty floors | Empty offices downtown | Under way |
+| | 180 acres, one city | What to build first on the RFK campus | Plan approved, order of work open |
+| | The park that could raise the rent | 11th Street Bridge Park | Builder being chosen |
+| New Jersey | $50,000, and nobody over 23 | Newark's Gen Green | One round done, winners not found |
+| | Water from both sides | Flood protection in Hoboken | Being built |
+| | The last house on the street | The Blue Acres program | Running since 1995 |
+| | The shore that keeps moving | The shoreline at Gandy's Beach | Built, still changing |
 
-The facts, links and check dates live in those files and nowhere else, so the page and the documents can't disagree.
+The files are in [`src/experiment/chapters`](../src/experiment/chapters), one for each book. Facts, links and check dates live there and nowhere else, so the page and the documents can't disagree.
 
 ## What is real and what isn't
 
@@ -34,6 +50,7 @@ It uses the same ten steps as `/experiment/common-ground`. Chapters add:
 - **The real question**, with at least three documented facts, before anyone made up has spoken.
 - **An empty chair** for someone the made-up place forgot to invite. The visitor can answer from it, or as themselves.
 - **Sharing out**, in some chapters. After ranking, the visitor splits money or land. People ask for more than there is.
+- **A closer look**, in four chapters: a day of parking by the hour, a street corner as four people see it, and two drawings that slide between now and later.
 - **Another mix**, shown only after the visitor has built a Morph.
 - **"Different city. Same disagreement."** A link to a chapter in another book.
 
@@ -42,7 +59,7 @@ No made-up person is shown accepting the visitor's Morph, and there is no group 
 ## Adding one
 
 1. Open every source yourself. Write what it says in plain words, with the date you checked.
-2. Add the chapter to its book's file in `src/experiment/chapters`, and one line to `src/experiment/shelf.ts`.
+2. Add the chapter to its book's file, using the short forms in `make.ts`, and one line to `src/experiment/shelf.ts`.
 3. Run `bun run test`. The tests check balance, sources, missing drawings and the link to another book.
 4. Play it at 390 px and 1440 px, in light and dark.
 

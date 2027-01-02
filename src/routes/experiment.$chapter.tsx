@@ -14,7 +14,7 @@ export const Route = createFileRoute("/experiment/$chapter")({
   },
   head: ({ loaderData: s }) => {
     const title = `${s?.title ?? "Chapter not found"} | VESSOUL Community Atlas`;
-    const description = `${s?.sub ?? ""} A made-up place, modelled on a real question.`.trim();
+    const description = `${s?.sub ?? ""} A made-up place, modeled on a real question.`.trim();
     return {
       meta: [
         { name: "robots", content: "noindex" },
